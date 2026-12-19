@@ -1,0 +1,180 @@
+when:
+  - event: push
+    branch: main
+
+clone:
+  - name: clone
+    image: woodpeckerci/plugin-git:latest
+
+steps:
+  - name: environment
+    image: infisical/cli:latest
+    environment:
+      INFISICAL_TOKEN:
+        from_secret: infisical_token
+    commands:
+      - infisical export --env=prod --path=/akaromi --projectId=386edf84-b9b2-4ca4-adfb-41dc7d8ad039 --format=dotenv > .env.akaromi
+
+  - name: elysia-check
+    image: oven/bun:1-alpine
+    depends_on:
+      - environment
+    environment:
+      ELYSIA_URL:
+        from_secret: elysia_url
+    commands:
+      - |
+        bun -e '
+          import { readFileSync, writeFileSync } from "node:fs";
+          const pkg = JSON.parse(readFileSync("Elysia/package.json", "utf-8"));
+          const target = pkg.version;
+          const url = Bun.env.ELYSIA_URL;
+          let running = "";
+          if (url) {
+            try {
+              const res = await fetch(url.replace(/\/$/, "") + "/openapi/json", { signal: AbortSignal.timeout(5000) });
+              if (res.ok) {
+                const doc = await res.json();
+                running = doc?.info?.version ?? "";
+              }
+            } catch {}
+          }
+          const skip = running === target;
+          console.log("Elysia running=" + (running || "none") + " target=" + target + " skip=" + skip);
+          writeFileSync(".ci-skip-elysia", skip ? "true" : "false");
+        '
+
+  - name: elysia-build
+    image: oven/bun:1-alpine
+    depends_on:
+      - environment
+      - elysia-check
+    commands:
+      - |
+        if [ "$(cat .ci-skip-elysia)" = "true" ]; then
+          echo "Skipping elysia-build (version unchanged)"
+          exit 0
+        fi
+        set -a && . ./.env.akaromi && set +a
+        bun install --cwd Elysia
+        bun run --cwd Elysia build
+
+  - name: elysia-deploy
+    image: alpine:3.21
+    depends_on:
+      - elysia-build
+    commands:
+      - |
+        if [ "$(cat .ci-skip-elysia)" = "true" ]; then
+          echo "Skipping elysia-deploy (version unchanged)"
+          exit 0
+        fi
+        echo "Deploy Elysia/dist/server for Akaromi"
+
+  - name: elysia-verify
+    image: oven/bun:1-alpine
+    depends_on:
+      - elysia-deploy
+    environment:
+      ELYSIA_URL:
+        from_secret: elysia_url
+    commands:
+      - |
+        if [ "$(cat .ci-skip-elysia)" = "true" ]; then
+          echo "Skipping elysia-verify (version unchanged)"
+          exit 0
+        fi
+        bun -e '
+          const url = Bun.env.ELYSIA_URL;
+          if (!url) { console.log("ELYSIA_URL not set, skipping remote verify"); process.exit(0); }
+          const res = await fetch(url.replace(/\/$/, "") + "/health", { signal: AbortSignal.timeout(5000) });
+          if (!res.ok) throw new Error("Health check failed: " + res.status);
+          console.log("Elysia verified:", await res.json());
+        '
+
+  - name: next-check
+    image: oven/bun:1-alpine
+    depends_on:
+      - elysia-verify
+    environment:
+      NEXT_URL:
+        from_secret: next_url
+    commands:
+      - |
+        bun -e '
+          import { readFileSync, writeFileSync } from "node:fs";
+          const pkg = JSON.parse(readFileSync("Next/package.json", "utf-8"));
+          const target = pkg.version;
+          const url = Bun.env.NEXT_URL;
+          let running = "";
+          if (url) {
+            try {
+              const res = await fetch(url.replace(/\/$/, "") + "/api/version", { signal: AbortSignal.timeout(5000) });
+              if (res.ok) {
+                const data = await res.json();
+                running = data?.version ?? "";
+              }
+            } catch {}
+          }
+          const skip = running === target;
+          console.log("Next running=" + (running || "none") + " target=" + target + " skip=" + skip);
+          writeFileSync(".ci-skip-next", skip ? "true" : "false");
+        '
+
+  - name: next-build
+    image: oven/bun:1-alpine
+    depends_on:
+      - environment
+      - elysia-verify
+      - next-check
+    commands:
+      - |
+        if [ "$(cat .ci-skip-next)" = "true" ]; then
+          echo "Skipping next-build (version unchanged)"
+          exit 0
+        fi
+        set -a && . ./.env.akaromi && set +a
+        bun install --cwd Next
+        bun run --cwd Next build
+
+  - name: next-deploy
+    image: alpine:3.21
+    depends_on:
+      - next-build
+    commands:
+      - |
+        if [ "$(cat .ci-skip-next)" = "true" ]; then
+          echo "Skipping next-deploy (version unchanged)"
+          exit 0
+        fi
+        echo "Deploy Next/.next for Akaromi"
+
+  - name: next-verify
+    image: oven/bun:1-alpine
+    depends_on:
+      - next-deploy
+    environment:
+      NEXT_URL:
+        from_secret: next_url
+    commands:
+      - |
+        if [ "$(cat .ci-skip-next)" = "true" ]; then
+          echo "Skipping next-verify (version unchanged)"
+          exit 0
+        fi
+        bun -e '
+          const url = Bun.env.NEXT_URL;
+          if (!url) { console.log("NEXT_URL not set, skipping remote verify"); process.exit(0); }
+          const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+          if (!res.ok) throw new Error("Next verify failed: " + res.status);
+          console.log("Next verified:", res.status);
+        '
+
+  - name: cleanup
+    image: alpine:3.21
+    depends_on:
+      - next-verify
+    when:
+      - status: [success, failure]
+    commands:
+      - rm -f .env.akaromi .ci-skip-elysia .ci-skip-next

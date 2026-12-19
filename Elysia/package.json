@@ -1,0 +1,29 @@
+{
+  "name": "@NamelessLiberty/akaromi-elysia",
+  "version": "0.1.0",
+  "description": "Self hosted end-to-end encrypted password manager",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "build": "bun run build.ts",
+    "start": "bun dist/index.js",
+    "test": "bun test",
+    "check-types": "bunx tsc --noEmit"
+  },
+  "dependencies": {
+    "@elysia/compress": "^2.0.0-rc.1",
+    "@elysia/cors": "^2.0.0-rc.1",
+    "@elysia/openapi": "^2.0.0-rc.2",
+    "@elysia/server-timing": "^2.0.0-rc.0",
+    "@logtape/elysia": "^2.4.3",
+    "@logtape/logtape": "^2.4.3",
+    "elysia": "^2.0.0-rc.10",
+    "elysia-nazli": "^2.0.0",
+    "typebox": "^1.4.10"
+  },
+  "devDependencies": {
+    "bun-types": "^1.5.0",
+    "typescript": "^5.9.3"
+  }
+}

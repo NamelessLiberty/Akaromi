@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@NamelessLiberty/hephaestus/styles.css";
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --font-mono: var(--font-mono);
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Akaromi",
+  "version": "0.1.0",
+  "description": "Self hosted end-to-end encrypted password manager",
+  "infisical": {
+    "env": "dev",
+    "path": "/akaromi",
+    "projectId": "386edf84-b9b2-4ca4-adfb-41dc7d8ad039"
+  },
+  "next": {
+    "enabled": true,
+    "port": 10000
+  },
+  "elysia": {
+    "enabled": true,
+    "port": 11000
+  },
+  "lib": {
+    "publish": false
+  }
+}

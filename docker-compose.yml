@@ -1,0 +1,12 @@
+services:
+  akaromi:
+    container_name: akaromi
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env.akaromi
+    ports:
+      - "10000:10000"
+      - "11000:11000"
+    restart: unless-stopped

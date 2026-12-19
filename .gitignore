@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+.env
+.env.*
+!.env.example
+Elysia/dist
+Next/.next
+Next/out
+.turbo
+.DS_Store
+*.tsbuildinfo
