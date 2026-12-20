@@ -1,18 +1,21 @@
 {
-    "name":  "@NamelessLiberty/akaromi",
-    "version":  "0.1.0",
-    "description":  "Self hosted end-to-end encrypted password manager",
-    "private":  true,
-    "scripts":  {
-                    "dev":  "bun scripts/run.ts dev",
-                    "build":  "bun scripts/run.ts build",
-                    "start":  "bun scripts/run.ts start",
-                    "check-types":  "bun scripts/run.ts check-types",
-                    "test":  "bun scripts/run.ts test",
-                    "bump":  "bun scripts/bump.ts",
-                    "update-env":  "bun scripts/update-env.ts",
-                    "infisical-get":  "bun scripts/infisical.ts get",
-                    "infisical-push":  "bun scripts/infisical.ts push",
-                    "lint":  "bun lint --no-script"
-                }
+  "name": "@NamelessLiberty/akaromi",
+  "version": "0.1.0",
+  "description": "Self hosted end-to-end encrypted password manager",
+  "private": true,
+  "scripts": {
+    "dev": "bun scripts/run.ts dev",
+    "build": "bun scripts/run.ts build",
+    "start": "bun scripts/run.ts start",
+    "check-types": "bun scripts/run.ts check-types",
+    "test": "bun scripts/run.ts test",
+    "bump": "bun scripts/bump.ts",
+    "update-env": "bun scripts/update-env.ts",
+    "infisical-get": "bun scripts/infisical.ts get",
+    "infisical-push": "bun scripts/infisical.ts push",
+    "lint": "bun lint --no-script",
+    "db:emit": "bun scripts/run.ts db:emit",
+    "db:update": "bun scripts/run.ts db:update",
+    "db:verify": "bun scripts/run.ts db:verify"
+  }
 }

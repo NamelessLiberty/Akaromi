@@ -11,5 +11,5 @@
     "noEmit": true,
     "types": ["bun"]
   },
-  "include": ["src", "test", "build.ts"]
+  "include": ["src", "test", "build.ts", "prisma.config.ts"]
 }

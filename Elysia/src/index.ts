@@ -1,13 +1,9 @@
-import {
-  ansiColorFormatter,
-  configure,
-  getConsoleSink,
-  getLogger,
-} from "@logtape/logtape";
-import appConfig from "../../akaromi.json";
-import { app } from "./app";
+import { ansiColorFormatter, configure, getConsoleSink, getLogger } from "@logtape/logtape"
+import appConfig from "../../akaromi.json"
+import { app } from "./app"
+import { configManager } from "./routes/config"
 
-export { app };
+export { app }
 
 await configure({
   sinks: {
@@ -25,15 +21,18 @@ await configure({
       lowestLevel: "info",
     },
   ],
-});
+})
 
-const logger = getLogger(["akaromi"]);
-const port = appConfig.elysia.port;
+const logger = getLogger(["akaromi"])
+const port = appConfig.elysia.port
 
-app.listen(port);
+if (Bun.env.ELYSIA_BUILD !== "1") {
+  await configManager.initSync(Bun.env.REDIS_URL)
+}
 
-const baseUrl =
-  app.server?.url?.toString().replace(/\/$/, "") ?? "http://localhost:" + port;
-logger.info("Elysia started on " + baseUrl);
-logger.info("Loaded " + app.routes.length + " routes");
-logger.info("OpenAPI available at " + baseUrl + "/openapi");
+app.listen(port)
+
+const baseUrl = app.server?.url?.toString().replace(/\/$/, "") ?? "http://localhost:" + port
+logger.info("Elysia started on " + baseUrl)
+logger.info("Loaded " + app.routes.length + " routes")
+logger.info("OpenAPI available at " + baseUrl + "/openapi")

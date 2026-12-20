@@ -1,42 +1,15 @@
-import { Elysia, t } from "elysia";
-import { compress } from "@elysia/compress";
-import { cors } from "@elysia/cors";
-import { fromTypes, openapi } from "@elysia/openapi";
-import { serverTiming } from "@elysia/server-timing";
-import { elysiaLogger } from "@logtape/elysia";
-import { hmac, ip, rateLimit } from "elysia-nazli";
-import appConfig from "../../akaromi.json";
-import { env } from "./env/env";
+import { Elysia } from "elysia"
+import { compress } from "@elysia/compress"
+import { fromTypes, openapi } from "@elysia/openapi"
+import { serverTiming } from "@elysia/server-timing"
+import { appDiscoveryPlugin, resolveElysiaUrl, corsPlugin, DEFAULT_RATE_LIMIT_CONFIG, dynamicRateLimitPlugin, healthcheckPlugin, httpLogger, infoPlugin } from "@NamelessLiberty/elysia"
+import appConfig from "../../akaromi.json"
+import { env } from "./env/env"
+import { configManager, configRoutes } from "./routes/config"
 
 export const app = new Elysia({ name: "akaromi-api" })
-  .use(cors())
-  .use(
-    elysiaLogger({
-      category: ["akaromi", "http"],
-      format: (ctx, responseTime) => {
-        const status = Number(ctx.set.status ?? 200);
-        const color =
-          status >= 500
-            ? "\x1b[31m"
-            : status >= 400
-              ? "\x1b[33m"
-              : status >= 300
-                ? "\x1b[36m"
-                : "\x1b[32m";
-        return (
-          ctx.request.method +
-          " " +
-          ctx.path +
-          " " +
-          color +
-          status +
-          "\x1b[0m - " +
-          responseTime.toFixed(2) +
-          "ms"
-        );
-      },
-    }),
-  )
+  .use(corsPlugin())
+  .use(httpLogger(["akaromi", "http"]))
   .use(
     openapi({
       provider: "scalar",
@@ -51,32 +24,41 @@ export const app = new Elysia({ name: "akaromi-api" })
         },
       },
       references: fromTypes("src/index.ts"),
-    }),
+    })
   )
   .use(serverTiming())
   .use(compress())
   .use(
-    rateLimit({
-      algorithm: "gcra",
-      limit: 150,
-      window: "1m",
-      key: hmac("rl", ip(), {
-        secret: env.RATE_LIMIT_SECRET,
-      }),
-    }),
+    dynamicRateLimitPlugin({
+      secret: env.RATE_LIMIT_SECRET,
+      getConfig: () => configManager.getCached()?.settings.rateLimit ?? DEFAULT_RATE_LIMIT_CONFIG,
+    })
   )
-  .get(
-    "/health",
-    {
-      response: t.Object({
-        ok: t.Boolean(),
-        service: t.String(),
-      }),
-    },
-    () => ({
-      ok: true,
-      service: "akaromi",
-    }),
-  );
+  .use(configRoutes)
+  .use(healthcheckPlugin("akaromi"))
+  .use(
+    infoPlugin({
+      name: appConfig.name,
+      description: appConfig.description,
+      gradient: appConfig.gradient,
+      logo: `${env.APP_URL}/logo.png`,
+    })
+  )
+  .use(
+    appDiscoveryPlugin({
+      app: {
+        id: "akaromi",
+        name: appConfig.name,
+        description: appConfig.description,
+        version: appConfig.version,
+        gradient: appConfig.gradient,
+        logo: `${env.APP_URL}/logo.png`,
+        url: env.APP_URL,
+        elysiaUrl: resolveElysiaUrl(env.APP_URL, appConfig.elysia.port),
+      },
+      eleuthiaUrl: env.ELEUTHIA_URL,
+      serviceSecret: env.INTERNAL_SERVICE_SECRET,
+    })
+  )
 
-export type App = typeof app;
+export type App = typeof app

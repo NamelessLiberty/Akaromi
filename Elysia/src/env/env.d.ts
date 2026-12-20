@@ -4,15 +4,19 @@
 declare global {
   namespace Bun {
     interface Env {
+      APP_URL: string;
+      BASE_DOMAIN: string;
       BUN_ENV: string;
       DATABASE_URL: string;
       ELEUTHIA_URL: string;
+      ENCRYPTION_KEY: string;
+      INTERNAL_SERVICE_SECRET: string;
+      MONGO_DB: string;
+      MONGO_HOST: string;
+      MONGO_PASS: string;
+      MONGO_PORT: string;
+      MONGO_USER: string;
       NEXT_TELEMETRY_DISABLED: string;
-      POSTGRE_DB: string;
-      POSTGRE_HOST: string;
-      POSTGRE_PASS: string;
-      POSTGRE_PORT: string;
-      POSTGRE_USER: string;
       RATE_LIMIT_SECRET: string;
       REDIS_DB: string;
       REDIS_HOST: string;

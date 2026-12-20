@@ -9,7 +9,10 @@
     "build": "bun run build.ts",
     "start": "bun dist/index.js",
     "test": "bun test",
-    "check-types": "bunx tsc --noEmit"
+    "check-types": "bunx tsc --noEmit",
+    "db:emit": "bunx --bun prisma-cli contract emit",
+    "db:update": "bunx --bun prisma-cli db update",
+    "db:verify": "bunx --bun prisma-cli db verify"
   },
   "dependencies": {
     "@elysia/compress": "^2.0.0-rc.1",
@@ -18,11 +21,15 @@
     "@elysia/server-timing": "^2.0.0-rc.0",
     "@logtape/elysia": "^2.4.3",
     "@logtape/logtape": "^2.4.3",
+    "@prisma/orm-mongo": "^8.0.0-rc.29",
     "elysia": "^2.0.0-rc.10",
     "elysia-nazli": "^2.0.0",
-    "typebox": "^1.4.10"
+    "typebox": "^1.4.10",
+    "@NamelessLiberty/elysia": "workspace:*"
   },
   "devDependencies": {
+    "@prisma/cli": "^8.0.0-rc.45",
+    "@prisma/cli-engine": "^0.12.5",
     "bun-types": "^1.5.0",
     "typescript": "^5.9.3"
   }

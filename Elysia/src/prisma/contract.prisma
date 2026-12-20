@@ -1,0 +1,9 @@
+// use prisma-8
+
+model AppConfig {
+  id        String   @id @map("_id")
+  settings  Json?
+  updatedAt DateTime @onCreate(now())
+
+  @@map("config")
+}
