@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
           <LanguageProvider>
-            <AppProviders>
+            <AppProviders isDev={Bun.env.BUN_ENV === "development"}>
               <AppSidebarProvider initialConfig={sidebarConfig}>
                 <Suspense>
                   <AppSidebar

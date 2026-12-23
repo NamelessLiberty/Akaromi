@@ -21,14 +21,14 @@
     "@elysia/server-timing": "^2.0.0-rc.0",
     "@logtape/elysia": "^2.4.3",
     "@logtape/logtape": "^2.4.3",
-    "@prisma/orm-mongo": "^8.0.0-rc.29",
+    "@prisma/orm-mongo": "^8.0.1-ea.0",
     "elysia": "^2.0.0-rc.10",
     "elysia-nazli": "^2.0.0",
     "typebox": "^1.4.10",
     "@NamelessLiberty/elysia": "workspace:*"
   },
   "devDependencies": {
-    "@prisma/cli": "^8.0.0-rc.45",
+    "@prisma/cli": "^8.0.1",
     "@prisma/cli-engine": "^0.12.5",
     "bun-types": "^1.5.0",
     "typescript": "^5.9.3"

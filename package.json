@@ -16,6 +16,9 @@
     "lint": "bun lint --no-script",
     "db:emit": "bun scripts/run.ts db:emit",
     "db:update": "bun scripts/run.ts db:update",
-    "db:verify": "bun scripts/run.ts db:verify"
+    "db:verify": "bun scripts/run.ts db:verify",
+    "update": "bun ../scripts/update.ts --only Akaromi",
+    "update:force": "bun ../scripts/update.ts --only Akaromi --force",
+    "git": "bun ../scripts/git.ts --only Akaromi"
   }
 }

@@ -8,6 +8,6 @@ const settingsLoaders: Record<string, AppSettingsLoader> = {
   akaromi: () => import("@NamelessLiberty/akaromi-lib/settings"),
 }
 
-export function AppProviders({ children }: { children: React.ReactNode }) {
-  return <AppProvider settingsLoaders={settingsLoaders}>{children}</AppProvider>
+export function AppProviders({ children, isDev = false }: { children: React.ReactNode; isDev?: boolean }) {
+  return <AppProvider settingsLoaders={settingsLoaders} isDev={isDev}>{children}</AppProvider>
 }
