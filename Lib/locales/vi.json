@@ -1,0 +1,9 @@
+{
+  "akaromi": {
+    "settings": {
+      "title": "Cài đặt Akaromi",
+      "description": "Cấu hình tùy chọn cho Akaromi.",
+      "empty": "Chưa cấu hình cài đặt riêng cho Akaromi."
+    }
+  }
+}

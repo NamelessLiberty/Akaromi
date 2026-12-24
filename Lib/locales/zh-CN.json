@@ -1,0 +1,9 @@
+{
+  "akaromi": {
+    "settings": {
+      "title": "Akaromi 设置",
+      "description": "配置 Akaromi 的偏好设置。",
+      "empty": "尚未配置 Akaromi 的专属设置。"
+    }
+  }
+}

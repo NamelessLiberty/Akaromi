@@ -1,0 +1,9 @@
+{
+  "akaromi": {
+    "settings": {
+      "title": "تنظیمات Akaromi",
+      "description": "تنظیم ترجیحات برای Akaromi.",
+      "empty": "هنوز تنظیمات اختصاصی برای Akaromi پیکربندی نشده است."
+    }
+  }
+}

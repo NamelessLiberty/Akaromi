@@ -1,0 +1,9 @@
+{
+  "akaromi": {
+    "settings": {
+      "title": "Akaromi-Einstellungen",
+      "description": "Einstellungen für Akaromi konfigurieren.",
+      "empty": "Noch keine spezifischen Einstellungen für Akaromi konfiguriert."
+    }
+  }
+}

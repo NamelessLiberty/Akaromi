@@ -3,16 +3,18 @@
 import * as React from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, IconBell, IconSettings } from "@NamelessLiberty/hephaestus"
 import { AppNotificationsSettings, type AppSettingsTab } from "@NamelessLiberty/eleuthia-lib/react"
+import { useAkaromiI18n } from "./i18n"
 
 function AkaromiGeneralSettings() {
+  const { t } = useAkaromiI18n()
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Akaromi Settings</CardTitle>
-        <CardDescription>Configure preferences for Akaromi.</CardDescription>
+        <CardTitle>{t("settings.title")}</CardTitle>
+        <CardDescription>{t("settings.description")}</CardDescription>
       </CardHeader>
-      <CardContent className="text-sm text-muted-foreground">
-        No Akaromi-specific settings configured yet.
+      <CardContent>
+        <p className="text-muted-foreground">{t("settings.empty")}</p>
       </CardContent>
     </Card>
   )

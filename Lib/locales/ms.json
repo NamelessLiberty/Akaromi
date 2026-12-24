@@ -1,0 +1,9 @@
+{
+  "akaromi": {
+    "settings": {
+      "title": "Tetapan Akaromi",
+      "description": "Konfigurasikan keutamaan untuk Akaromi.",
+      "empty": "Tiada tetapan khusus Akaromi dikonfigurasikan lagi."
+    }
+  }
+}

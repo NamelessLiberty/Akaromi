@@ -1,0 +1,9 @@
+{
+  "akaromi": {
+    "settings": {
+      "title": "Akaromi の設定",
+      "description": "Akaromi の環境設定を構成します。",
+      "empty": "Akaromi 固有の設定はまだ構成されていません。"
+    }
+  }
+}

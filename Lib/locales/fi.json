@@ -1,0 +1,9 @@
+{
+  "akaromi": {
+    "settings": {
+      "title": "Sovelluksen Akaromi asetukset",
+      "description": "Määritä sovelluksen Akaromi asetukset.",
+      "empty": "Sovellukselle Akaromi ei ole vielä määritetty omia asetuksia."
+    }
+  }
+}

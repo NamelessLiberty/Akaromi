@@ -1,0 +1,9 @@
+{
+  "akaromi": {
+    "settings": {
+      "title": "Akaromi सेटिंग्स",
+      "description": "Akaromi के लिए प्राथमिकताएं कॉन्फ़िगर करें।",
+      "empty": "अभी तक Akaromi-विशिष्ट कोई सेटिंग कॉन्फ़िगर नहीं की गई है।"
+    }
+  }
+}

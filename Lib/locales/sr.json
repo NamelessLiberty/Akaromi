@@ -1,0 +1,9 @@
+{
+  "akaromi": {
+    "settings": {
+      "title": "Podešavanja za Akaromi",
+      "description": "Konfigurišite podešavanja za Akaromi.",
+      "empty": "Još uvek nisu konfigurisana specifična podešavanja za Akaromi."
+    }
+  }
+}

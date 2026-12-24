@@ -1,0 +1,9 @@
+{
+  "akaromi": {
+    "settings": {
+      "title": "Akaromi সেটিংস",
+      "description": "Akaromi-এর পছন্দসমূহ কনফিগার করুন।",
+      "empty": "এখনও Akaromi-নির্দিষ্ট কোনো সেটিংস কনফিগার করা হয়নি।"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "akaromi": {
+    "settings": {
+      "title": "Akaromi Ayarları",
+      "description": "Akaromi için tercihleri yapılandırın.",
+      "empty": "Henüz Akaromi uygulamasına özgü ayar yapılandırılmadı."
+    }
+  }
+}
