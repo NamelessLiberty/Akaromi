@@ -8,12 +8,16 @@
     "start": "next start"
   },
   "dependencies": {
+    "@NamelessLiberty/akaromi-lib": "workspace:*",
+    "@NamelessLiberty/eleuthia-lib": "workspace:*",
+    "@NamelessLiberty/hephaestus": "github:NamelessLiberty/Hephaestus",
+    "@noble/hashes": "^2.5.1",
+    "@noble/post-quantum": "^0.8.1",
+    "@simplewebauthn/browser": "^14.2.0",
+    "fflate": "^0.8.4",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "@NamelessLiberty/hephaestus": "github:NamelessLiberty/Hephaestus",
-    "@NamelessLiberty/eleuthia-lib": "workspace:*",
-    "@NamelessLiberty/akaromi-lib": "workspace:*"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "^20",

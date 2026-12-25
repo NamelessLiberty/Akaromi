@@ -7,6 +7,22 @@
     "config": {
       "model": "AppConfig",
       "namespace": "unbound"
+    },
+    "passkey_challenges": {
+      "model": "PasskeyChallenge",
+      "namespace": "unbound"
+    },
+    "pin_lockouts": {
+      "model": "PinLockout",
+      "namespace": "unbound"
+    },
+    "user_settings": {
+      "model": "UserSettings",
+      "namespace": "unbound"
+    },
+    "vault_ciphers": {
+      "model": "VaultCipher",
+      "namespace": "unbound"
     }
   },
   "domain": {
@@ -52,6 +68,376 @@
                 }
               }
             }
+          },
+          "PasskeyChallenge": {
+            "fields": {
+              "challenge": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "cipherId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "passkey_challenges",
+              "fields": {
+                "challenge": {
+                  "field": "challenge"
+                },
+                "cipherId": {
+                  "field": "cipherId"
+                },
+                "createdAt": {
+                  "field": "createdAt"
+                },
+                "expiresAt": {
+                  "field": "expiresAt"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "type": {
+                  "field": "type"
+                },
+                "userId": {
+                  "field": "userId"
+                }
+              }
+            }
+          },
+          "PinLockout": {
+            "fields": {
+              "failedAttempts": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastFailedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "lockedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "pin_lockouts",
+              "fields": {
+                "failedAttempts": {
+                  "field": "failedAttempts"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "lastFailedAt": {
+                  "field": "lastFailedAt"
+                },
+                "lockedAt": {
+                  "field": "lockedAt"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                },
+                "userId": {
+                  "field": "userId"
+                }
+              }
+            }
+          },
+          "UserSettings": {
+            "fields": {
+              "autoLockMinutes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "clipboardTimeoutSeconds": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "fixedMaskLength": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "maskStyle": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "user_settings",
+              "fields": {
+                "autoLockMinutes": {
+                  "field": "autoLockMinutes"
+                },
+                "clipboardTimeoutSeconds": {
+                  "field": "clipboardTimeoutSeconds"
+                },
+                "fixedMaskLength": {
+                  "field": "fixedMaskLength"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "maskStyle": {
+                  "field": "maskStyle"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                },
+                "userId": {
+                  "field": "userId"
+                }
+              }
+            }
+          },
+          "VaultCipher": {
+            "fields": {
+              "algorithm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "encryptedData": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "encryptedTitle": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "envelopeVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "favorite": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastUsedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "reprompt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "vault_ciphers",
+              "fields": {
+                "algorithm": {
+                  "field": "algorithm"
+                },
+                "createdAt": {
+                  "field": "createdAt"
+                },
+                "deletedAt": {
+                  "field": "deletedAt"
+                },
+                "encryptedData": {
+                  "field": "encryptedData"
+                },
+                "encryptedTitle": {
+                  "field": "encryptedTitle"
+                },
+                "envelopeVersion": {
+                  "field": "envelopeVersion"
+                },
+                "favorite": {
+                  "field": "favorite"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "lastUsedAt": {
+                  "field": "lastUsedAt"
+                },
+                "reprompt": {
+                  "field": "reprompt"
+                },
+                "type": {
+                  "field": "type"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                },
+                "userId": {
+                  "field": "userId"
+                }
+              }
+            }
           }
         }
       }
@@ -73,13 +459,309 @@
                       "bsonType": "string"
                     },
                     "settings": {
-                      "bsonType": ["object", "array", "string", "double", "int", "long", "bool", "null"]
+                      "bsonType": [
+                        "object",
+                        "array",
+                        "string",
+                        "double",
+                        "int",
+                        "long",
+                        "bool",
+                        "null"
+                      ]
                     },
                     "updatedAt": {
                       "bsonType": "date"
                     }
                   },
-                  "required": ["_id", "updatedAt"]
+                  "required": [
+                    "_id",
+                    "updatedAt"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "passkey_challenges": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1"
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "challenge": {
+                      "bsonType": "string"
+                    },
+                    "cipherId": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "expiresAt": {
+                      "bsonType": "date"
+                    },
+                    "type": {
+                      "bsonType": "string"
+                    },
+                    "userId": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "challenge",
+                    "createdAt",
+                    "expiresAt",
+                    "type",
+                    "userId"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "pin_lockouts": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1",
+                  "unique": true
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "failedAttempts": {
+                      "bsonType": "int"
+                    },
+                    "lastFailedAt": {
+                      "bsonType": [
+                        "null",
+                        "date"
+                      ]
+                    },
+                    "lockedAt": {
+                      "bsonType": [
+                        "null",
+                        "date"
+                      ]
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    },
+                    "userId": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "failedAttempts",
+                    "updatedAt",
+                    "userId"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "user_settings": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1",
+                  "unique": true
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "autoLockMinutes": {
+                      "bsonType": "int"
+                    },
+                    "clipboardTimeoutSeconds": {
+                      "bsonType": "int"
+                    },
+                    "fixedMaskLength": {
+                      "bsonType": "int"
+                    },
+                    "maskStyle": {
+                      "bsonType": "string"
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    },
+                    "userId": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "autoLockMinutes",
+                    "clipboardTimeoutSeconds",
+                    "fixedMaskLength",
+                    "maskStyle",
+                    "updatedAt",
+                    "userId"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "vault_ciphers": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1"
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "deletedAt"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1_deletedAt_1"
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "updatedAt"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1_updatedAt_1"
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "algorithm": {
+                      "bsonType": "string"
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "deletedAt": {
+                      "bsonType": [
+                        "null",
+                        "date"
+                      ]
+                    },
+                    "encryptedData": {
+                      "bsonType": "string"
+                    },
+                    "encryptedTitle": {
+                      "bsonType": "string"
+                    },
+                    "envelopeVersion": {
+                      "bsonType": "int"
+                    },
+                    "favorite": {
+                      "bsonType": "bool"
+                    },
+                    "lastUsedAt": {
+                      "bsonType": [
+                        "null",
+                        "date"
+                      ]
+                    },
+                    "reprompt": {
+                      "bsonType": "string"
+                    },
+                    "type": {
+                      "bsonType": "string"
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    },
+                    "userId": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "algorithm",
+                    "createdAt",
+                    "encryptedData",
+                    "encryptedTitle",
+                    "envelopeVersion",
+                    "favorite",
+                    "reprompt",
+                    "type",
+                    "updatedAt",
+                    "userId"
+                  ]
                 },
                 "kind": "mongo-validator",
                 "validationAction": "error",
@@ -92,10 +774,10 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "3ca9901a85ac9ae3d5baeedfd45bdd5690d64269c08b223c8555d587c380df53"
+    "storageHash": "7b13fc689034ceb3ed5c2e56aaa23ccd5a90c097d1822f8d24d7a23cbacffb2e"
   },
   "execution": {
-    "executionHash": "f27ec15515c386ca890e22dfc1ef26e3375ce9d58d26b1c3e90932db4ac3b1cc",
+    "executionHash": "db6910a6ec49fb6042dcd98cd57a6d3eb0ccead830d0d37d1a1a5c32995bcc18",
     "mutations": {
       "defaults": [
         {
@@ -105,6 +787,61 @@
           },
           "ref": {
             "entry": "config",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "passkey_challenges",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "pin_lockouts",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "user_settings",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "vault_ciphers",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "vault_ciphers",
             "field": "updatedAt",
             "namespace": "unbound"
           }

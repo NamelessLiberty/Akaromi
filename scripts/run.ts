@@ -21,6 +21,14 @@ const config = JSON.parse(readFileSync(configPath, "utf-8")) as AppConfig
 const task = process.argv[2] ?? "dev"
 const extraArgs = process.argv.slice(3)
 
+const ENV_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
+const BLOCKED_ENV_KEYS = new Set(["PATH", "NODE_OPTIONS", "BUN_OPTIONS", "ELYSIA_BUILD", "HOME", "SHELL", "IFS", "ENV", "BASH_ENV"])
+
+function isBlockedEnvKey(key: string): boolean {
+  const upper = key.toUpperCase()
+  return BLOCKED_ENV_KEYS.has(upper) || upper.startsWith("LD_") || upper.startsWith("DYLD_")
+}
+
 function loadDotEnv(filePath: string): Record<string, string> {
   if (!existsSync(filePath)) return {}
   const parsed: Record<string, string> = {}
@@ -31,6 +39,7 @@ function loadDotEnv(filePath: string): Record<string, string> {
     const eqIdx = line.indexOf("=")
     if (eqIdx <= 0) continue
     const key = line.slice(0, eqIdx).trim()
+    if (!ENV_KEY_RE.test(key) || isBlockedEnvKey(key)) continue
     let val = line.slice(eqIdx + 1).trim()
     if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
       val = val.slice(1, -1)
@@ -84,8 +93,8 @@ const procs = runnable.map((t) => {
     args.push("-p", String(t.port))
   }
   const env: Record<string, string | undefined> = {
-    ...Bun.env,
     ...injectedEnv,
+    ...Bun.env,
   }
   return {
     name: t.name,

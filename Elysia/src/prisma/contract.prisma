@@ -7,3 +7,60 @@ model AppConfig {
 
   @@map("config")
 }
+
+model VaultCipher {
+  id              String    @id @map("_id")
+  userId          String
+  type            String
+  favorite        Boolean
+  reprompt        String
+  encryptedTitle  String
+  encryptedData   String
+  algorithm       String
+  envelopeVersion Int
+  deletedAt       DateTime?
+  lastUsedAt      DateTime?
+  createdAt       DateTime  @onCreate(now())
+  updatedAt       DateTime  @onCreate(now())
+
+  @@index([userId])
+  @@index([userId, deletedAt])
+  @@index([userId, updatedAt])
+  @@map("vault_ciphers")
+}
+
+model PinLockout {
+  id             String    @id @map("_id")
+  userId         String    @unique
+  failedAttempts Int
+  lockedAt       DateTime?
+  lastFailedAt   DateTime?
+  updatedAt      DateTime  @onCreate(now())
+
+  @@map("pin_lockouts")
+}
+
+model PasskeyChallenge {
+  id        String   @id @map("_id")
+  userId    String
+  cipherId  String?
+  challenge String
+  type      String
+  expiresAt DateTime
+  createdAt DateTime @onCreate(now())
+
+  @@index([userId])
+  @@map("passkey_challenges")
+}
+
+model UserSettings {
+  id                      String   @id @map("_id")
+  userId                  String   @unique
+  autoLockMinutes         Int
+  clipboardTimeoutSeconds Int
+  maskStyle               String
+  fixedMaskLength         Int
+  updatedAt               DateTime @onCreate(now())
+
+  @@map("user_settings")
+}

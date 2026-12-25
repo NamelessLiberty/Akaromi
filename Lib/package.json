@@ -1,36 +1,43 @@
 {
-    "name":  "@NamelessLiberty/akaromi-lib",
-    "version":  "0.1.0",
-    "description":  "Self hosted end-to-end encrypted password manager",
-    "type":  "module",
-    "exports":  {
-                    ".":  {
-                              "types":  "./src/index.ts",
-                              "default":  "./src/index.ts"
-                          },
-                    "./settings":  {
-                                       "types":  "./src/settings.tsx",
-                                       "default":  "./src/settings.tsx"
-                                   }
-                },
-    "peerDependencies":  {
-                             "elysia":  "\u003e=2.0.0-rc.0",
-                             "@NamelessLiberty/eleuthia-lib":  "*",
-                             "@NamelessLiberty/hephaestus":  "*",
-                             "react":  "\u003e=19.0.0"
-                         },
-    "peerDependenciesMeta":  {
-                                 "@NamelessLiberty/eleuthia-lib":  {
-                                                                       "optional":  true
-                                                                   },
-                                 "@NamelessLiberty/hephaestus":  {
-                                                                     "optional":  true
-                                                                 },
-                                 "react":  {
-                                               "optional":  true
-                                           }
-                             },
-    "devDependencies":  {
-                            "@types/react":  "^19.3.4"
-                        }
+    "name": "@NamelessLiberty/akaromi-lib",
+    "version": "0.1.0",
+    "description": "Self hosted end-to-end encrypted password manager",
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./src/index.ts",
+            "default": "./src/index.ts"
+        },
+        "./settings": {
+            "types": "./src/settings.tsx",
+            "default": "./src/settings.tsx"
+        }
+    },
+    "peerDependencies": {
+        "elysia": ">=2.0.0-rc.0",
+        "@NamelessLiberty/eleuthia-lib": "*",
+        "@NamelessLiberty/hephaestus": "*",
+        "react": ">=19.0.0"
+    },
+    "peerDependenciesMeta": {
+        "@NamelessLiberty/eleuthia-lib": {
+            "optional": true
+        },
+        "@NamelessLiberty/hephaestus": {
+            "optional": true
+        },
+        "react": {
+            "optional": true
+        }
+    },
+    "devDependencies": {
+        "@types/react": "^19.3.4"
+    },
+    "dependencies": {
+        "@elysia/eden": "2.0.0-rc.2",
+        "@noble/hashes": "^2.5.1",
+        "@noble/post-quantum": "^0.8.1",
+        "@simplewebauthn/browser": "^14.2.0",
+        "fflate": "^0.8.4"
+    }
 }

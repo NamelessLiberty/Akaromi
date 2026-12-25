@@ -4,11 +4,13 @@ when:
 
 clone:
   - name: clone
+    # Pin to concrete version tag and @sha256:<digest> from registry
     image: woodpeckerci/plugin-git:latest
 
 steps:
   - name: environment
-    image: infisical/cli:latest
+    # Pin to @sha256:<digest> from registry (verify v0.46.3 tag exists on registry)
+    image: infisical/cli:v0.46.3
     environment:
       INFISICAL_TOKEN:
         from_secret: infisical_token
@@ -16,7 +18,8 @@ steps:
       - infisical export --env=prod --path=/akaromi --projectId=386edf84-b9b2-4ca4-adfb-41dc7d8ad039 --format=dotenv > .env.akaromi
 
   - name: elysia-check
-    image: oven/bun:1-alpine
+    # oven/bun:alpine pinned to locally resolved registry digest
+    image: oven/bun:alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645
     depends_on:
       - environment
     environment:
@@ -45,7 +48,7 @@ steps:
         '
 
   - name: elysia-build
-    image: oven/bun:1-alpine
+    image: oven/bun:alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645
     depends_on:
       - environment
       - elysia-check
@@ -56,10 +59,11 @@ steps:
           exit 0
         fi
         set -a && . ./.env.akaromi && set +a
-        bun install --cwd Elysia
+        bun install --cwd Elysia --frozen-lockfile
         bun run --cwd Elysia build
 
   - name: elysia-deploy
+    # Pin to @sha256:<digest> from registry
     image: alpine:3.21
     depends_on:
       - elysia-build
@@ -72,7 +76,7 @@ steps:
         echo "Deploy Elysia/dist/server for Akaromi"
 
   - name: elysia-verify
-    image: oven/bun:1-alpine
+    image: oven/bun:alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645
     depends_on:
       - elysia-deploy
     environment:
@@ -93,7 +97,7 @@ steps:
         '
 
   - name: next-check
-    image: oven/bun:1-alpine
+    image: oven/bun:alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645
     depends_on:
       - elysia-verify
     environment:
@@ -122,7 +126,7 @@ steps:
         '
 
   - name: next-build
-    image: oven/bun:1-alpine
+    image: oven/bun:alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645
     depends_on:
       - environment
       - elysia-verify
@@ -134,10 +138,11 @@ steps:
           exit 0
         fi
         set -a && . ./.env.akaromi && set +a
-        bun install --cwd Next
+        bun install --cwd Next --frozen-lockfile
         bun run --cwd Next build
 
   - name: next-deploy
+    # Pin to @sha256:<digest> from registry
     image: alpine:3.21
     depends_on:
       - next-build
@@ -150,7 +155,7 @@ steps:
         echo "Deploy Next/.next for Akaromi"
 
   - name: next-verify
-    image: oven/bun:1-alpine
+    image: oven/bun:alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645
     depends_on:
       - next-deploy
     environment:
@@ -171,6 +176,7 @@ steps:
         '
 
   - name: cleanup
+    # Pin to @sha256:<digest> from registry
     image: alpine:3.21
     depends_on:
       - next-verify

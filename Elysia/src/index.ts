@@ -1,6 +1,7 @@
 import { ansiColorFormatter, configure, getConsoleSink, getLogger } from "@logtape/logtape"
 import appConfig from "../../akaromi.json"
 import { app } from "./app"
+import { MAX_REQUEST_BODY_BYTES } from "./constants"
 import { configManager } from "./routes/config"
 
 export { app }
@@ -30,7 +31,10 @@ if (Bun.env.ELYSIA_BUILD !== "1") {
   await configManager.initSync(Bun.env.REDIS_URL)
 }
 
-app.listen(port)
+app.listen({
+  port,
+  maxRequestBodySize: MAX_REQUEST_BODY_BYTES,
+})
 
 const baseUrl = app.server?.url?.toString().replace(/\/$/, "") ?? "http://localhost:" + port
 logger.info("Elysia started on " + baseUrl)

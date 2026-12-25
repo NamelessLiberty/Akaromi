@@ -15,17 +15,21 @@
     "db:verify": "bunx --bun prisma-cli db verify"
   },
   "dependencies": {
+    "@NamelessLiberty/elysia": "workspace:*",
     "@elysia/compress": "^2.0.0-rc.1",
     "@elysia/cors": "^2.0.0-rc.1",
+    "@elysia/eden": "2.0.0-rc.2",
     "@elysia/openapi": "^2.0.0-rc.2",
     "@elysia/server-timing": "^2.0.0-rc.0",
     "@logtape/elysia": "^2.4.3",
     "@logtape/logtape": "^2.4.3",
+    "@noble/hashes": "^2.5.1",
+    "@noble/post-quantum": "^0.8.1",
     "@prisma/orm-mongo": "^8.0.1-ea.0",
+    "@simplewebauthn/server": "^14.2.1",
     "elysia": "^2.0.0-rc.10",
     "elysia-nazli": "^2.0.0",
-    "typebox": "^1.4.10",
-    "@NamelessLiberty/elysia": "workspace:*"
+    "typebox": "^1.4.10"
   },
   "devDependencies": {
     "@prisma/cli": "^8.0.1",

@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
           <LanguageProvider>
-            <AppProviders isDev={Bun.env.BUN_ENV === "development"}>
+            <AppProviders isDev={process.env.BUN_ENV === "development"}>
               <AppSidebarProvider initialConfig={sidebarConfig}>
                 <Suspense>
                   <AppSidebar
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                     hiddenRoutes={["/login", "/register", "/oauth"]}
                   />
                 </Suspense>
-                <SidebarInset>{children}</SidebarInset>
+                <SidebarInset className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">{children}</SidebarInset>
               </AppSidebarProvider>
             </AppProviders>
           </LanguageProvider>

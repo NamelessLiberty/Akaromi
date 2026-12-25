@@ -5,7 +5,13 @@ import { serverTiming } from "@elysia/server-timing"
 import { appDiscoveryPlugin, resolveElysiaUrl, corsPlugin, DEFAULT_RATE_LIMIT_CONFIG, dynamicRateLimitPlugin, healthcheckPlugin, httpLogger, infoPlugin } from "@NamelessLiberty/elysia"
 import appConfig from "../../akaromi.json"
 import { env } from "./env/env"
+import { cipherRoutes } from "./routes/ciphers"
 import { configManager, configRoutes } from "./routes/config"
+import { encryptionRoutes } from "./routes/encryption"
+import { passkeyRoutes } from "./routes/passkeys"
+import { pinRoutes } from "./routes/pin"
+import { userSettingsRoutes } from "./routes/settings"
+import { vaultRoutes } from "./routes/vault"
 
 export const app = new Elysia({ name: "akaromi-api" })
   .use(corsPlugin())
@@ -20,7 +26,7 @@ export const app = new Elysia({ name: "akaromi-api" })
         info: {
           title: "Akaromi Elysia Api",
           version: appConfig.version,
-          description: "Self hosted end-to-end encrypted password manager",
+          description: "Self hosted end-to-end post-quantum encrypted password manager",
         },
       },
       references: fromTypes("src/index.ts"),
@@ -35,7 +41,18 @@ export const app = new Elysia({ name: "akaromi-api" })
     })
   )
   .use(configRoutes)
+  .use(encryptionRoutes)
+  .use(cipherRoutes)
+  .use(vaultRoutes)
+  .use(pinRoutes)
+  .use(passkeyRoutes)
+  .use(userSettingsRoutes)
   .use(healthcheckPlugin("akaromi"))
+  .get(
+    "/akaromi/time",
+    { detail: { summary: "UTC server time for clock-drift-resistant TOTP", tags: ["Vault"] } },
+    () => ({ serverTimeMs: Date.now(), iso: new Date().toISOString() })
+  )
   .use(
     infoPlugin({
       name: appConfig.name,

@@ -14,78 +14,335 @@ import type {
   ProfileHashBase,
   RelationKeys,
   StorageHashBase,
-} from "@prisma/orm-mongo/contract-types"
+} from '@prisma/orm-mongo/contract-types';
 
-export type StorageHash = StorageHashBase<"3ca9901a85ac9ae3d5baeedfd45bdd5690d64269c08b223c8555d587c380df53">
-export type ExecutionHash = ExecutionHashBase<"f27ec15515c386ca890e22dfc1ef26e3375ce9d58d26b1c3e90932db4ac3b1cc">
-export type ProfileHash = ProfileHashBase<"67feb08173c52ded68d78fc12ab21d028c4bb9a0b90d162f518e67a8bad4c589">
+export type StorageHash =
+  StorageHashBase<'7b13fc689034ceb3ed5c2e56aaa23ccd5a90c097d1822f8d24d7a23cbacffb2e'>;
+export type ExecutionHash =
+  ExecutionHashBase<'db6910a6ec49fb6042dcd98cd57a6d3eb0ccead830d0d37d1a1a5c32995bcc18'>;
+export type ProfileHash =
+  ProfileHashBase<'67feb08173c52ded68d78fc12ab21d028c4bb9a0b90d162f518e67a8bad4c589'>;
 
-export type CodecTypes = MongoCodecTypes
+export type CodecTypes = MongoCodecTypes;
 
-type ParameterizedOutputTypeFunctions = MongoParameterizedOutputTypes
+type ParameterizedOutputTypeFunctions = MongoParameterizedOutputTypes;
 
-type FieldTypeOverrides = {}
-export type FieldOutputTypes = FieldTypesFromDomain<ContractBase["domain"]["namespaces"], CodecTypes, ParameterizedOutputTypeFunctions, FieldTypeOverrides, "output", ContractBase["storage"]["namespaces"]>
-export type FieldInputTypes = FieldTypesFromDomain<ContractBase["domain"]["namespaces"], CodecTypes, ParameterizedOutputTypeFunctions, FieldTypeOverrides, "input", ContractBase["storage"]["namespaces"]>
+type FieldTypeOverrides = {};
+export type FieldOutputTypes = FieldTypesFromDomain<
+  ContractBase['domain']['namespaces'],
+  CodecTypes,
+  ParameterizedOutputTypeFunctions,
+  FieldTypeOverrides,
+  'output',
+  ContractBase['storage']['namespaces']
+>;
+export type FieldInputTypes = FieldTypesFromDomain<
+  ContractBase['domain']['namespaces'],
+  CodecTypes,
+  ParameterizedOutputTypeFunctions,
+  FieldTypeOverrides,
+  'input',
+  ContractBase['storage']['namespaces']
+>;
 
 export namespace Models {
   export type unbound_AppConfig = {
-    id: FieldOutputTypes["unbound"]["AppConfig"]["id"]
-    settings: FieldOutputTypes["unbound"]["AppConfig"]["settings"]
-    updatedAt: FieldOutputTypes["unbound"]["AppConfig"]["updatedAt"]
-    readonly [RelationKeys]?: never
-  }
+    id: FieldOutputTypes['unbound']['AppConfig']['id'];
+    settings: FieldOutputTypes['unbound']['AppConfig']['settings'];
+    updatedAt: FieldOutputTypes['unbound']['AppConfig']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
+  export type unbound_PasskeyChallenge = {
+    challenge: FieldOutputTypes['unbound']['PasskeyChallenge']['challenge'];
+    cipherId: FieldOutputTypes['unbound']['PasskeyChallenge']['cipherId'];
+    createdAt: FieldOutputTypes['unbound']['PasskeyChallenge']['createdAt'];
+    expiresAt: FieldOutputTypes['unbound']['PasskeyChallenge']['expiresAt'];
+    id: FieldOutputTypes['unbound']['PasskeyChallenge']['id'];
+    type: FieldOutputTypes['unbound']['PasskeyChallenge']['type'];
+    userId: FieldOutputTypes['unbound']['PasskeyChallenge']['userId'];
+    readonly [RelationKeys]?: never;
+  };
+  export type unbound_PinLockout = {
+    failedAttempts: FieldOutputTypes['unbound']['PinLockout']['failedAttempts'];
+    id: FieldOutputTypes['unbound']['PinLockout']['id'];
+    lastFailedAt: FieldOutputTypes['unbound']['PinLockout']['lastFailedAt'];
+    lockedAt: FieldOutputTypes['unbound']['PinLockout']['lockedAt'];
+    updatedAt: FieldOutputTypes['unbound']['PinLockout']['updatedAt'];
+    userId: FieldOutputTypes['unbound']['PinLockout']['userId'];
+    readonly [RelationKeys]?: never;
+  };
+  export type unbound_UserSettings = {
+    autoLockMinutes: FieldOutputTypes['unbound']['UserSettings']['autoLockMinutes'];
+    clipboardTimeoutSeconds: FieldOutputTypes['unbound']['UserSettings']['clipboardTimeoutSeconds'];
+    fixedMaskLength: FieldOutputTypes['unbound']['UserSettings']['fixedMaskLength'];
+    id: FieldOutputTypes['unbound']['UserSettings']['id'];
+    maskStyle: FieldOutputTypes['unbound']['UserSettings']['maskStyle'];
+    updatedAt: FieldOutputTypes['unbound']['UserSettings']['updatedAt'];
+    userId: FieldOutputTypes['unbound']['UserSettings']['userId'];
+    readonly [RelationKeys]?: never;
+  };
+  export type unbound_VaultCipher = {
+    algorithm: FieldOutputTypes['unbound']['VaultCipher']['algorithm'];
+    createdAt: FieldOutputTypes['unbound']['VaultCipher']['createdAt'];
+    deletedAt: FieldOutputTypes['unbound']['VaultCipher']['deletedAt'];
+    encryptedData: FieldOutputTypes['unbound']['VaultCipher']['encryptedData'];
+    encryptedTitle: FieldOutputTypes['unbound']['VaultCipher']['encryptedTitle'];
+    envelopeVersion: FieldOutputTypes['unbound']['VaultCipher']['envelopeVersion'];
+    favorite: FieldOutputTypes['unbound']['VaultCipher']['favorite'];
+    id: FieldOutputTypes['unbound']['VaultCipher']['id'];
+    lastUsedAt: FieldOutputTypes['unbound']['VaultCipher']['lastUsedAt'];
+    reprompt: FieldOutputTypes['unbound']['VaultCipher']['reprompt'];
+    type: FieldOutputTypes['unbound']['VaultCipher']['type'];
+    updatedAt: FieldOutputTypes['unbound']['VaultCipher']['updatedAt'];
+    userId: FieldOutputTypes['unbound']['VaultCipher']['userId'];
+    readonly [RelationKeys]?: never;
+  };
 }
 
 export declare const models: {
   unbound: {
-    AppConfig: Models.unbound_AppConfig
-  }
-}
+    AppConfig: Models.unbound_AppConfig;
+    PasskeyChallenge: Models.unbound_PasskeyChallenge;
+    PinLockout: Models.unbound_PinLockout;
+    UserSettings: Models.unbound_UserSettings;
+    VaultCipher: Models.unbound_VaultCipher;
+  };
+};
 
-export type TypeMaps = MongoTypeMaps<CodecTypes, FieldOutputTypes, FieldInputTypes>
+export type TypeMaps = MongoTypeMaps<CodecTypes, FieldOutputTypes, FieldInputTypes>;
 
 type ContractBase = Omit<
   ContractType<{
     readonly namespaces: {
       readonly unbound: {
-        readonly id: "unbound"
-        readonly kind: "mongo-database"
+        readonly id: 'unbound';
+        readonly kind: 'mongo-database';
         readonly entries: {
           readonly collection: {
             readonly config: {
-              readonly kind: "mongo-collection"
+              readonly kind: 'mongo-collection';
               readonly validator: {
                 readonly jsonSchema: {
-                  readonly additionalProperties: false
-                  readonly bsonType: "object"
+                  readonly additionalProperties: false;
+                  readonly bsonType: 'object';
                   readonly properties: {
-                    readonly _id: { readonly bsonType: "string" }
+                    readonly _id: { readonly bsonType: 'string' };
                     readonly settings: {
-                      readonly bsonType: readonly ["object", "array", "string", "double", "int", "long", "bool", "null"]
-                    }
-                    readonly updatedAt: { readonly bsonType: "date" }
-                  }
-                  readonly required: readonly ["_id", "updatedAt"]
-                }
-                readonly kind: "mongo-validator"
-                readonly validationAction: "error"
-                readonly validationLevel: "strict"
-              }
-            }
-          }
-        }
-      }
-    }
-    readonly storageHash: StorageHash
+                      readonly bsonType: readonly [
+                        'object',
+                        'array',
+                        'string',
+                        'double',
+                        'int',
+                        'long',
+                        'bool',
+                        'null',
+                      ];
+                    };
+                    readonly updatedAt: { readonly bsonType: 'date' };
+                  };
+                  readonly required: readonly ['_id', 'updatedAt'];
+                };
+                readonly kind: 'mongo-validator';
+                readonly validationAction: 'error';
+                readonly validationLevel: 'strict';
+              };
+            };
+            readonly passkey_challenges: {
+              readonly indexes: readonly [
+                {
+                  readonly keys: readonly [{ readonly direction: 1; readonly field: 'userId' }];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'userId_1';
+                },
+              ];
+              readonly kind: 'mongo-collection';
+              readonly validator: {
+                readonly jsonSchema: {
+                  readonly additionalProperties: false;
+                  readonly bsonType: 'object';
+                  readonly properties: {
+                    readonly _id: { readonly bsonType: 'string' };
+                    readonly challenge: { readonly bsonType: 'string' };
+                    readonly cipherId: { readonly bsonType: readonly ['null', 'string'] };
+                    readonly createdAt: { readonly bsonType: 'date' };
+                    readonly expiresAt: { readonly bsonType: 'date' };
+                    readonly type: { readonly bsonType: 'string' };
+                    readonly userId: { readonly bsonType: 'string' };
+                  };
+                  readonly required: readonly [
+                    '_id',
+                    'challenge',
+                    'createdAt',
+                    'expiresAt',
+                    'type',
+                    'userId',
+                  ];
+                };
+                readonly kind: 'mongo-validator';
+                readonly validationAction: 'error';
+                readonly validationLevel: 'strict';
+              };
+            };
+            readonly pin_lockouts: {
+              readonly indexes: readonly [
+                {
+                  readonly keys: readonly [{ readonly direction: 1; readonly field: 'userId' }];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'userId_1';
+                  readonly unique: true;
+                },
+              ];
+              readonly kind: 'mongo-collection';
+              readonly validator: {
+                readonly jsonSchema: {
+                  readonly additionalProperties: false;
+                  readonly bsonType: 'object';
+                  readonly properties: {
+                    readonly _id: { readonly bsonType: 'string' };
+                    readonly failedAttempts: { readonly bsonType: 'int' };
+                    readonly lastFailedAt: { readonly bsonType: readonly ['null', 'date'] };
+                    readonly lockedAt: { readonly bsonType: readonly ['null', 'date'] };
+                    readonly updatedAt: { readonly bsonType: 'date' };
+                    readonly userId: { readonly bsonType: 'string' };
+                  };
+                  readonly required: readonly ['_id', 'failedAttempts', 'updatedAt', 'userId'];
+                };
+                readonly kind: 'mongo-validator';
+                readonly validationAction: 'error';
+                readonly validationLevel: 'strict';
+              };
+            };
+            readonly user_settings: {
+              readonly indexes: readonly [
+                {
+                  readonly keys: readonly [{ readonly direction: 1; readonly field: 'userId' }];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'userId_1';
+                  readonly unique: true;
+                },
+              ];
+              readonly kind: 'mongo-collection';
+              readonly validator: {
+                readonly jsonSchema: {
+                  readonly additionalProperties: false;
+                  readonly bsonType: 'object';
+                  readonly properties: {
+                    readonly _id: { readonly bsonType: 'string' };
+                    readonly autoLockMinutes: { readonly bsonType: 'int' };
+                    readonly clipboardTimeoutSeconds: { readonly bsonType: 'int' };
+                    readonly fixedMaskLength: { readonly bsonType: 'int' };
+                    readonly maskStyle: { readonly bsonType: 'string' };
+                    readonly updatedAt: { readonly bsonType: 'date' };
+                    readonly userId: { readonly bsonType: 'string' };
+                  };
+                  readonly required: readonly [
+                    '_id',
+                    'autoLockMinutes',
+                    'clipboardTimeoutSeconds',
+                    'fixedMaskLength',
+                    'maskStyle',
+                    'updatedAt',
+                    'userId',
+                  ];
+                };
+                readonly kind: 'mongo-validator';
+                readonly validationAction: 'error';
+                readonly validationLevel: 'strict';
+              };
+            };
+            readonly vault_ciphers: {
+              readonly indexes: readonly [
+                {
+                  readonly keys: readonly [{ readonly direction: 1; readonly field: 'userId' }];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'userId_1';
+                },
+                {
+                  readonly keys: readonly [
+                    { readonly direction: 1; readonly field: 'userId' },
+                    { readonly direction: 1; readonly field: 'deletedAt' },
+                  ];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'userId_1_deletedAt_1';
+                },
+                {
+                  readonly keys: readonly [
+                    { readonly direction: 1; readonly field: 'userId' },
+                    { readonly direction: 1; readonly field: 'updatedAt' },
+                  ];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'userId_1_updatedAt_1';
+                },
+              ];
+              readonly kind: 'mongo-collection';
+              readonly validator: {
+                readonly jsonSchema: {
+                  readonly additionalProperties: false;
+                  readonly bsonType: 'object';
+                  readonly properties: {
+                    readonly _id: { readonly bsonType: 'string' };
+                    readonly algorithm: { readonly bsonType: 'string' };
+                    readonly createdAt: { readonly bsonType: 'date' };
+                    readonly deletedAt: { readonly bsonType: readonly ['null', 'date'] };
+                    readonly encryptedData: { readonly bsonType: 'string' };
+                    readonly encryptedTitle: { readonly bsonType: 'string' };
+                    readonly envelopeVersion: { readonly bsonType: 'int' };
+                    readonly favorite: { readonly bsonType: 'bool' };
+                    readonly lastUsedAt: { readonly bsonType: readonly ['null', 'date'] };
+                    readonly reprompt: { readonly bsonType: 'string' };
+                    readonly type: { readonly bsonType: 'string' };
+                    readonly updatedAt: { readonly bsonType: 'date' };
+                    readonly userId: { readonly bsonType: 'string' };
+                  };
+                  readonly required: readonly [
+                    '_id',
+                    'algorithm',
+                    'createdAt',
+                    'encryptedData',
+                    'encryptedTitle',
+                    'envelopeVersion',
+                    'favorite',
+                    'reprompt',
+                    'type',
+                    'updatedAt',
+                    'userId',
+                  ];
+                };
+                readonly kind: 'mongo-validator';
+                readonly validationAction: 'error';
+                readonly validationLevel: 'strict';
+              };
+            };
+          };
+        };
+      };
+    };
+    readonly storageHash: StorageHash;
   }>,
-  "roots" | "domain"
+  'roots' | 'domain'
 > & {
-  readonly target: "mongo"
-  readonly targetFamily: "mongo"
+  readonly target: 'mongo';
+  readonly targetFamily: 'mongo';
   readonly roots: {
-    readonly config: { readonly namespace: "unbound" & NamespaceId; readonly model: "AppConfig" }
-  }
+    readonly config: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'AppConfig' };
+    readonly passkey_challenges: {
+      readonly namespace: 'unbound' & NamespaceId;
+      readonly model: 'PasskeyChallenge';
+    };
+    readonly pin_lockouts: {
+      readonly namespace: 'unbound' & NamespaceId;
+      readonly model: 'PinLockout';
+    };
+    readonly user_settings: {
+      readonly namespace: 'unbound' & NamespaceId;
+      readonly model: 'UserSettings';
+    };
+    readonly vault_ciphers: {
+      readonly namespace: 'unbound' & NamespaceId;
+      readonly model: 'VaultCipher';
+    };
+  };
   readonly domain: {
     readonly namespaces: {
       readonly unbound: {
@@ -93,51 +350,296 @@ type ContractBase = Omit<
           readonly AppConfig: {
             readonly fields: {
               readonly id: {
-                readonly nullable: false
-                readonly type: { readonly kind: "scalar"; readonly codecId: "mongo/string@1" }
-              }
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
               readonly settings: {
-                readonly nullable: true
-                readonly type: { readonly kind: "scalar"; readonly codecId: "mongo/json@1" }
-              }
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/json@1' };
+              };
               readonly updatedAt: {
-                readonly nullable: false
-                readonly type: { readonly kind: "scalar"; readonly codecId: "mongo/date@1" }
-              }
-            }
-            readonly relations: Record<string, never>
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
             readonly storage: {
-              readonly collection: "config"
+              readonly collection: 'config';
               readonly fields: {
-                readonly id: { readonly field: "_id" }
-                readonly settings: { readonly field: "settings" }
-                readonly updatedAt: { readonly field: "updatedAt" }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-  readonly requiredCapabilities: readonly never[]
-  readonly extensions: {}
+                readonly id: { readonly field: '_id' };
+                readonly settings: { readonly field: 'settings' };
+                readonly updatedAt: { readonly field: 'updatedAt' };
+              };
+            };
+          };
+          readonly PasskeyChallenge: {
+            readonly fields: {
+              readonly challenge: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly cipherId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly collection: 'passkey_challenges';
+              readonly fields: {
+                readonly challenge: { readonly field: 'challenge' };
+                readonly cipherId: { readonly field: 'cipherId' };
+                readonly createdAt: { readonly field: 'createdAt' };
+                readonly expiresAt: { readonly field: 'expiresAt' };
+                readonly id: { readonly field: '_id' };
+                readonly type: { readonly field: 'type' };
+                readonly userId: { readonly field: 'userId' };
+              };
+            };
+          };
+          readonly PinLockout: {
+            readonly fields: {
+              readonly failedAttempts: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly lastFailedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly lockedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly collection: 'pin_lockouts';
+              readonly fields: {
+                readonly failedAttempts: { readonly field: 'failedAttempts' };
+                readonly id: { readonly field: '_id' };
+                readonly lastFailedAt: { readonly field: 'lastFailedAt' };
+                readonly lockedAt: { readonly field: 'lockedAt' };
+                readonly updatedAt: { readonly field: 'updatedAt' };
+                readonly userId: { readonly field: 'userId' };
+              };
+            };
+          };
+          readonly UserSettings: {
+            readonly fields: {
+              readonly autoLockMinutes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
+              };
+              readonly clipboardTimeoutSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
+              };
+              readonly fixedMaskLength: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly maskStyle: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly collection: 'user_settings';
+              readonly fields: {
+                readonly autoLockMinutes: { readonly field: 'autoLockMinutes' };
+                readonly clipboardTimeoutSeconds: { readonly field: 'clipboardTimeoutSeconds' };
+                readonly fixedMaskLength: { readonly field: 'fixedMaskLength' };
+                readonly id: { readonly field: '_id' };
+                readonly maskStyle: { readonly field: 'maskStyle' };
+                readonly updatedAt: { readonly field: 'updatedAt' };
+                readonly userId: { readonly field: 'userId' };
+              };
+            };
+          };
+          readonly VaultCipher: {
+            readonly fields: {
+              readonly algorithm: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly encryptedData: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly encryptedTitle: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly envelopeVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
+              };
+              readonly favorite: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/bool@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly lastUsedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly reprompt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly collection: 'vault_ciphers';
+              readonly fields: {
+                readonly algorithm: { readonly field: 'algorithm' };
+                readonly createdAt: { readonly field: 'createdAt' };
+                readonly deletedAt: { readonly field: 'deletedAt' };
+                readonly encryptedData: { readonly field: 'encryptedData' };
+                readonly encryptedTitle: { readonly field: 'encryptedTitle' };
+                readonly envelopeVersion: { readonly field: 'envelopeVersion' };
+                readonly favorite: { readonly field: 'favorite' };
+                readonly id: { readonly field: '_id' };
+                readonly lastUsedAt: { readonly field: 'lastUsedAt' };
+                readonly reprompt: { readonly field: 'reprompt' };
+                readonly type: { readonly field: 'type' };
+                readonly updatedAt: { readonly field: 'updatedAt' };
+                readonly userId: { readonly field: 'userId' };
+              };
+            };
+          };
+        };
+      };
+    };
+  };
+  readonly requiredCapabilities: readonly never[];
+  readonly extensions: {};
   readonly execution: {
-    readonly executionHash: ExecutionHash
+    readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
         {
-          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: "config"
-            readonly field: "updatedAt"
-            readonly namespace: "unbound"
-          }
+            readonly entry: 'config';
+            readonly field: 'updatedAt';
+            readonly namespace: 'unbound';
+          };
         },
-      ]
-    }
-  }
-  readonly meta: {}
-  readonly profileHash: ProfileHash
-}
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'passkey_challenges';
+            readonly field: 'createdAt';
+            readonly namespace: 'unbound';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'pin_lockouts';
+            readonly field: 'updatedAt';
+            readonly namespace: 'unbound';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'user_settings';
+            readonly field: 'updatedAt';
+            readonly namespace: 'unbound';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'vault_ciphers';
+            readonly field: 'createdAt';
+            readonly namespace: 'unbound';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'vault_ciphers';
+            readonly field: 'updatedAt';
+            readonly namespace: 'unbound';
+          };
+        },
+      ];
+    };
+  };
+  readonly meta: {};
+  readonly profileHash: ProfileHash;
+};
 
-export type Contract = MongoContractWithTypeMaps<ContractBase, TypeMaps>
+export type Contract = MongoContractWithTypeMaps<ContractBase, TypeMaps>;

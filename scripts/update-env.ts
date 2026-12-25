@@ -32,7 +32,6 @@ writeFileSync(resolve(envOutDir, "env.d.ts"), dtsLines.join("\n"), "utf-8")
 const tsLines: string[] = [
   ...header,
   "function requireEnv(key: string): string {",
-  '  if (Bun.env.ELYSIA_BUILD === "1") return "build-placeholder";',
   "  const val = Bun.env[key];",
   '  if (!val) throw new Error("Missing required environment variable: " + String(key));',
   "  return val;",
