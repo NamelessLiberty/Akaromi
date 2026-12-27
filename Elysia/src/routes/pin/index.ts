@@ -67,18 +67,11 @@ const defaultStore: PinLockoutStore = {
         .where({ userId })
         .where(MongoFieldFilter.isNull("lockedAt"))
         .where(MongoFieldFilter.lt("failedAttempts", MAX_PIN_FAILED_ATTEMPTS))
-        .updateFirst((u) => [
-          u.failedAttempts.inc(1),
-          u.lastFailedAt.set(now),
-          u.updatedAt.set(now),
-        ])
+        .updateFirst((u) => [u.failedAttempts.inc(1), u.lastFailedAt.set(now), u.updatedAt.set(now)])
 
       if (incremented) {
         if (incremented.failedAttempts >= MAX_PIN_FAILED_ATTEMPTS) {
-          const lockedRow = await db.orm.pin_lockouts
-            .where({ userId })
-            .where(MongoFieldFilter.isNull("lockedAt"))
-            .updateFirst({ lockedAt: now, updatedAt: now })
+          const lockedRow = await db.orm.pin_lockouts.where({ userId }).where(MongoFieldFilter.isNull("lockedAt")).updateFirst({ lockedAt: now, updatedAt: now })
           return {
             state: {
               failedAttempts: MAX_PIN_FAILED_ATTEMPTS,
@@ -204,10 +197,7 @@ const defaultHooks: PinLockoutHooks = {
   },
 }
 
-export function createPinService(
-  store: PinLockoutStore = defaultStore,
-  hooks: Partial<PinLockoutHooks> & Pick<PinLockoutHooks, "logoutUserSession" | "notifyLockout"> = defaultHooks
-) {
+export function createPinService(store: PinLockoutStore = defaultStore, hooks: Partial<PinLockoutHooks> & Pick<PinLockoutHooks, "logoutUserSession" | "notifyLockout"> = defaultHooks) {
   const verifyMasterPassword = hooks.verifyMasterPassword ?? defaultHooks.verifyMasterPassword
   const revokedTokenKeys = new Map<string, string>()
 
@@ -336,10 +326,7 @@ export function createPinService(
         password?: string
         isInternalService?: boolean
       }
-    ): Promise<
-      | { ok: true; failedAttempts: number; remainingAttempts: number; maxAttempts: number; locked: false }
-      | { ok: false; code: string; detail: string }
-    > {
+    ): Promise<{ ok: true; failedAttempts: number; remainingAttempts: number; maxAttempts: number; locked: false } | { ok: false; code: string; detail: string }> {
       const current = await store.get(userId)
       const hasFailures = (current?.failedAttempts ?? 0) > 0 || Boolean(current?.lockedAt)
       if (!hasFailures) {
@@ -409,9 +396,7 @@ export const pinRoutes = new Elysia({ name: "akaromi-pin-routes", prefix: "/akar
       if (result.locked) {
         return status(HTTP_TOO_MANY_REQUESTS, {
           success: false,
-          error: result.sessionRevoked
-            ? "Maximum PIN attempts exceeded (5/5). Session revoked."
-            : "Maximum PIN attempts exceeded (5/5). Session revocation failed; please sign out immediately.",
+          error: result.sessionRevoked ? "Maximum PIN attempts exceeded (5/5). Session revoked." : "Maximum PIN attempts exceeded (5/5). Session revocation failed; please sign out immediately.",
           ...result,
         })
       }

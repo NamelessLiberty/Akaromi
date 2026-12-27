@@ -34,12 +34,7 @@ import {
   TabsTrigger,
   toast,
 } from "@NamelessLiberty/hephaestus"
-import {
-  buildEncryptedExport,
-  buildLoginCsvExport,
-  buildUnencryptedJsonExport,
-  MIN_EXPORT_PASSPHRASE_LENGTH,
-} from "../../crypto/export-envelope"
+import { buildEncryptedExport, buildLoginCsvExport, buildUnencryptedJsonExport, MIN_EXPORT_PASSPHRASE_LENGTH } from "../../crypto/export-envelope"
 import { scorePasswordStrength } from "../../crypto/generators"
 import { unwrapPqePrivateKey } from "../../crypto/pqe"
 import { elysia } from "../../elysia"
@@ -115,10 +110,7 @@ export function ImportExportView({ onVerifyPassword }: ImportExportViewProps = {
   const [verifyingReauth, setVerifyingReauth] = React.useState(false)
   const [exporting, setExporting] = React.useState(false)
 
-  const exportableItems = React.useMemo(
-    () => (includeTrash ? vault.ciphers : vault.ciphers.filter((c) => c.deletedAt === null)),
-    [vault.ciphers, includeTrash]
-  )
+  const exportableItems = React.useMemo(() => (includeTrash ? vault.ciphers : vault.ciphers.filter((c) => c.deletedAt === null)), [vault.ciphers, includeTrash])
 
   // Select all exportable items by default whenever list or includeTrash changes
   React.useEffect(() => {
@@ -311,16 +303,20 @@ export function ImportExportView({ onVerifyPassword }: ImportExportViewProps = {
   }
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <Tabs defaultValue="import" className="flex flex-col gap-4">
+    <div className="gap-6 flex w-full flex-col">
+      <Tabs defaultValue="import" className="gap-4 flex flex-col">
         <TabsList className="w-full">
-          <TabsTrigger value="import" className="flex-1"><IconFileImport className="size-4" aria-hidden="true" /> Import</TabsTrigger>
-          <TabsTrigger value="export" className="flex-1"><IconFileExport className="size-4" aria-hidden="true" /> Export</TabsTrigger>
+          <TabsTrigger value="import" className="flex-1">
+            <IconFileImport className="size-4" aria-hidden="true" /> Import
+          </TabsTrigger>
+          <TabsTrigger value="export" className="flex-1">
+            <IconFileExport className="size-4" aria-hidden="true" /> Export
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="import" className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
+        <TabsContent value="import" className="gap-4 flex flex-col">
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
+            <div className="gap-1.5 flex flex-col">
               <Label htmlFor="import-source">Source manager</Label>
               <Select value={source} onValueChange={(v) => setSource(v as ExplicitImportSource)}>
                 <SelectTrigger id="import-source">
@@ -328,12 +324,14 @@ export function ImportExportView({ onVerifyPassword }: ImportExportViewProps = {
                 </SelectTrigger>
                 <SelectContent>
                   {(Object.keys(SOURCE_LABELS) as ExplicitImportSource[]).map((key) => (
-                    <SelectItem key={key} value={key}>{SOURCE_LABELS[key]}</SelectItem>
+                    <SelectItem key={key} value={key}>
+                      {SOURCE_LABELS[key]}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="gap-1.5 flex flex-col">
               <Label htmlFor="import-dup">Duplicate handling</Label>
               <Select value={duplicateMode} onValueChange={(v) => setDuplicateMode(v as "skip" | "keep" | "update")}>
                 <SelectTrigger id="import-dup">
@@ -341,7 +339,9 @@ export function ImportExportView({ onVerifyPassword }: ImportExportViewProps = {
                 </SelectTrigger>
                 <SelectContent>
                   {(Object.keys(DUPLICATE_LABELS) as ("skip" | "keep" | "update")[]).map((key) => (
-                    <SelectItem key={key} value={key}>{DUPLICATE_LABELS[key]}</SelectItem>
+                    <SelectItem key={key} value={key}>
+                      {DUPLICATE_LABELS[key]}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -349,7 +349,7 @@ export function ImportExportView({ onVerifyPassword }: ImportExportViewProps = {
           </div>
 
           {source === "akaromi" && (
-            <div className="flex flex-col gap-1.5">
+            <div className="gap-1.5 flex flex-col">
               <Label htmlFor="import-pw">Passphrase (only for encrypted .akaromi.json)</Label>
               <PasswordInput id="import-pw" value={importPassphrase} fixedMaskLength={0} onChange={(e) => setImportPassphrase(e.target.value)} />
             </div>
@@ -362,26 +362,43 @@ export function ImportExportView({ onVerifyPassword }: ImportExportViewProps = {
               const f = e.dataTransfer.files[0]
               if (f) void handleFile(f)
             }}
-            className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 p-6 text-center"
+            className="gap-3 p-6 flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 text-center"
           >
             <IconUpload className="size-7 text-muted-foreground" aria-hidden="true" />
             <p className="text-sm font-medium">Drop a {SOURCE_LABELS[source]} file here</p>
-            <input ref={fileRef} type="file" accept=".json,.csv,.1pux" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f) }} />
-            <Button type="button" variant="outline" size="s" onClick={() => fileRef.current?.click()}>Choose file</Button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".json,.csv,.1pux"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                if (f) void handleFile(f)
+              }}
+            />
+            <Button type="button" variant="outline" size="s" onClick={() => fileRef.current?.click()}>
+              Choose file
+            </Button>
           </div>
 
-          {importError && <p role="alert" className="text-sm font-medium text-destructive">{importError}</p>}
+          {importError && (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {importError}
+            </p>
+          )}
 
           {parsed && (
             <Card variant="outline" size="s">
-              <CardContent className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardContent className="gap-3 flex flex-col">
+                <div className="gap-2 flex flex-wrap items-center justify-between">
                   <span className="text-sm font-medium">
                     Selected {selectedImportIdx.size} / {parsed.items.length}
                   </span>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="gap-1.5 flex flex-wrap items-center">
                     {Object.entries(parsed.countsByType).map(([type, count]) => (
-                      <Badge key={type} variant="outline">{type}: {count}</Badge>
+                      <Badge key={type} variant="outline">
+                        {type}: {count}
+                      </Badge>
                     ))}
                     <Button type="button" variant="ghost" size="xs" onClick={toggleAllImports}>
                       {selectedImportIdx.size === parsed.items.length ? "Deselect all" : "Select all"}
@@ -395,13 +412,15 @@ export function ImportExportView({ onVerifyPassword }: ImportExportViewProps = {
                     const sub = draftSubtitle(item)
                     return (
                       <li key={`${idx}-${item.title}`}>
-                        <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-accent/40">
+                        <label className="gap-3 px-3 py-2 text-sm flex cursor-pointer items-center hover:bg-accent/40">
                           <Checkbox checked={checked} onCheckedChange={() => toggleImportIndex(idx)} />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-medium">{item.title}</p>
-                            {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
+                            <p className="font-medium truncate">{item.title}</p>
+                            {sub && <p className="text-xs truncate text-muted-foreground">{sub}</p>}
                           </div>
-                          <Badge variant="outline" className="shrink-0">{item.data.itemType}</Badge>
+                          <Badge variant="outline" className="shrink-0">
+                            {item.data.itemType}
+                          </Badge>
                         </label>
                       </li>
                     )
@@ -419,15 +438,15 @@ export function ImportExportView({ onVerifyPassword }: ImportExportViewProps = {
           )}
         </TabsContent>
 
-        <TabsContent value="export" className="flex flex-col gap-5">
-          <label className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-sm">
+        <TabsContent value="export" className="gap-5 flex flex-col">
+          <label className="bg-card px-4 py-3 text-sm flex items-center justify-between rounded-lg border border-border">
             <span>Include Trash items</span>
             <Switch checked={includeTrash} onCheckedChange={(c) => setIncludeTrash(Boolean(c))} />
           </label>
 
           <Card variant="outline" size="s">
-            <CardContent className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2">
+            <CardContent className="gap-3 flex flex-col">
+              <div className="gap-2 flex items-center justify-between">
                 <span className="text-sm font-medium">
                   Selected {selectedExportIds.size} / {exportableItems.length}
                 </span>
@@ -441,10 +460,12 @@ export function ImportExportView({ onVerifyPassword }: ImportExportViewProps = {
                 <ul className="max-h-64 divide-y divide-border overflow-y-auto rounded-lg border border-border">
                   {exportableItems.map((item) => (
                     <li key={item.id}>
-                      <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-accent/40">
+                      <label className="gap-3 px-3 py-2 text-sm flex cursor-pointer items-center hover:bg-accent/40">
                         <Checkbox checked={selectedExportIds.has(item.id)} onCheckedChange={() => toggleExportId(item.id)} />
-                        <span className="min-w-0 flex-1 truncate font-medium">{item.title}</span>
-                        <Badge variant="outline" className="shrink-0">{item.data.itemType}</Badge>
+                        <span className="min-w-0 font-medium flex-1 truncate">{item.title}</span>
+                        <Badge variant="outline" className="shrink-0">
+                          {item.data.itemType}
+                        </Badge>
                       </label>
                     </li>
                   ))}
@@ -454,31 +475,20 @@ export function ImportExportView({ onVerifyPassword }: ImportExportViewProps = {
           </Card>
 
           <Card variant="outline" size="s">
-            <CardContent className="flex flex-col gap-3">
+            <CardContent className="gap-3 flex flex-col">
               <h2 className="text-base font-semibold">Encrypted export</h2>
-              <div className="flex flex-col gap-1.5">
+              <div className="gap-1.5 flex flex-col">
                 <Label htmlFor="exp-pw">Export passphrase</Label>
                 <PasswordInput id="exp-pw" value={exportPassphrase} fixedMaskLength={0} onChange={(e) => setExportPassphrase(e.target.value)} />
               </div>
               <PasswordStrength strengthLabel={expStrength.label} score={expStrength.score} showRules={false} />
-              <p className="text-xs text-muted-foreground">
-                Requires at least {MIN_EXPORT_PASSPHRASE_LENGTH} characters and a strong passphrase (score 3+).
-              </p>
-              <div className="flex flex-col gap-1.5">
+              <p className="text-xs text-muted-foreground">Requires at least {MIN_EXPORT_PASSPHRASE_LENGTH} characters and a strong passphrase (score 3+).</p>
+              <div className="gap-1.5 flex flex-col">
                 <Label htmlFor="exp-confirm">Confirm passphrase</Label>
                 <PasswordInput id="exp-confirm" value={exportConfirm} fixedMaskLength={0} onChange={(e) => setExportConfirm(e.target.value)} />
               </div>
               <div>
-                <Button
-                  type="button"
-                  onClick={handleEncryptedExport}
-                  disabled={
-                    exporting ||
-                    exportPassphrase.length < MIN_EXPORT_PASSPHRASE_LENGTH ||
-                    expStrength.score < 3 ||
-                    chosenExportItems.length === 0
-                  }
-                >
+                <Button type="button" onClick={handleEncryptedExport} disabled={exporting || exportPassphrase.length < MIN_EXPORT_PASSPHRASE_LENGTH || expStrength.score < 3 || chosenExportItems.length === 0}>
                   <IconDownload className="size-4" aria-hidden="true" />
                   {exporting ? "Encrypting..." : `Download ${chosenExportItems.length} item(s)`}
                 </Button>
@@ -487,12 +497,12 @@ export function ImportExportView({ onVerifyPassword }: ImportExportViewProps = {
           </Card>
 
           <Card variant="outline" size="s" className="border-destructive/40 bg-destructive/5">
-            <CardContent className="flex flex-col gap-3">
-              <div className="flex items-center gap-2 text-destructive">
+            <CardContent className="gap-3 flex flex-col">
+              <div className="gap-2 flex items-center text-destructive">
                 <IconAlertTriangle className="size-4" aria-hidden="true" />
                 <h2 className="text-base font-semibold">Unencrypted export</h2>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="gap-2 flex flex-wrap">
                 <Button type="button" variant="destructive" size="s" disabled={chosenExportItems.length === 0} onClick={() => openDangerDialog("json")}>
                   Export plain JSON ({chosenExportItems.length})
                 </Button>
@@ -505,16 +515,26 @@ export function ImportExportView({ onVerifyPassword }: ImportExportViewProps = {
         </TabsContent>
       </Tabs>
 
-      <Dialog open={dangerDialog !== null} onOpenChange={(o) => { if (!o) closeDangerDialog() }}>
+      <Dialog
+        open={dangerDialog !== null}
+        onOpenChange={(o) => {
+          if (!o) closeDangerDialog()
+        }}
+      >
         <DialogContent>
-          <form onSubmit={(e) => { void confirmPlainExport(e) }} className="flex flex-col gap-4">
+          <form
+            onSubmit={(e) => {
+              void confirmPlainExport(e)
+            }}
+            className="gap-4 flex flex-col"
+          >
             <DialogHeader>
               <DialogTitle>Confirm unencrypted export</DialogTitle>
               <DialogDescription>
                 This will download {chosenExportItems.length} item(s) in plaintext ({dangerDialog?.toUpperCase()}). Re-enter your master password to confirm.
               </DialogDescription>
             </DialogHeader>
-            <div className="flex flex-col gap-1.5">
+            <div className="gap-1.5 flex flex-col">
               <Label htmlFor="plain-export-reauth">Master password</Label>
               <PasswordInput
                 id="plain-export-reauth"

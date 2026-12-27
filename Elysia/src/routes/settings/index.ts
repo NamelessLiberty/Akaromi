@@ -1,11 +1,5 @@
 import { Elysia, t } from "elysia"
-import {
-  DEFAULT_AUTO_LOCK_MINUTES,
-  DEFAULT_CLIPBOARD_TIMEOUT_SECONDS,
-  DEFAULT_FIXED_MASK_LENGTH,
-  DEFAULT_MASK_STYLE,
-  MASK_STYLES,
-} from "../../constants"
+import { DEFAULT_AUTO_LOCK_MINUTES, DEFAULT_CLIPBOARD_TIMEOUT_SECONDS, DEFAULT_FIXED_MASK_LENGTH, DEFAULT_MASK_STYLE, MASK_STYLES } from "../../constants"
 import { akaromiAuthPlugin } from "../../plugins/auth"
 import { db } from "../../prisma/db"
 

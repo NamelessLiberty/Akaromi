@@ -4,15 +4,15 @@ Self hosted end-to-end encrypted password manager
 
 ## Structure
 
-- `Next/` — Next.js frontend (port `10000`)
-- `Elysia/` — Elysia v2 API backend (port `11000`)
+- `Next/` — Next.js frontend (port `10005`)
+- `Elysia/` — Elysia v2 API backend (port `11005`)
 - `Lib/` — Shared client types and components (`@NamelessLiberty/akaromi-lib`)
 - `akaromi.json` — App configuration (ports, enabled targets, version, Infisical settings)
 
 ## Configuration
 
 1. **App config (`akaromi.json`):**
-   - Enable/disable `next` and `elysia` targets and adjust ports (`10000` / `11000`).
+   - Enable/disable `next` and `elysia` targets and adjust ports (`10005` / `11005`).
    - Configure `infisical.env`, `infisical.path` (`/akaromi`), and `infisical.projectId`.
 2. **Environment variables (`.env.akaromi`):**
    - Pull from Infisical (also regenerates `Elysia/src/env/env.ts` and `env.d.ts`):

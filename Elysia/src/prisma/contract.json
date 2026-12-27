@@ -459,25 +459,13 @@
                       "bsonType": "string"
                     },
                     "settings": {
-                      "bsonType": [
-                        "object",
-                        "array",
-                        "string",
-                        "double",
-                        "int",
-                        "long",
-                        "bool",
-                        "null"
-                      ]
+                      "bsonType": ["object", "array", "string", "double", "int", "long", "bool", "null"]
                     },
                     "updatedAt": {
                       "bsonType": "date"
                     }
                   },
-                  "required": [
-                    "_id",
-                    "updatedAt"
-                  ]
+                  "required": ["_id", "updatedAt"]
                 },
                 "kind": "mongo-validator",
                 "validationAction": "error",
@@ -510,10 +498,7 @@
                       "bsonType": "string"
                     },
                     "cipherId": {
-                      "bsonType": [
-                        "null",
-                        "string"
-                      ]
+                      "bsonType": ["null", "string"]
                     },
                     "createdAt": {
                       "bsonType": "date"
@@ -528,14 +513,7 @@
                       "bsonType": "string"
                     }
                   },
-                  "required": [
-                    "_id",
-                    "challenge",
-                    "createdAt",
-                    "expiresAt",
-                    "type",
-                    "userId"
-                  ]
+                  "required": ["_id", "challenge", "createdAt", "expiresAt", "type", "userId"]
                 },
                 "kind": "mongo-validator",
                 "validationAction": "error",
@@ -569,16 +547,10 @@
                       "bsonType": "int"
                     },
                     "lastFailedAt": {
-                      "bsonType": [
-                        "null",
-                        "date"
-                      ]
+                      "bsonType": ["null", "date"]
                     },
                     "lockedAt": {
-                      "bsonType": [
-                        "null",
-                        "date"
-                      ]
+                      "bsonType": ["null", "date"]
                     },
                     "updatedAt": {
                       "bsonType": "date"
@@ -587,12 +559,7 @@
                       "bsonType": "string"
                     }
                   },
-                  "required": [
-                    "_id",
-                    "failedAttempts",
-                    "updatedAt",
-                    "userId"
-                  ]
+                  "required": ["_id", "failedAttempts", "updatedAt", "userId"]
                 },
                 "kind": "mongo-validator",
                 "validationAction": "error",
@@ -641,15 +608,7 @@
                       "bsonType": "string"
                     }
                   },
-                  "required": [
-                    "_id",
-                    "autoLockMinutes",
-                    "clipboardTimeoutSeconds",
-                    "fixedMaskLength",
-                    "maskStyle",
-                    "updatedAt",
-                    "userId"
-                  ]
+                  "required": ["_id", "autoLockMinutes", "clipboardTimeoutSeconds", "fixedMaskLength", "maskStyle", "updatedAt", "userId"]
                 },
                 "kind": "mongo-validator",
                 "validationAction": "error",
@@ -713,10 +672,7 @@
                       "bsonType": "date"
                     },
                     "deletedAt": {
-                      "bsonType": [
-                        "null",
-                        "date"
-                      ]
+                      "bsonType": ["null", "date"]
                     },
                     "encryptedData": {
                       "bsonType": "string"
@@ -731,10 +687,7 @@
                       "bsonType": "bool"
                     },
                     "lastUsedAt": {
-                      "bsonType": [
-                        "null",
-                        "date"
-                      ]
+                      "bsonType": ["null", "date"]
                     },
                     "reprompt": {
                       "bsonType": "string"
@@ -749,19 +702,7 @@
                       "bsonType": "string"
                     }
                   },
-                  "required": [
-                    "_id",
-                    "algorithm",
-                    "createdAt",
-                    "encryptedData",
-                    "encryptedTitle",
-                    "envelopeVersion",
-                    "favorite",
-                    "reprompt",
-                    "type",
-                    "updatedAt",
-                    "userId"
-                  ]
+                  "required": ["_id", "algorithm", "createdAt", "encryptedData", "encryptedTitle", "envelopeVersion", "favorite", "reprompt", "type", "updatedAt", "userId"]
                 },
                 "kind": "mongo-validator",
                 "validationAction": "error",

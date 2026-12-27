@@ -6,17 +6,7 @@ import { toast } from "@NamelessLiberty/hephaestus"
 import { eleuthia, elysia, getEdenErrorMessage } from "../../elysia"
 import { syncClockOffset } from "../../crypto/clock-sync"
 import { zeroize } from "../../crypto/csprng"
-import {
-  deletePinRecord,
-  getPinRecord,
-  MAX_PIN_ATTEMPTS,
-  savePinRecord,
-  saveVaultMetaRecord,
-  unwrapSecretKeyWithPin,
-  validatePin,
-  wipeAllLocalVaultData,
-  wrapSecretKeyWithPin,
-} from "../../crypto/pin-vault"
+import { deletePinRecord, getPinRecord, MAX_PIN_ATTEMPTS, savePinRecord, saveVaultMetaRecord, unwrapSecretKeyWithPin, validatePin, wipeAllLocalVaultData, wrapSecretKeyWithPin } from "../../crypto/pin-vault"
 import {
   calculatePublicKeyFingerprint,
   decryptVaultObject,
@@ -30,21 +20,9 @@ import {
   wrapPqePrivateKey,
 } from "../../crypto/pqe"
 import type { VaultAadContext, WrapKeyAadContext } from "../../crypto/pqe"
-import {
-  broadcastVaultLock,
-  DEFAULT_PREFERENCES,
-  loadPreferences,
-  LOCK_CHANNEL_NAME,
-  savePreferences,
-} from "../../preferences"
+import { broadcastVaultLock, DEFAULT_PREFERENCES, loadPreferences, LOCK_CHANNEL_NAME, savePreferences } from "../../preferences"
 import type { AkaromiPreferences, PreferencesEventDetail } from "../../preferences"
-import type {
-  DecryptedCipher,
-  DecryptedCipherData,
-  VaultCipherType,
-  VaultRepromptType,
-  VaultSortOption,
-} from "../../vault/types"
+import type { DecryptedCipher, DecryptedCipherData, VaultCipherType, VaultRepromptType, VaultSortOption } from "../../vault/types"
 import type { ImportedItemDraft } from "../../vault/importers"
 
 export type VaultKeyStatus = "loading" | "error" | "missing" | "present"
@@ -79,13 +57,7 @@ export interface VaultContextValue {
   lockVault: (broadcast?: boolean) => void
   refreshVault: () => Promise<void>
   copySensitiveText: (text: string, label?: string, durationMs?: number) => Promise<void>
-  createCipher: (input: {
-    type: VaultCipherType
-    title: string
-    favorite?: boolean
-    reprompt?: VaultRepromptType
-    data: DecryptedCipherData
-  }) => Promise<DecryptedCipher | null>
+  createCipher: (input: { type: VaultCipherType; title: string; favorite?: boolean; reprompt?: VaultRepromptType; data: DecryptedCipherData }) => Promise<DecryptedCipher | null>
   updateCipher: (
     id: string,
     input: {
@@ -104,11 +76,7 @@ export interface VaultContextValue {
   batchSetFavorite: (ids: readonly string[], favorite: boolean) => Promise<number>
   markUsed: (id: string) => void
   emptyTrash: () => Promise<boolean>
-  importDrafts: (
-    drafts: readonly ImportedItemDraft[],
-    duplicateMode: "skip" | "keep" | "update",
-    onProgress?: (done: number, total: number) => void
-  ) => Promise<{ imported: number; updated: number; skipped: number }>
+  importDrafts: (drafts: readonly ImportedItemDraft[], duplicateMode: "skip" | "keep" | "update", onProgress?: (done: number, total: number) => void) => Promise<{ imported: number; updated: number; skipped: number }>
 }
 
 const VaultContext = React.createContext<VaultContextValue | null>(null)
@@ -294,12 +262,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     setIsCheckingKeys(true)
     setKeyStatus("loading")
     setKeyError(null)
-    Promise.allSettled([
-      elysia.akaromi.encryption.keys.get(),
-      getPinRecord(fetchUserId),
-      elysia.akaromi.pin.status.get(),
-      elysia.akaromi.settings.get(),
-    ])
+    Promise.allSettled([elysia.akaromi.encryption.keys.get(), getPinRecord(fetchUserId), elysia.akaromi.pin.status.get(), elysia.akaromi.settings.get()])
       .then(([keysRes, localPinRes, pinStatusRes, settingsRes]) => {
         if (cancelled || userIdRef.current !== fetchUserId || gen !== sessionGenRef.current) return
 
@@ -343,11 +306,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
           setEncryptedPrivateKey(null)
           setFingerprint(null)
           setKeyStatus("error")
-          setKeyError(
-            keysRes.status === "fulfilled"
-              ? getEdenErrorMessage(keysRes.value.error, "Unable to verify vault encryption keys.")
-              : "Unable to reach the server to verify vault encryption keys."
-          )
+          setKeyError(keysRes.status === "fulfilled" ? getEdenErrorMessage(keysRes.value.error, "Unable to verify vault encryption keys.") : "Unable to reach the server to verify vault encryption keys.")
         }
 
         const localPin = localPinRes.status === "fulfilled" ? localPinRes.value : null
@@ -524,11 +483,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     const gen = sessionGenRef.current
     const activeUserId = userId
     try {
-      const secretKey = await unwrapPqePrivateKey(
-        encryptedPrivateKey,
-        password,
-        buildWrapAad(activeUserId, keyVersionRef.current)
-      )
+      const secretKey = await unwrapPqePrivateKey(encryptedPrivateKey, password, buildWrapAad(activeUserId, keyVersionRef.current))
       if (gen !== sessionGenRef.current) {
         zeroize(secretKey)
         return { ok: false, error: "Vault session changed." }
@@ -556,11 +511,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     async (password: string): Promise<boolean> => {
       if (!userIdRef.current || !encryptedPrivateKey || !password) return false
       try {
-        const sk = await unwrapPqePrivateKey(
-          encryptedPrivateKey,
-          password,
-          buildWrapAad(userIdRef.current, keyVersionRef.current)
-        )
+        const sk = await unwrapPqePrivateKey(encryptedPrivateKey, password, buildWrapAad(userIdRef.current, keyVersionRef.current))
         zeroize(sk)
         return true
       } catch {
@@ -634,9 +585,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
 
       try {
         const res = await elysia.akaromi.pin.attempt.post()
-        const payload = (res.data ?? (res.error as { value?: unknown } | undefined)?.value) as
-          | { remainingAttempts?: number; locked?: boolean }
-          | undefined
+        const payload = (res.data ?? (res.error as { value?: unknown } | undefined)?.value) as { remainingAttempts?: number; locked?: boolean } | undefined
         if (payload && typeof payload.remainingAttempts === "number") {
           serverRemaining = Math.max(0, payload.remainingAttempts)
           serverLocked = Boolean(payload.locked) || serverRemaining <= 0
@@ -663,9 +612,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
         return {
           ok: false,
           loggedOut: true,
-          error: serverOfflineOrErrored
-            ? "5/5 failed PIN attempts. Local keys wiped and logged out."
-            : "5/5 failed PIN attempts. Local keys wiped, logged out, and security alert sent.",
+          error: serverOfflineOrErrored ? "5/5 failed PIN attempts. Local keys wiped and logged out." : "5/5 failed PIN attempts. Local keys wiped, logged out, and security alert sent.",
         }
       }
 
@@ -674,9 +621,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       }
       return {
         ok: false,
-        error: serverOfflineOrErrored
-          ? `Incorrect PIN (offline — attempt counted locally). ${remaining} attempt(s) remaining before lockout.`
-          : `Incorrect PIN. ${remaining} attempt(s) remaining before lockout.`,
+        error: serverOfflineOrErrored ? `Incorrect PIN (offline — attempt counted locally). ${remaining} attempt(s) remaining before lockout.` : `Incorrect PIN. ${remaining} attempt(s) remaining before lockout.`,
       }
     }
   }
@@ -902,11 +847,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
 
   const BATCH_LIMIT = 500
 
-  const runBatchAction = async (
-    ids: readonly string[],
-    action: "trash" | "delete" | "restore" | "favorite",
-    favorite?: boolean
-  ): Promise<Set<string>> => {
+  const runBatchAction = async (ids: readonly string[], action: "trash" | "delete" | "restore" | "favorite", favorite?: boolean): Promise<Set<string>> => {
     const unique = [...new Set(ids)]
     const succeeded = new Set<string>()
     for (let i = 0; i < unique.length; i += BATCH_LIMIT) {
@@ -930,9 +871,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       const succeeded = await runBatchAction(ids, permanent ? "delete" : "trash")
       if (succeeded.size > 0) {
         const nowIso = new Date().toISOString()
-        setCiphers((prev) =>
-          permanent ? prev.filter((c) => !succeeded.has(c.id)) : prev.map((c) => (succeeded.has(c.id) ? { ...c, deletedAt: nowIso } : c))
-        )
+        setCiphers((prev) => (permanent ? prev.filter((c) => !succeeded.has(c.id)) : prev.map((c) => (succeeded.has(c.id) ? { ...c, deletedAt: nowIso } : c))))
         toast.success(permanent ? `Permanently deleted ${succeeded.size} item(s)` : `Moved ${succeeded.size} item(s) to Trash`)
       }
       return succeeded.size

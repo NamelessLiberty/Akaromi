@@ -47,13 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <AppProviders isDev={process.env.BUN_ENV === "development"}>
               <AppSidebarProvider initialConfig={sidebarConfig}>
                 <Suspense>
-                  <AppSidebar
-                    header={<AppMenu currentAppId="akaromi" />}
-                    footer={<UserMenu />}
-                    hiddenRoutes={["/login", "/register", "/oauth"]}
-                  />
+                  <AppSidebar header={<AppMenu currentAppId="akaromi" />} footer={<UserMenu />} hiddenRoutes={["/login", "/register", "/oauth"]} />
                 </Suspense>
-                <SidebarInset className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">{children}</SidebarInset>
+                <SidebarInset className="min-h-0 flex w-full flex-1 flex-col overflow-hidden">{children}</SidebarInset>
               </AppSidebarProvider>
             </AppProviders>
           </LanguageProvider>

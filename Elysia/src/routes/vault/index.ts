@@ -32,20 +32,10 @@ export const vaultRoutes = new Elysia({ name: "akaromi-vault-routes", prefix: "/
     if (contentLengthHeader !== null) {
       const parsed = Number(contentLengthHeader)
       if (!Number.isFinite(parsed) || parsed < 0 || parsed > MAX_REQUEST_BODY_BYTES) {
-        return new Response(
-          JSON.stringify(
-            problemResponse(
-              HTTP_PAYLOAD_TOO_LARGE,
-              "payload-too-large",
-              "Payload Too Large",
-              `Request body exceeds maximum allowed size of ${MAX_REQUEST_BODY_BYTES} bytes.`
-            )
-          ),
-          {
-            status: HTTP_PAYLOAD_TOO_LARGE,
-            headers: { "content-type": "application/json" },
-          }
-        )
+        return new Response(JSON.stringify(problemResponse(HTTP_PAYLOAD_TOO_LARGE, "payload-too-large", "Payload Too Large", `Request body exceeds maximum allowed size of ${MAX_REQUEST_BODY_BYTES} bytes.`)), {
+          status: HTTP_PAYLOAD_TOO_LARGE,
+          headers: { "content-type": "application/json" },
+        })
       }
     }
   })
@@ -176,10 +166,7 @@ export const vaultRoutes = new Elysia({ name: "akaromi-vault-routes", prefix: "/
     async ({ auth, body, status }) => {
       const user = auth.user!
       if (body.ciphers.length > MAX_IMPORT_BATCH_SIZE) {
-        return status(
-          HTTP_PAYLOAD_TOO_LARGE,
-          problemResponse(HTTP_PAYLOAD_TOO_LARGE, "batch-too-large", "Payload Too Large", `Import batch exceeds maximum of ${MAX_IMPORT_BATCH_SIZE} items.`)
-        )
+        return status(HTTP_PAYLOAD_TOO_LARGE, problemResponse(HTTP_PAYLOAD_TOO_LARGE, "batch-too-large", "Payload Too Large", `Import batch exceeds maximum of ${MAX_IMPORT_BATCH_SIZE} items.`))
       }
 
       let totalBytes = 0
@@ -187,17 +174,11 @@ export const vaultRoutes = new Elysia({ name: "akaromi-vault-routes", prefix: "/
         const titleBytes = normalizeByteLength(item.encryptedTitle)
         const dataBytes = normalizeByteLength(item.encryptedData)
         if (titleBytes > MAX_CIPHER_TITLE_BYTES || dataBytes > MAX_CIPHER_DATA_BYTES) {
-          return status(
-            HTTP_PAYLOAD_TOO_LARGE,
-            problemResponse(HTTP_PAYLOAD_TOO_LARGE, "item-too-large", "Payload Too Large", "An imported cipher exceeds allowed ciphertext size.")
-          )
+          return status(HTTP_PAYLOAD_TOO_LARGE, problemResponse(HTTP_PAYLOAD_TOO_LARGE, "item-too-large", "Payload Too Large", "An imported cipher exceeds allowed ciphertext size."))
         }
         totalBytes += titleBytes + dataBytes
         if (totalBytes > MAX_IMPORT_TOTAL_BYTES) {
-          return status(
-            HTTP_PAYLOAD_TOO_LARGE,
-            problemResponse(HTTP_PAYLOAD_TOO_LARGE, "batch-bytes-exceeded", "Payload Too Large", "Import batch total size exceeds limit.")
-          )
+          return status(HTTP_PAYLOAD_TOO_LARGE, problemResponse(HTTP_PAYLOAD_TOO_LARGE, "batch-bytes-exceeded", "Payload Too Large", "Import batch total size exceeds limit."))
         }
       }
 
@@ -205,11 +186,7 @@ export const vaultRoutes = new Elysia({ name: "akaromi-vault-routes", prefix: "/
       if (body.overwriteExisting) {
         const candidateIds = [...new Set(body.ciphers.map((c) => c.id).filter((id): id is string => Boolean(id)))]
         if (candidateIds.length > 0) {
-          const existingRows = await db.orm.vault_ciphers
-            .where({ userId: user.id })
-            .where(MongoFieldFilter.in("id", candidateIds))
-            .select("id", "favorite", "reprompt")
-            .all()
+          const existingRows = await db.orm.vault_ciphers.where({ userId: user.id }).where(MongoFieldFilter.in("id", candidateIds)).select("id", "favorite", "reprompt").all()
           for (const row of existingRows) {
             existingById.set(row.id, { favorite: row.favorite, reprompt: row.reprompt })
           }
@@ -225,15 +202,7 @@ export const vaultRoutes = new Elysia({ name: "akaromi-vault-routes", prefix: "/
       if (netNewCount > 0) {
         const currentCount = await countUserCiphers(user.id)
         if (currentCount + netNewCount > MAX_CIPHERS_PER_USER) {
-          return status(
-            HTTP_FORBIDDEN,
-            problemResponse(
-              HTTP_FORBIDDEN,
-              "quota-exceeded",
-              "Forbidden",
-              `Import would exceed vault item quota (maximum ${MAX_CIPHERS_PER_USER} items).`
-            )
-          )
+          return status(HTTP_FORBIDDEN, problemResponse(HTTP_FORBIDDEN, "quota-exceeded", "Forbidden", `Import would exceed vault item quota (maximum ${MAX_CIPHERS_PER_USER} items).`))
         }
       }
 

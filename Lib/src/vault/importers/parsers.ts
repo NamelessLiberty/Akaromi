@@ -3,33 +3,12 @@ import { generateId } from "../../crypto/csprng"
 import { decryptAkaromiExport, EXPORT_FORMAT_ENCRYPTED, EXPORT_FORMAT_UNENCRYPTED } from "../../crypto/export-envelope"
 import { parseOtpAuthUri } from "../../crypto/totp"
 import { DEFAULT_URI_MATCH_MODE } from "../types"
-import type {
-  BackupCodeEntry,
-  CustomField,
-  CustomFieldType,
-  DecryptedCipherData,
-  DecryptedLoginData,
-  LoginUri,
-  PasskeyRecord,
-  TotpEntry,
-  VaultCipherType,
-  VaultItemSubtype,
-} from "../types"
+import type { BackupCodeEntry, CustomField, CustomFieldType, DecryptedCipherData, DecryptedLoginData, LoginUri, PasskeyRecord, TotpEntry, VaultCipherType, VaultItemSubtype } from "../types"
 import type { SshAlgorithm } from "../../crypto/keys"
 import type { TotpAlgorithm } from "../../crypto/totp"
 import { clampString, MAX_IMPORT_FILE_BYTES, MAX_IMPORT_ROWS, parseCsv, safeJsonParse } from "./safe-parse"
 
-export type ImportSource =
-  | "auto"
-  | "iris"
-  | "bitwarden"
-  | "proton"
-  | "google"
-  | "apple"
-  | "nordpass"
-  | "1password"
-  | "lastpass"
-  | "akaromi"
+export type ImportSource = "auto" | "iris" | "bitwarden" | "proton" | "google" | "apple" | "nordpass" | "1password" | "lastpass" | "akaromi"
 
 export interface ImportedItemDraft {
   source: Exclude<ImportSource, "auto">
@@ -108,26 +87,9 @@ function asArray(val: unknown): Record<string, unknown>[] {
   return val.slice(0, MAX_IMPORT_ROWS).filter(isPlainObject)
 }
 
-const ALLOWED_CIPHER_TYPES = new Set<VaultCipherType>([
-  "LOGIN",
-  "NOTE",
-  "CARD",
-  "SSH_KEY",
-  "IDENTITY",
-  "OTHER",
-])
+const ALLOWED_CIPHER_TYPES = new Set<VaultCipherType>(["LOGIN", "NOTE", "CARD", "SSH_KEY", "IDENTITY", "OTHER"])
 
-const ALLOWED_CUSTOM_FIELD_TYPES = new Set<CustomFieldType>([
-  "text",
-  "hidden",
-  "multiline",
-  "url",
-  "email",
-  "number",
-  "date",
-  "boolean",
-  "json",
-])
+const ALLOWED_CUSTOM_FIELD_TYPES = new Set<CustomFieldType>(["text", "hidden", "multiline", "url", "email", "number", "date", "boolean", "json"])
 
 const CIPHER_TYPE_TO_ITEM_TYPE: Record<VaultCipherType, VaultItemSubtype> = {
   LOGIN: "login",
@@ -189,12 +151,8 @@ export function parseBitwardenJson(text: string): ImportedItemDraft[] {
       })
     } else if (itemTypeNum === 4 && item.identity && typeof item.identity === "object") {
       const id = item.identity as Record<string, unknown>
-      const fullName = [clampString(id.firstName), clampString(id.middleName), clampString(id.lastName)]
-        .filter(Boolean)
-        .join(" ")
-      const address = [clampString(id.address1), clampString(id.city), clampString(id.state), clampString(id.postalCode), clampString(id.country)]
-        .filter(Boolean)
-        .join(", ")
+      const fullName = [clampString(id.firstName), clampString(id.middleName), clampString(id.lastName)].filter(Boolean).join(" ")
+      const address = [clampString(id.address1), clampString(id.city), clampString(id.state), clampString(id.postalCode), clampString(id.country)].filter(Boolean).join(", ")
       drafts.push({
         source: "bitwarden",
         type: "IDENTITY",
@@ -213,7 +171,9 @@ export function parseBitwardenJson(text: string): ImportedItemDraft[] {
       })
     } else {
       const login = (item.login && typeof item.login === "object" ? item.login : {}) as Record<string, unknown>
-      const uris = asArray(login.uris).map((u) => clampString(u.uri)).filter(Boolean)
+      const uris = asArray(login.uris)
+        .map((u) => clampString(u.uri))
+        .filter(Boolean)
       drafts.push(
         makeLoginDraft("bitwarden", {
           title,
@@ -296,9 +256,7 @@ export function parseProtonPassJson(text: string): ImportedItemDraft[] {
           },
         })
       } else {
-        const urls = Array.isArray(content.urls)
-          ? content.urls.slice(0, MAX_IMPORT_ROWS).map((u) => clampString(u))
-          : []
+        const urls = Array.isArray(content.urls) ? content.urls.slice(0, MAX_IMPORT_ROWS).map((u) => clampString(u)) : []
         drafts.push(
           makeLoginDraft("proton", {
             title,
@@ -471,13 +429,7 @@ export function parse1PuxArchive(bytes: Uint8Array): ImportedItemDraft[] {
     filter: (file) => {
       if (file.name !== "export.data") return false
       if (matched) return false
-      if (
-        typeof file.originalSize !== "number" ||
-        !Number.isFinite(file.originalSize) ||
-        file.originalSize < 0 ||
-        file.originalSize > MAX_IMPORT_FILE_BYTES ||
-        cumulativeSize + file.originalSize > MAX_IMPORT_FILE_BYTES
-      ) {
+      if (typeof file.originalSize !== "number" || !Number.isFinite(file.originalSize) || file.originalSize < 0 || file.originalSize > MAX_IMPORT_FILE_BYTES || cumulativeSize + file.originalSize > MAX_IMPORT_FILE_BYTES) {
         return false
       }
       matched = true
@@ -682,9 +634,7 @@ export function parseIrisJson(text: string): ImportedItemDraft[] {
         userHandle: clampString(pk.userHandle) || undefined,
         userName: clampString(pk.userName) || undefined,
         publicKey: clampString(pk.publicKeySpki ?? pk.publicKey) || undefined,
-        privateKeyEncrypted: pk.privateKey
-          ? clampString(typeof pk.privateKey === "string" ? pk.privateKey : JSON.stringify(pk.privateKey))
-          : undefined,
+        privateKeyEncrypted: pk.privateKey ? clampString(typeof pk.privateKey === "string" ? pk.privateKey : JSON.stringify(pk.privateKey)) : undefined,
         counter: typeof pk.signCount === "number" ? pk.signCount : typeof pk.counter === "number" ? pk.counter : 0,
         createdAt: clampString(pk.createdAt) || new Date().toISOString(),
       })
@@ -759,15 +709,15 @@ function sanitizePasskeys(raw: unknown): PasskeyRecord[] {
     const credentialId = clampString(pk.credentialId)
     const rpId = clampString(pk.rpId)
     if (!credentialId && !rpId) continue
-    const counter =
-      typeof pk.counter === "number" && Number.isFinite(pk.counter) && pk.counter >= 0 ? Math.floor(pk.counter) : 0
+    const counter = typeof pk.counter === "number" && Number.isFinite(pk.counter) && pk.counter >= 0 ? Math.floor(pk.counter) : 0
     const transports = Array.isArray(pk.transports)
-      ? pk.transports.slice(0, 16).map((t) => clampString(t)).filter(Boolean)
+      ? pk.transports
+          .slice(0, 16)
+          .map((t) => clampString(t))
+          .filter(Boolean)
       : undefined
     const privRaw = pk.privateKeyEncrypted
-    const privateKeyEncrypted = privRaw
-      ? clampString(typeof privRaw === "string" ? privRaw : JSON.stringify(privRaw))
-      : undefined
+    const privateKeyEncrypted = privRaw ? clampString(typeof privRaw === "string" ? privRaw : JSON.stringify(privRaw)) : undefined
     out.push({
       credentialId,
       rpId,
@@ -906,12 +856,7 @@ function sanitizeAkaromiData(type: VaultCipherType, rawData: Record<string, unkn
 
 export async function parseAkaromiJson(text: string, passphrase?: string): Promise<ImportedItemDraft[]> {
   const peek = safeJsonParse<Record<string, unknown>>(text)
-  const doc =
-    peek.format === EXPORT_FORMAT_ENCRYPTED
-      ? await decryptAkaromiExport(text, passphrase ?? "")
-      : peek.format === EXPORT_FORMAT_UNENCRYPTED
-        ? (peek as { items?: unknown[] })
-        : null
+  const doc = peek.format === EXPORT_FORMAT_ENCRYPTED ? await decryptAkaromiExport(text, passphrase ?? "") : peek.format === EXPORT_FORMAT_UNENCRYPTED ? (peek as { items?: unknown[] }) : null
 
   if (!doc || !Array.isArray(doc.items)) {
     throw new Error("Invalid Akaromi export JSON.")

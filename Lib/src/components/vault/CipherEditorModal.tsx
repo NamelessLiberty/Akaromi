@@ -35,19 +35,7 @@ import type { PasswordMaskStyle } from "@NamelessLiberty/hephaestus"
 import { generateId } from "../../crypto/csprng"
 import { validateSafeRegex } from "../../vault/uri-match"
 import { DEFAULT_URI_MATCH_MODE, subtypeToCipherType, URI_MATCH_LABELS } from "../../vault/types"
-import type {
-  BackupCodeEntry,
-  CustomField,
-  DecryptedCipher,
-  DecryptedCipherData,
-  LoginUri,
-  PasskeyRecord,
-  PasswordEntry,
-  TotpEntry,
-  UriMatchMode,
-  VaultCipherType,
-  VaultItemSubtype,
-} from "../../vault/types"
+import type { BackupCodeEntry, CustomField, DecryptedCipher, DecryptedCipherData, LoginUri, PasskeyRecord, PasswordEntry, TotpEntry, UriMatchMode, VaultCipherType, VaultItemSubtype } from "../../vault/types"
 import { BackupCodesSection } from "./BackupCodesSection"
 import { CustomFieldsEditor } from "./CustomFieldsSection"
 import { GeneratorModal } from "./GeneratorModal"
@@ -94,19 +82,10 @@ function SubtypeIcon({ subtype }: { subtype: VaultItemSubtype }) {
 }
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{children}</h3>
+  return <h3 className="font-semibold tracking-wider text-[11px] text-muted-foreground uppercase">{children}</h3>
 }
 
-export function CipherEditorModal({
-  open,
-  onOpenChange,
-  initialCipher,
-  defaultSubtype = "login",
-  maskStyle,
-  fixedMaskLength = 0,
-  onCopy,
-  onSave,
-}: CipherEditorModalProps) {
+export function CipherEditorModal({ open, onOpenChange, initialCipher, defaultSubtype = "login", maskStyle, fixedMaskLength = 0, onCopy, onSave }: CipherEditorModalProps) {
   const [subtype, setSubtype] = React.useState<VaultItemSubtype>(defaultSubtype)
   const [title, setTitle] = React.useState("")
   const [favorite, setFavorite] = React.useState(false)
@@ -284,35 +263,20 @@ export function CipherEditorModal({
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          side="right"
-          size="l"
-          showCloseButton
-          className="flex h-full w-full max-w-none flex-col overflow-hidden sm:max-w-none md:w-[40vw] md:max-w-[40vw]"
-        >
-          <SheetHeader className="shrink-0 border-b border-border px-5 py-3.5">
-            <SheetTitle>
-              {initialCipher ? `Edit ${SUBTYPE_TITLES[subtype]}` : `New ${SUBTYPE_TITLES[subtype]}`}
-            </SheetTitle>
+        <SheetContent side="right" size="l" showCloseButton className="sm:max-w-none md:w-[40vw] md:max-w-[40vw] flex h-full w-full max-w-none flex-col overflow-hidden">
+          <SheetHeader className="px-5 py-3.5 shrink-0 border-b border-border">
+            <SheetTitle>{initialCipher ? `Edit ${SUBTYPE_TITLES[subtype]}` : `New ${SUBTYPE_TITLES[subtype]}`}</SheetTitle>
           </SheetHeader>
 
-          <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+          <form onSubmit={handleSubmit} className="min-h-0 flex flex-1 flex-col overflow-hidden">
+            <div className="gap-4 px-5 py-4 flex flex-1 flex-col overflow-y-auto">
               {/* Title card */}
               <Card variant="outline" size="s" className="shrink-0">
-                <CardContent className="flex items-center gap-3">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60">
+                <CardContent className="gap-3 flex items-center">
+                  <div className="size-9 flex shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60">
                     <SubtypeIcon subtype={subtype} />
                   </div>
-                  <Input
-                    id="cipher-title"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Title (required)"
-                    aria-label="Title"
-                    required
-                    className="flex-1"
-                  />
+                  <Input id="cipher-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title (required)" aria-label="Title" required className="flex-1" />
                 </CardContent>
               </Card>
 
@@ -320,17 +284,12 @@ export function CipherEditorModal({
                 <>
                   {/* Credentials card */}
                   <Card variant="outline" size="s" className="shrink-0">
-                    <CardContent className="flex flex-col gap-4">
+                    <CardContent className="gap-4 flex flex-col">
                       <SectionHeading>Credentials</SectionHeading>
 
-                      <div className="flex flex-col gap-2">
+                      <div className="gap-2 flex flex-col">
                         <Label htmlFor="cipher-username">{hasSeparateEmail ? "Username" : "Username or Email"}</Label>
-                        <Input
-                          id="cipher-username"
-                          value={username}
-                          onChange={(e) => setUsername(e.target.value)}
-                          placeholder={hasSeparateEmail ? "Username" : "Username or email address"}
-                        />
+                        <Input id="cipher-username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder={hasSeparateEmail ? "Username" : "Username or email address"} />
                         {!hasSeparateEmail ? (
                           <div>
                             <Button type="button" variant="ghost" size="s" onClick={() => setHasSeparateEmail(true)}>
@@ -339,7 +298,7 @@ export function CipherEditorModal({
                             </Button>
                           </div>
                         ) : (
-                          <div className="flex flex-col gap-1.5 pt-1">
+                          <div className="gap-1.5 pt-1 flex flex-col">
                             <div className="flex items-center justify-between">
                               <Label htmlFor="cipher-email">Email</Label>
                               <Button
@@ -354,18 +313,12 @@ export function CipherEditorModal({
                                 Remove
                               </Button>
                             </div>
-                            <Input
-                              id="cipher-email"
-                              type="email"
-                              value={email}
-                              onChange={(e) => setEmail(e.target.value)}
-                              placeholder="name@example.com"
-                            />
+                            <Input id="cipher-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
                           </div>
                         )}
                       </div>
 
-                      <div className="flex flex-col gap-2">
+                      <div className="gap-2 flex flex-col">
                         <Label htmlFor="cipher-primary-password">Password</Label>
                         {passwords[0] && (
                           <PasswordInput
@@ -379,14 +332,7 @@ export function CipherEditorModal({
                               setPasswords((prev) => prev.map((p) => (p.id === firstId ? { ...p, value: e.target.value } : p)))
                             }}
                             endAdornment={
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="xs"
-                                iconOnly
-                                onClick={() => setGenTargetId(passwords[0]!.id)}
-                                aria-label="Generate password"
-                              >
+                              <Button type="button" variant="ghost" size="xs" iconOnly onClick={() => setGenTargetId(passwords[0]!.id)} aria-label="Generate password">
                                 <IconDice className="size-4" aria-hidden="true" />
                               </Button>
                             }
@@ -396,7 +342,7 @@ export function CipherEditorModal({
                         {passwords.slice(1).map((pwd, offset) => {
                           const activeField = expandedPwdField[pwd.id] ?? "password"
                           return (
-                            <div key={pwd.id} className="flex items-center gap-2">
+                            <div key={pwd.id} className="gap-2 flex items-center">
                               {activeField === "label" ? (
                                 <>
                                   <Input
@@ -405,9 +351,7 @@ export function CipherEditorModal({
                                     value={pwd.label}
                                     placeholder="Password name (e.g. PIN)"
                                     aria-label={`Password ${offset + 2} name`}
-                                    onChange={(e) =>
-                                      setPasswords((prev) => prev.map((p) => (p.id === pwd.id ? { ...p, label: e.target.value } : p)))
-                                    }
+                                    onChange={(e) => setPasswords((prev) => prev.map((p) => (p.id === pwd.id ? { ...p, label: e.target.value } : p)))}
                                   />
                                   <Button
                                     type="button"
@@ -441,18 +385,9 @@ export function CipherEditorModal({
                                       fixedMaskLength={fixedMaskLength}
                                       placeholder={pwd.label || "Password"}
                                       aria-label={pwd.label || `Password ${offset + 2}`}
-                                      onChange={(e) =>
-                                        setPasswords((prev) => prev.map((p) => (p.id === pwd.id ? { ...p, value: e.target.value } : p)))
-                                      }
+                                      onChange={(e) => setPasswords((prev) => prev.map((p) => (p.id === pwd.id ? { ...p, value: e.target.value } : p)))}
                                       endAdornment={
-                                        <Button
-                                          type="button"
-                                          variant="ghost"
-                                          size="xs"
-                                          iconOnly
-                                          onClick={() => setGenTargetId(pwd.id)}
-                                          aria-label={`Generate ${pwd.label || "password"}`}
-                                        >
+                                        <Button type="button" variant="ghost" size="xs" iconOnly onClick={() => setGenTargetId(pwd.id)} aria-label={`Generate ${pwd.label || "password"}`}>
                                           <IconDice className="size-4" aria-hidden="true" />
                                         </Button>
                                       }
@@ -482,14 +417,7 @@ export function CipherEditorModal({
                         })}
 
                         <div>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="s"
-                            onClick={() =>
-                              setPasswords((prev) => [...prev, { id: generateId("pwd"), label: "", value: "" }])
-                            }
-                          >
+                          <Button type="button" variant="ghost" size="s" onClick={() => setPasswords((prev) => [...prev, { id: generateId("pwd"), label: "", value: "" }])}>
                             <IconPlus className="size-3.5" aria-hidden="true" />
                             Add Password
                           </Button>
@@ -500,7 +428,7 @@ export function CipherEditorModal({
 
                   {/* TOTP card */}
                   <Card variant="outline" size="s" className="shrink-0">
-                    <CardContent className="flex flex-col gap-3">
+                    <CardContent className="gap-3 flex flex-col">
                       <SectionHeading>2-Step Verification (TOTP)</SectionHeading>
                       <TotpEditor value={totp} onChange={setTotp} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} />
                     </CardContent>
@@ -508,54 +436,41 @@ export function CipherEditorModal({
 
                   {/* Addresses card */}
                   <Card variant="outline" size="s" className="shrink-0">
-                    <CardContent className="flex flex-col gap-3">
+                    <CardContent className="gap-3 flex flex-col">
                       <SectionHeading>Addresses</SectionHeading>
                       {uris.map((u) => {
                         const regexError = u.match === "REGULAR_EXPRESSION" && u.uri ? validateSafeRegex(u.uri) : null
                         return (
-                          <div key={u.id} className="flex flex-col gap-1">
-                            <div className="flex items-center gap-2">
+                          <div key={u.id} className="gap-1 flex flex-col">
+                            <div className="gap-2 flex items-center">
                               <IconLink className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                              <Input
-                                className="min-w-0 flex-1 font-mono text-xs"
-                                placeholder="https://example.com"
-                                value={u.uri}
-                                onChange={(e) => setUris((prev) => prev.map((x) => (x.id === u.id ? { ...x, uri: e.target.value } : x)))}
-                              />
+                              <Input className="min-w-0 text-xs flex-1 font-mono" placeholder="https://example.com" value={u.uri} onChange={(e) => setUris((prev) => prev.map((x) => (x.id === u.id ? { ...x, uri: e.target.value } : x)))} />
                               <Select value={u.match} onValueChange={(m) => setUris((prev) => prev.map((x) => (x.id === u.id ? { ...x, match: m as UriMatchMode } : x)))}>
                                 <SelectTrigger className="w-32 shrink-0" aria-label="URI match mode">
                                   <SelectValue>{URI_MATCH_LABELS[u.match]}</SelectValue>
                                 </SelectTrigger>
                                 <SelectContent>
                                   {MATCH_MODES.map((m) => (
-                                    <SelectItem key={m} value={m}>{URI_MATCH_LABELS[m]}</SelectItem>
+                                    <SelectItem key={m} value={m}>
+                                      {URI_MATCH_LABELS[m]}
+                                    </SelectItem>
                                   ))}
                                 </SelectContent>
                               </Select>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="xs"
-                                iconOnly
-                                aria-label="Remove address"
-                                onClick={() => setUris((prev) => prev.filter((x) => x.id !== u.id))}
-                              >
+                              <Button type="button" variant="ghost" size="xs" iconOnly aria-label="Remove address" onClick={() => setUris((prev) => prev.filter((x) => x.id !== u.id))}>
                                 <IconTrash className="size-4 text-destructive" aria-hidden="true" />
                               </Button>
                             </div>
                             {regexError && !regexError.safe && (
-                              <p role="alert" className="text-xs text-destructive">{regexError.reason}</p>
+                              <p role="alert" className="text-xs text-destructive">
+                                {regexError.reason}
+                              </p>
                             )}
                           </div>
                         )
                       })}
                       <div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="s"
-                          onClick={() => setUris((prev) => [...prev, { id: generateId("uri"), uri: "", match: DEFAULT_URI_MATCH_MODE }])}
-                        >
+                        <Button type="button" variant="ghost" size="s" onClick={() => setUris((prev) => [...prev, { id: generateId("uri"), uri: "", match: DEFAULT_URI_MATCH_MODE }])}>
                           <IconPlus className="size-3.5" aria-hidden="true" />
                           Add Address
                         </Button>
@@ -565,14 +480,14 @@ export function CipherEditorModal({
 
                   {/* Passkeys card */}
                   <Card variant="outline" size="s" className="shrink-0">
-                    <CardContent className="flex flex-col gap-3">
+                    <CardContent className="gap-3 flex flex-col">
                       <PasskeySection cipherId={initialCipher?.id} passkeys={passkeys} editable onChange={setPasskeys} />
                     </CardContent>
                   </Card>
 
                   {/* Backup codes card */}
                   <Card variant="outline" size="s" className="shrink-0">
-                    <CardContent className="flex flex-col gap-3">
+                    <CardContent className="gap-3 flex flex-col">
                       <BackupCodesSection codes={backupCodes} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} editable onChange={setBackupCodes} onCopy={onCopy} />
                     </CardContent>
                   </Card>
@@ -581,26 +496,26 @@ export function CipherEditorModal({
 
               {subtype === "card" && (
                 <Card variant="outline" size="s" className="shrink-0">
-                  <CardContent className="flex flex-col gap-3">
+                  <CardContent className="gap-3 flex flex-col">
                     <SectionHeading>Card Details</SectionHeading>
-                    <div className="flex flex-col gap-1.5">
+                    <div className="gap-1.5 flex flex-col">
                       <Label htmlFor="card-holder">Cardholder name</Label>
                       <Input id="card-holder" value={cardHolder} onChange={(e) => setCardHolder(e.target.value)} />
                     </div>
-                    <div className="flex flex-col gap-1.5">
+                    <div className="gap-1.5 flex flex-col">
                       <Label htmlFor="card-number">Card number</Label>
                       <PasswordInput id="card-number" value={cardNumber} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} onChange={(e) => setCardNumber(e.target.value)} />
                     </div>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div className="flex flex-col gap-1.5">
+                    <div className="gap-3 sm:grid-cols-3 grid grid-cols-1">
+                      <div className="gap-1.5 flex flex-col">
                         <Label htmlFor="card-exp">Expiry (MM/YY)</Label>
                         <Input id="card-exp" value={cardExp} onChange={(e) => setCardExp(e.target.value)} placeholder="12/28" />
                       </div>
-                      <div className="flex flex-col gap-1.5">
+                      <div className="gap-1.5 flex flex-col">
                         <Label htmlFor="card-cvv">CVV</Label>
                         <PasswordInput id="card-cvv" value={cardCvv} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} onChange={(e) => setCardCvv(e.target.value)} />
                       </div>
-                      <div className="flex flex-col gap-1.5">
+                      <div className="gap-1.5 flex flex-col">
                         <Label htmlFor="card-pin">PIN</Label>
                         <PasswordInput id="card-pin" value={cardPin} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} onChange={(e) => setCardPin(e.target.value)} />
                       </div>
@@ -611,10 +526,10 @@ export function CipherEditorModal({
 
               {subtype === "ssh" && (
                 <Card variant="outline" size="s" className="shrink-0">
-                  <CardContent className="flex flex-col gap-3">
+                  <CardContent className="gap-3 flex flex-col">
                     <SectionHeading>SSH Key</SectionHeading>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="flex flex-col gap-1.5">
+                    <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
+                      <div className="gap-1.5 flex flex-col">
                         <Label htmlFor="ssh-type">Key type</Label>
                         <Select value={sshKeyType} onValueChange={(v) => setSshKeyType(v as "ED25519" | "RSA_2048" | "RSA_4096")}>
                           <SelectTrigger id="ssh-type">
@@ -627,20 +542,20 @@ export function CipherEditorModal({
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="flex flex-col gap-1.5">
+                      <div className="gap-1.5 flex flex-col">
                         <Label htmlFor="ssh-fp">Fingerprint</Label>
                         <Input id="ssh-fp" value={sshFingerprint} onChange={(e) => setSshFingerprint(e.target.value)} placeholder="SHA256:..." />
                       </div>
                     </div>
-                    <div className="flex flex-col gap-1.5">
+                    <div className="gap-1.5 flex flex-col">
                       <Label htmlFor="ssh-pub-ed">Public key</Label>
-                      <Textarea id="ssh-pub-ed" rows={3} className="font-mono text-xs" value={sshPublicKey} onChange={(e) => setSshPublicKey(e.target.value)} />
+                      <Textarea id="ssh-pub-ed" rows={3} className="text-xs font-mono" value={sshPublicKey} onChange={(e) => setSshPublicKey(e.target.value)} />
                     </div>
-                    <div className="flex flex-col gap-1.5">
+                    <div className="gap-1.5 flex flex-col">
                       <Label htmlFor="ssh-priv-ed">Private key</Label>
-                      <Textarea id="ssh-priv-ed" rows={4} className="font-mono text-xs" value={sshPrivateKey} onChange={(e) => setSshPrivateKey(e.target.value)} />
+                      <Textarea id="ssh-priv-ed" rows={4} className="text-xs font-mono" value={sshPrivateKey} onChange={(e) => setSshPrivateKey(e.target.value)} />
                     </div>
-                    <div className="flex flex-col gap-1.5">
+                    <div className="gap-1.5 flex flex-col">
                       <Label htmlFor="ssh-pass-ed">Passphrase</Label>
                       <PasswordInput id="ssh-pass-ed" value={sshPassphrase} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} onChange={(e) => setSshPassphrase(e.target.value)} />
                     </div>
@@ -650,48 +565,64 @@ export function CipherEditorModal({
 
               {subtype === "identity" && (
                 <Card variant="outline" size="s" className="shrink-0">
-                  <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="sm:col-span-2"><SectionHeading>Identity Details</SectionHeading></div>
-                    <div className="flex flex-col gap-1.5"><Label htmlFor="id-name">Full name</Label><Input id="id-name" value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
-                    <div className="flex flex-col gap-1.5"><Label htmlFor="id-email">Email</Label><Input id="id-email" type="email" value={idEmail} onChange={(e) => setIdEmail(e.target.value)} /></div>
-                    <div className="flex flex-col gap-1.5"><Label htmlFor="id-phone">Phone</Label><Input id="id-phone" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
-                    <div className="flex flex-col gap-1.5"><Label htmlFor="id-company">Company</Label><Input id="id-company" value={company} onChange={(e) => setCompany(e.target.value)} /></div>
-                    <div className="flex flex-col gap-1.5 sm:col-span-2"><Label htmlFor="id-address">Address</Label><Input id="id-address" value={address} onChange={(e) => setAddress(e.target.value)} /></div>
+                  <CardContent className="gap-3 sm:grid-cols-2 grid grid-cols-1">
+                    <div className="sm:col-span-2">
+                      <SectionHeading>Identity Details</SectionHeading>
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label htmlFor="id-name">Full name</Label>
+                      <Input id="id-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label htmlFor="id-email">Email</Label>
+                      <Input id="id-email" type="email" value={idEmail} onChange={(e) => setIdEmail(e.target.value)} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label htmlFor="id-phone">Phone</Label>
+                      <Input id="id-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label htmlFor="id-company">Company</Label>
+                      <Input id="id-company" value={company} onChange={(e) => setCompany(e.target.value)} />
+                    </div>
+                    <div className="gap-1.5 sm:col-span-2 flex flex-col">
+                      <Label htmlFor="id-address">Address</Label>
+                      <Input id="id-address" value={address} onChange={(e) => setAddress(e.target.value)} />
+                    </div>
                   </CardContent>
                 </Card>
               )}
 
               {/* Notes card */}
               <Card variant="outline" size="s" className="shrink-0">
-                <CardContent className="flex flex-col gap-3">
+                <CardContent className="gap-3 flex flex-col">
                   <SectionHeading>Notes</SectionHeading>
-                  <Textarea
-                    id="cipher-notes"
-                    rows={3}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Optional encrypted notes..."
-                    aria-label="Notes"
-                  />
+                  <Textarea id="cipher-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional encrypted notes..." aria-label="Notes" />
                 </CardContent>
               </Card>
 
               {/* Custom Fields card */}
               <Card variant="outline" size="s" className="shrink-0">
-                <CardContent className="flex flex-col gap-3">
+                <CardContent className="gap-3 flex flex-col">
                   <SectionHeading>Custom Fields</SectionHeading>
                   <CustomFieldsEditor fields={customFields} onChange={setCustomFields} />
                 </CardContent>
               </Card>
 
               {formError && (
-                <p role="alert" className="text-sm font-medium text-destructive">{formError}</p>
+                <p role="alert" className="text-sm font-medium text-destructive">
+                  {formError}
+                </p>
               )}
             </div>
 
-            <SheetFooter className="shrink-0 flex-row justify-end gap-2 border-t border-border px-5 py-3">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-              <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save"}</Button>
+            <SheetFooter className="gap-2 px-5 py-3 shrink-0 flex-row justify-end border-t border-border">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? "Saving..." : "Save"}
+              </Button>
             </SheetFooter>
           </form>
         </SheetContent>

@@ -36,20 +36,8 @@ async function encryptPemWithPassphrase(pkcs8Bytes: Uint8Array, passphrase: stri
   const aad = new TextEncoder().encode(JSON.stringify(metadata))
   try {
     const baseKey = await crypto.subtle.importKey("raw", toArrayBuffer(passBytes), "PBKDF2", false, ["deriveKey"])
-    const aesKey = await crypto.subtle.deriveKey(
-      { name: "PBKDF2", salt: toArrayBuffer(salt), iterations: PEM_PBKDF2_ITERATIONS, hash: "SHA-256" },
-      baseKey,
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["encrypt"]
-    )
-    const ct = new Uint8Array(
-      await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) },
-        aesKey,
-        toArrayBuffer(pkcs8Bytes)
-      )
-    )
+    const aesKey = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: toArrayBuffer(salt), iterations: PEM_PBKDF2_ITERATIONS, hash: "SHA-256" }, baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt"])
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) }, aesKey, toArrayBuffer(pkcs8Bytes)))
     const envelope = JSON.stringify({
       ...metadata,
       salt: bytesToBase64(salt),
@@ -90,9 +78,7 @@ export async function generateRsaKeypair(bits: RsaBitLength = 2048, passphrase?:
   const encrypted = Boolean(passphrase && passphrase.length > 0)
 
   try {
-    const privateKeyPem = encrypted
-      ? await encryptPemWithPassphrase(pkcs8, passphrase!, "PRIVATE KEY")
-      : formatPem(pkcs8, "PRIVATE KEY")
+    const privateKeyPem = encrypted ? await encryptPemWithPassphrase(pkcs8, passphrase!, "PRIVATE KEY") : formatPem(pkcs8, "PRIVATE KEY")
     const privateKeyJwk = encrypted ? undefined : await crypto.subtle.exportKey("jwk", keyPair.privateKey)
 
     return {
@@ -123,10 +109,7 @@ export interface GeneratedPqeBundle {
   jsonExport: string
 }
 
-export function generatePqeBundle(
-  kemAlgorithm: PqeKemAlgorithm = "ML-KEM-768",
-  dsaAlgorithm: PqeDsaAlgorithm = "none"
-): GeneratedPqeBundle {
+export function generatePqeBundle(kemAlgorithm: PqeKemAlgorithm = "ML-KEM-768", dsaAlgorithm: PqeDsaAlgorithm = "none"): GeneratedPqeBundle {
   const kem = kemAlgorithm === "ML-KEM-1024" ? ml_kem1024.keygen() : ml_kem768.keygen()
   const bundle: GeneratedPqeBundle = {
     kemAlgorithm,
@@ -202,11 +185,7 @@ export interface GeneratedSshKeypair {
   encrypted: boolean
 }
 
-export async function generateSshKeypair(
-  algorithm: SshAlgorithm = "ED25519",
-  comment: string = "user@akaromi",
-  passphrase?: string
-): Promise<GeneratedSshKeypair> {
+export async function generateSshKeypair(algorithm: SshAlgorithm = "ED25519", comment: string = "user@akaromi", passphrase?: string): Promise<GeneratedSshKeypair> {
   const cleanComment = comment.trim().replace(/[\r\n]/g, "") || "user@akaromi"
   const encrypted = Boolean(passphrase && passphrase.length > 0)
 
@@ -216,9 +195,7 @@ export async function generateSshKeypair(
     const pkcs8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", keyPair.privateKey))
     try {
       const wire = concatBytes([encodeSshString("ssh-ed25519"), encodeSshString(rawPub)])
-      const privateKeyPem = encrypted
-        ? await encryptPemWithPassphrase(pkcs8, passphrase!, "PRIVATE KEY")
-        : formatPem(pkcs8, "PRIVATE KEY")
+      const privateKeyPem = encrypted ? await encryptPemWithPassphrase(pkcs8, passphrase!, "PRIVATE KEY") : formatPem(pkcs8, "PRIVATE KEY")
       return {
         algorithm,
         publicKeyOpenSsh: `ssh-ed25519 ${bytesToBase64(wire)} ${cleanComment}`,
@@ -255,9 +232,7 @@ export async function generateSshKeypair(
       nBytes = padded
     }
     const wire = concatBytes([encodeSshString("ssh-rsa"), encodeSshString(eBytes), encodeSshString(nBytes)])
-    const privateKeyPem = encrypted
-      ? await encryptPemWithPassphrase(pkcs8, passphrase!, "PRIVATE KEY")
-      : formatPem(pkcs8, "PRIVATE KEY")
+    const privateKeyPem = encrypted ? await encryptPemWithPassphrase(pkcs8, passphrase!, "PRIVATE KEY") : formatPem(pkcs8, "PRIVATE KEY")
     return {
       algorithm,
       publicKeyOpenSsh: `ssh-rsa ${bytesToBase64(wire)} ${cleanComment}`,

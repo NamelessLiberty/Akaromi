@@ -61,12 +61,7 @@ function computeHmac(algorithm: TotpAlgorithm, key: Uint8Array, msg: Uint8Array)
 /**
  * Generates an HOTP value strictly following RFC 4226 dynamic truncation.
  */
-export function generateHotpFromBytes(
-  key: Uint8Array,
-  counter: bigint | number,
-  digits: number = 6,
-  algorithm: TotpAlgorithm = "SHA-1"
-): string {
+export function generateHotpFromBytes(key: Uint8Array, counter: bigint | number, digits: number = 6, algorithm: TotpAlgorithm = "SHA-1"): string {
   const ctr = typeof counter === "bigint" ? counter : BigInt(counter)
   const counterBuf = new Uint8Array(8)
   const view = new DataView(counterBuf.buffer)
@@ -74,11 +69,7 @@ export function generateHotpFromBytes(
 
   const digest = computeHmac(algorithm, key, counterBuf)
   const offset = digest[digest.length - 1]! & 0x0f
-  const binary =
-    ((digest[offset]! & 0x7f) << 24) |
-    ((digest[offset + 1]! & 0xff) << 16) |
-    ((digest[offset + 2]! & 0xff) << 8) |
-    (digest[offset + 3]! & 0xff)
+  const binary = ((digest[offset]! & 0x7f) << 24) | ((digest[offset + 1]! & 0xff) << 16) | ((digest[offset + 2]! & 0xff) << 8) | (digest[offset + 3]! & 0xff)
 
   const mod = 10 ** digits
   return String(binary % mod).padStart(digits, "0")
@@ -87,14 +78,7 @@ export function generateHotpFromBytes(
 /**
  * Generates a strict RFC 6238 TOTP code from a raw byte key (used for Appendix B test vectors).
  */
-export function generateTotpFromBytes(
-  key: Uint8Array,
-  timestampSeconds: number,
-  digits: number = 6,
-  periodSeconds: number = 30,
-  algorithm: TotpAlgorithm = "SHA-1",
-  t0Seconds: number = 0
-): string {
+export function generateTotpFromBytes(key: Uint8Array, timestampSeconds: number, digits: number = 6, periodSeconds: number = 30, algorithm: TotpAlgorithm = "SHA-1", t0Seconds: number = 0): string {
   const step = Math.floor((timestampSeconds - t0Seconds) / periodSeconds)
   return generateHotpFromBytes(key, step, digits, algorithm)
 }
@@ -102,13 +86,7 @@ export function generateTotpFromBytes(
 /**
  * Generates a strict RFC 6238 TOTP code from a Base32 secret string.
  */
-export function generateTotpCode(
-  base32Secret: string,
-  timestampMs: number = Date.now(),
-  digits: 6 | 7 | 8 = 6,
-  periodSeconds: number = 30,
-  algorithm: TotpAlgorithm = "SHA-1"
-): string {
+export function generateTotpCode(base32Secret: string, timestampMs: number = Date.now(), digits: 6 | 7 | 8 = 6, periodSeconds: number = 30, algorithm: TotpAlgorithm = "SHA-1"): string {
   try {
     const key = base32Decode(base32Secret)
     if (key.length === 0) return "-".repeat(digits)
@@ -181,7 +159,10 @@ export function parseOtpAuthUri(input: string): TotpConfig | null {
   try {
     const url = new URL(trimmed)
     if (url.protocol !== "otpauth:" || url.hostname.toLowerCase() !== "totp") return null
-    const secret = url.searchParams.get("secret")?.replace(/[\s\-]/g, "").toUpperCase()
+    const secret = url.searchParams
+      .get("secret")
+      ?.replace(/[\s\-]/g, "")
+      .toUpperCase()
     if (!secret || !/^[A-Z2-7]+=*$/.test(secret)) return null
 
     const rawDigits = Number(url.searchParams.get("digits") ?? "6")

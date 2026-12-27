@@ -2,12 +2,7 @@ import { Elysia } from "elysia"
 import { HTTP_FORBIDDEN, HTTP_UNAUTHORIZED } from "../constants"
 import { env } from "../env/env"
 import { eleuthiaServer } from "../utils/eleuthia-eden"
-import {
-  getRequestTokenWithSource,
-  problemResponse,
-  safeSecretEqual,
-  verifyCsrfHeaders,
-} from "../utils/security"
+import { getRequestTokenWithSource, problemResponse, safeSecretEqual, verifyCsrfHeaders } from "../utils/security"
 import type { RequestAuthSource } from "../utils/security"
 
 const SAFE_HTTP_METHODS = new Set(["GET", "HEAD", "OPTIONS"])
@@ -102,28 +97,14 @@ export function createAkaromiAuthPlugin(verifier: (token: string) => Promise<Aka
       requireAuth(enabled: boolean) {
         if (!enabled) return
         return {
-          beforeHandle({
-            auth,
-            request,
-            status,
-          }: {
-            auth?: AkaromiAuthState
-            request: Request
-            status: (code: number, body: unknown) => unknown
-          }) {
+          beforeHandle({ auth, request, status }: { auth?: AkaromiAuthState; request: Request; status: (code: number, body: unknown) => unknown }) {
             if (!auth?.valid || !auth.user) {
-              return status(
-                HTTP_UNAUTHORIZED,
-                problemResponse(HTTP_UNAUTHORIZED, "unauthorized", "Unauthorized", "Authentication required to access vault resources.")
-              )
+              return status(HTTP_UNAUTHORIZED, problemResponse(HTTP_UNAUTHORIZED, "unauthorized", "Unauthorized", "Authentication required to access vault resources."))
             }
             if (auth.source === "cookie" && !SAFE_HTTP_METHODS.has(request.method.toUpperCase())) {
               const csrf = verifyCsrfHeaders(request.headers)
               if (!csrf.ok) {
-                return status(
-                  HTTP_FORBIDDEN,
-                  problemResponse(HTTP_FORBIDDEN, "csrf-forbidden", "Forbidden", csrf.reason ?? "Cross-site request blocked.")
-                )
+                return status(HTTP_FORBIDDEN, problemResponse(HTTP_FORBIDDEN, "csrf-forbidden", "Forbidden", csrf.reason ?? "Cross-site request blocked."))
               }
             }
           },

@@ -85,15 +85,9 @@ describe("POST /akaromi/ciphers", () => {
   })
 
   test("rejects invalid schema with 422", async () => {
-    expect(
-      (await req("/akaromi/ciphers", { method: "POST", token: TOKEN_A, body: { type: "BOGUS", encryptedTitle: "t", encryptedData: "d" } })).status
-    ).toBe(422)
-    expect(
-      (await req("/akaromi/ciphers", { method: "POST", token: TOKEN_A, body: { type: "LOGIN", encryptedTitle: "", encryptedData: "d" } })).status
-    ).toBe(422)
-    expect(
-      (await req("/akaromi/ciphers", { method: "POST", token: TOKEN_A, body: { type: "LOGIN", encryptedTitle: "t", encryptedData: "d", envelopeVersion: 99 } })).status
-    ).toBe(422)
+    expect((await req("/akaromi/ciphers", { method: "POST", token: TOKEN_A, body: { type: "BOGUS", encryptedTitle: "t", encryptedData: "d" } })).status).toBe(422)
+    expect((await req("/akaromi/ciphers", { method: "POST", token: TOKEN_A, body: { type: "LOGIN", encryptedTitle: "", encryptedData: "d" } })).status).toBe(422)
+    expect((await req("/akaromi/ciphers", { method: "POST", token: TOKEN_A, body: { type: "LOGIN", encryptedTitle: "t", encryptedData: "d", envelopeVersion: 99 } })).status).toBe(422)
   })
 })
 
@@ -218,12 +212,8 @@ describe("PUT & PATCH /akaromi/ciphers/:cipherId", () => {
     expect((await req(`/akaromi/ciphers/${foreign.id}`, { method: "PUT", token: TOKEN_A, body: { encryptedTitle: "x" } })).status).toBe(404)
     expect((await req("/akaromi/ciphers/missing", { method: "PUT", token: TOKEN_A, body: { encryptedTitle: "x" } })).status).toBe(404)
     expect((await req(`/akaromi/ciphers/${trashed.id}`, { method: "PUT", token: TOKEN_A, body: { encryptedTitle: "x" } })).status).toBe(409)
-    expect(
-      (await req(`/akaromi/ciphers/${active.id}`, { method: "PUT", token: TOKEN_A, body: { encryptedTitle: "a".repeat(MAX_CIPHER_TITLE_BYTES + 1) } })).status
-    ).toBe(413)
-    expect(
-      (await req(`/akaromi/ciphers/${active.id}`, { method: "PUT", token: TOKEN_A, body: { encryptedData: "a".repeat(MAX_CIPHER_DATA_BYTES + 1) } })).status
-    ).toBe(413)
+    expect((await req(`/akaromi/ciphers/${active.id}`, { method: "PUT", token: TOKEN_A, body: { encryptedTitle: "a".repeat(MAX_CIPHER_TITLE_BYTES + 1) } })).status).toBe(413)
+    expect((await req(`/akaromi/ciphers/${active.id}`, { method: "PUT", token: TOKEN_A, body: { encryptedData: "a".repeat(MAX_CIPHER_DATA_BYTES + 1) } })).status).toBe(413)
   })
 
   test("PATCH updates favorite/reprompt and markUsed preserves updatedAt", async () => {

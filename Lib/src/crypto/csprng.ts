@@ -61,10 +61,7 @@ export function shuffleInPlace<T>(items: T[]): T[] {
 }
 
 export function generateId(prefix = ""): string {
-  const id =
-    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-      ? crypto.randomUUID()
-      : bytesToHex(randomBytes(16))
+  const id = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : bytesToHex(randomBytes(16))
   return prefix ? `${prefix}_${id}` : id
 }
 

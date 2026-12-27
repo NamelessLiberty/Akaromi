@@ -104,13 +104,7 @@ async function derivePinKey(pin: string, salt: Uint8Array, iterations: number): 
   const bytes = new TextEncoder().encode(pin)
   try {
     const baseKey = await crypto.subtle.importKey("raw", toArrayBuffer(bytes), "PBKDF2", false, ["deriveKey"])
-    return await crypto.subtle.deriveKey(
-      { name: "PBKDF2", salt: toArrayBuffer(salt), iterations, hash: "SHA-256" },
-      baseKey,
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["encrypt", "decrypt"]
-    )
+    return await crypto.subtle.deriveKey({ name: "PBKDF2", salt: toArrayBuffer(salt), iterations, hash: "SHA-256" }, baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
   } finally {
     zeroize(bytes)
   }
@@ -140,13 +134,7 @@ export async function getVaultMetaRecord(userId: string): Promise<VaultMetaRecor
   }
 }
 
-function buildPinAad(params: {
-  userId: string
-  version: number
-  algorithm: typeof PQE_ALGORITHM
-  kdf: "PBKDF2-SHA256"
-  iterations: number
-}): Uint8Array {
+function buildPinAad(params: { userId: string; version: number; algorithm: typeof PQE_ALGORITHM; kdf: "PBKDF2-SHA256"; iterations: number }): Uint8Array {
   return new TextEncoder().encode(
     JSON.stringify({
       purpose: "akaromi-pin-vault-wrap",
@@ -182,13 +170,7 @@ export async function wrapSecretKeyWithPin(userId: string, secretKey: Uint8Array
     iterations: PIN_PBKDF2_ITERATIONS,
   })
   const aesKey = await derivePinKey(pin, salt, PIN_PBKDF2_ITERATIONS)
-  const ciphertext = new Uint8Array(
-    await crypto.subtle.encrypt(
-      { name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) },
-      aesKey,
-      toArrayBuffer(secretKey)
-    )
-  )
+  const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) }, aesKey, toArrayBuffer(secretKey)))
 
   return {
     userId,
@@ -212,11 +194,7 @@ export async function unwrapSecretKeyWithPin(record: PinRecord, pin: string): Pr
   if (typeof record.userId !== "string" || record.userId.length === 0) {
     throw new Error("Invalid PIN record userId")
   }
-  if (
-    typeof record.version !== "number" ||
-    !Number.isInteger(record.version) ||
-    (record.version !== 2 && record.version !== PIN_RECORD_VERSION)
-  ) {
+  if (typeof record.version !== "number" || !Number.isInteger(record.version) || (record.version !== 2 && record.version !== PIN_RECORD_VERSION)) {
     throw new Error("Unsupported PIN record version")
   }
   if (record.algorithm !== PQE_ALGORITHM) {
@@ -225,19 +203,10 @@ export async function unwrapSecretKeyWithPin(record: PinRecord, pin: string): Pr
   if (record.kdf !== "PBKDF2-SHA256") {
     throw new Error("Unsupported PIN record KDF")
   }
-  if (
-    typeof record.iterations !== "number" ||
-    !Number.isInteger(record.iterations) ||
-    record.iterations < PIN_MIN_ITERATIONS ||
-    record.iterations > PIN_MAX_ITERATIONS
-  ) {
+  if (typeof record.iterations !== "number" || !Number.isInteger(record.iterations) || record.iterations < PIN_MIN_ITERATIONS || record.iterations > PIN_MAX_ITERATIONS) {
     throw new Error("Invalid PIN record PBKDF2 iteration count")
   }
-  if (
-    typeof record.salt !== "string" ||
-    typeof record.iv !== "string" ||
-    typeof record.ciphertext !== "string"
-  ) {
+  if (typeof record.salt !== "string" || typeof record.iv !== "string" || typeof record.ciphertext !== "string") {
     throw new Error("Invalid PIN record encoding")
   }
 

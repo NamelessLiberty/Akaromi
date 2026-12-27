@@ -24,10 +24,7 @@ export function problemResponse(status: number, code: string, title: string, det
   }
 }
 
-export function getRequestTokenWithSource(
-  headers: Headers,
-  cookieHeader?: string | null
-): { token: string | null; source: RequestAuthSource | null } {
+export function getRequestTokenWithSource(headers: Headers, cookieHeader?: string | null): { token: string | null; source: RequestAuthSource | null } {
   const auth = headers.get("authorization")
   if (auth?.startsWith("Bearer ")) {
     const token = auth.slice(7).trim()

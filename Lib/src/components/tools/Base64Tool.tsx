@@ -1,15 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  CopyButton,
-  IconCode,
-  IconUpload,
-  Label,
-  Switch,
-  Textarea,
-} from "@NamelessLiberty/hephaestus"
+import { Button, CopyButton, IconCode, IconUpload, Label, Switch, Textarea } from "@NamelessLiberty/hephaestus"
 import { decodeBase64Utf8, encodeBase64Bytes, encodeBase64Utf8 } from "../../crypto/base64"
 
 export function Base64Tool() {
@@ -50,9 +42,9 @@ export function Base64Tool() {
   const displayOutput = fileOutput ?? output
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3">
-        <div className="flex items-center gap-1.5" role="group" aria-label="Base64 mode">
+    <div className="max-w-3xl gap-6 p-4 md:p-6 mx-auto flex w-full flex-col">
+      <div className="gap-3 bg-card p-3 flex flex-wrap items-center justify-between rounded-lg border border-border">
+        <div className="gap-1.5 flex items-center" role="group" aria-label="Base64 mode">
           <Button
             type="button"
             size="s"
@@ -77,7 +69,7 @@ export function Base64Tool() {
           </Button>
         </div>
 
-        <label className="flex items-center gap-2 text-sm">
+        <label className="gap-2 text-sm flex items-center">
           <Switch checked={urlSafe} onCheckedChange={(c) => setUrlSafe(Boolean(c))} />
           <span>URL-safe alphabet</span>
         </label>
@@ -119,7 +111,7 @@ export function Base64Tool() {
           <Label htmlFor="b64-output">Output</Label>
           {displayOutput && <CopyButton value={displayOutput} label="Copy" copiedLabel="Copied" size="s" />}
         </div>
-        <Textarea id="b64-output" rows={6} readOnly value={displayOutput} className="font-mono text-xs" />
+        <Textarea id="b64-output" rows={6} readOnly value={displayOutput} className="text-xs font-mono" />
       </div>
     </div>
   )

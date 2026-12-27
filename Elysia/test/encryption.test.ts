@@ -164,15 +164,9 @@ describe("PUT /akaromi/encryption/keys", () => {
   })
 
   test("rejects invalid body schema with 422", async () => {
-    expect(
-      (await req("/akaromi/encryption/keys", { method: "PUT", token: TOKEN_A, body: { pqePublicKey: "", pqeEncryptedPrivateKey: validEnvelope } })).status
-    ).toBe(422)
-    expect(
-      (await req("/akaromi/encryption/keys", { method: "PUT", token: TOKEN_A, body: { pqePublicKey: validPublicKey, pqeEncryptedPrivateKey: validEnvelope, pqeKeyVersion: 0 } })).status
-    ).toBe(422)
-    expect(
-      (await req("/akaromi/encryption/keys", { method: "PUT", token: TOKEN_A, body: { pqePublicKey: "x".repeat(16_385), pqeEncryptedPrivateKey: validEnvelope } })).status
-    ).toBe(422)
+    expect((await req("/akaromi/encryption/keys", { method: "PUT", token: TOKEN_A, body: { pqePublicKey: "", pqeEncryptedPrivateKey: validEnvelope } })).status).toBe(422)
+    expect((await req("/akaromi/encryption/keys", { method: "PUT", token: TOKEN_A, body: { pqePublicKey: validPublicKey, pqeEncryptedPrivateKey: validEnvelope, pqeKeyVersion: 0 } })).status).toBe(422)
+    expect((await req("/akaromi/encryption/keys", { method: "PUT", token: TOKEN_A, body: { pqePublicKey: "x".repeat(16_385), pqeEncryptedPrivateKey: validEnvelope } })).status).toBe(422)
   })
 
   test("returns 502 when Eleuthia fails or throws during save", async () => {
@@ -181,13 +175,9 @@ describe("PUT /akaromi/encryption/keys", () => {
       error: null,
     }
     mockEleuthia.pqePutResult = { data: null, error: { status: 500 } }
-    expect(
-      (await req("/akaromi/encryption/keys", { method: "PUT", token: TOKEN_A, body: { pqePublicKey: validPublicKey, pqeEncryptedPrivateKey: validEnvelope } })).status
-    ).toBe(502)
+    expect((await req("/akaromi/encryption/keys", { method: "PUT", token: TOKEN_A, body: { pqePublicKey: validPublicKey, pqeEncryptedPrivateKey: validEnvelope } })).status).toBe(502)
 
     mockEleuthia.pqePutThrow = true
-    expect(
-      (await req("/akaromi/encryption/keys", { method: "PUT", token: TOKEN_A, body: { pqePublicKey: validPublicKey, pqeEncryptedPrivateKey: validEnvelope } })).status
-    ).toBe(502)
+    expect((await req("/akaromi/encryption/keys", { method: "PUT", token: TOKEN_A, body: { pqePublicKey: validPublicKey, pqeEncryptedPrivateKey: validEnvelope } })).status).toBe(502)
   })
 })

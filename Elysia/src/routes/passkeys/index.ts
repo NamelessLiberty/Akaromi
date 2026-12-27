@@ -1,27 +1,13 @@
 import { MongoFieldFilter } from "@prisma/orm-mongo/query-ast/execution"
-import {
-  generateAuthenticationOptions,
-  generateRegistrationOptions,
-  verifyAuthenticationResponse,
-  verifyRegistrationResponse,
-} from "@simplewebauthn/server"
+import { generateAuthenticationOptions, generateRegistrationOptions, verifyAuthenticationResponse, verifyRegistrationResponse } from "@simplewebauthn/server"
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from "@simplewebauthn/server"
 import { Elysia, t } from "elysia"
-import {
-  HTTP_BAD_REQUEST,
-  HTTP_FORBIDDEN,
-  HTTP_NOT_FOUND,
-  HTTP_TOO_MANY_REQUESTS,
-  MAX_PASSKEY_CHALLENGES_PER_USER,
-  PASSKEY_CHALLENGE_TTL_MS,
-} from "../../constants"
+import { HTTP_BAD_REQUEST, HTTP_FORBIDDEN, HTTP_NOT_FOUND, HTTP_TOO_MANY_REQUESTS, MAX_PASSKEY_CHALLENGES_PER_USER, PASSKEY_CHALLENGE_TTL_MS } from "../../constants"
 import { akaromiAuthPlugin } from "../../plugins/auth"
 import { db } from "../../prisma/db"
 import { generateUuid, getAllowedOrigins, problemResponse } from "../../utils/security"
 
-type RpResolution =
-  | { ok: true; rpID: string; expectedOrigin: string }
-  | { ok: false; status: number; body: ReturnType<typeof problemResponse> }
+type RpResolution = { ok: true; rpID: string; expectedOrigin: string } | { ok: false; status: number; body: ReturnType<typeof problemResponse> }
 
 function resolveRpInfo(request: Request): RpResolution {
   const originHeader = request.headers.get("origin")
@@ -78,30 +64,16 @@ function pruneExpiredAllowLists(nowMs: number) {
 }
 
 async function enforceChallengeQuota(userId: string, now: Date) {
-  await db.orm.passkey_challenges
-    .where({ userId })
-    .where(MongoFieldFilter.lt("expiresAt", now))
-    .deleteAndCount()
+  await db.orm.passkey_challenges.where({ userId }).where(MongoFieldFilter.lt("expiresAt", now)).deleteAndCount()
 
-  const active = await db.orm.passkey_challenges
-    .where({ userId })
-    .where(MongoFieldFilter.gte("expiresAt", now))
-    .select("id")
-    .limit(MAX_PASSKEY_CHALLENGES_PER_USER)
-    .all()
+  const active = await db.orm.passkey_challenges.where({ userId }).where(MongoFieldFilter.gte("expiresAt", now)).select("id").limit(MAX_PASSKEY_CHALLENGES_PER_USER).all()
 
   return active.length < MAX_PASSKEY_CHALLENGES_PER_USER
 }
 
-async function consumeChallenge(
-  challengeId: string,
-  userId: string,
-  expectedType: "registration" | "authentication"
-) {
+async function consumeChallenge(challengeId: string, userId: string, expectedType: "registration" | "authentication") {
   // Single atomic findOneAndDelete prevents concurrent replay races (TOCTOU).
-  return db.orm.passkey_challenges
-    .where({ id: challengeId, userId, type: expectedType })
-    .deleteFirst()
+  return db.orm.passkey_challenges.where({ id: challengeId, userId, type: expectedType }).deleteFirst()
 }
 
 export const passkeyRoutes = new Elysia({ name: "akaromi-passkey-routes", prefix: "/akaromi/passkeys" })
@@ -131,15 +103,7 @@ export const passkeyRoutes = new Elysia({ name: "akaromi-passkey-routes", prefix
 
       const now = new Date()
       if (!(await enforceChallengeQuota(user.id, now))) {
-        return status(
-          HTTP_TOO_MANY_REQUESTS,
-          problemResponse(
-            HTTP_TOO_MANY_REQUESTS,
-            "too-many-challenges",
-            "Too Many Requests",
-            `Maximum of ${MAX_PASSKEY_CHALLENGES_PER_USER} active passkey challenges exceeded.`
-          )
-        )
+        return status(HTTP_TOO_MANY_REQUESTS, problemResponse(HTTP_TOO_MANY_REQUESTS, "too-many-challenges", "Too Many Requests", `Maximum of ${MAX_PASSKEY_CHALLENGES_PER_USER} active passkey challenges exceeded.`))
       }
 
       const userIdBytes = new TextEncoder().encode(user.id)
@@ -252,15 +216,7 @@ export const passkeyRoutes = new Elysia({ name: "akaromi-passkey-routes", prefix
 
       const now = new Date()
       if (!(await enforceChallengeQuota(user.id, now))) {
-        return status(
-          HTTP_TOO_MANY_REQUESTS,
-          problemResponse(
-            HTTP_TOO_MANY_REQUESTS,
-            "too-many-challenges",
-            "Too Many Requests",
-            `Maximum of ${MAX_PASSKEY_CHALLENGES_PER_USER} active passkey challenges exceeded.`
-          )
-        )
+        return status(HTTP_TOO_MANY_REQUESTS, problemResponse(HTTP_TOO_MANY_REQUESTS, "too-many-challenges", "Too Many Requests", `Maximum of ${MAX_PASSKEY_CHALLENGES_PER_USER} active passkey challenges exceeded.`))
       }
 
       const credentialIds = body.credentialIds ?? []

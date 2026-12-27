@@ -62,22 +62,18 @@ function PinSettingsCard() {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-2">
+      <CardHeader className="gap-2 flex flex-row items-center justify-between">
         <CardTitle>PIN Unlock</CardTitle>
-        <Badge variant={vault.pinAvailable ? "positive" : "outline"}>
-          {vault.pinAvailable ? "Enabled" : "Disabled"}
-        </Badge>
+        <Badge variant={vault.pinAvailable ? "positive" : "outline"}>{vault.pinAvailable ? "Enabled" : "Disabled"}</Badge>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      <CardContent className="gap-4 flex flex-col">
         {!vault.isUnlocked ? (
           <p className="text-sm text-muted-foreground">Unlock your vault to set or change your PIN.</p>
         ) : (
           <>
-            <form onSubmit={handleSavePin} className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="akaromi-settings-pin">
-                  {vault.pinAvailable ? "New PIN (4–12 digits)" : "PIN (4–12 digits)"}
-                </Label>
+            <form onSubmit={handleSavePin} className="gap-3 flex flex-col">
+              <div className="gap-1.5 flex flex-col">
+                <Label htmlFor="akaromi-settings-pin">{vault.pinAvailable ? "New PIN (4–12 digits)" : "PIN (4–12 digits)"}</Label>
                 <PasswordInput
                   id="akaromi-settings-pin"
                   inputMode="numeric"
@@ -89,7 +85,7 @@ function PinSettingsCard() {
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 12))}
                 />
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="gap-1.5 flex flex-col">
                 <Label htmlFor="akaromi-settings-pin-confirm">Confirm PIN</Label>
                 <PasswordInput
                   id="akaromi-settings-pin-confirm"
@@ -107,7 +103,7 @@ function PinSettingsCard() {
                   {error}
                 </p>
               )}
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="gap-2 flex flex-wrap items-center">
                 <Button type="submit" disabled={busy || pin.length < 4}>
                   {busy ? "Saving..." : vault.pinAvailable ? "Update PIN" : "Enable PIN"}
                 </Button>
@@ -151,42 +147,25 @@ function AkaromiGeneralSettings() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="gap-6 flex flex-col">
       <Card>
         <CardHeader>
           <CardTitle>{t("settings.title")}</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
+        <CardContent className="gap-4 flex flex-col">
+          <div className="gap-1.5 flex flex-col">
             <Label htmlFor="akaromi-autolock">{t("settings.autoLockLabel")}</Label>
-            <Input
-              id="akaromi-autolock"
-              type="number"
-              min={0}
-              max={1440}
-              value={prefs.autoLockMinutes}
-              onChange={(e) => setPrefs((p) => ({ ...p, autoLockMinutes: Number(e.target.value) }))}
-            />
+            <Input id="akaromi-autolock" type="number" min={0} max={1440} value={prefs.autoLockMinutes} onChange={(e) => setPrefs((p) => ({ ...p, autoLockMinutes: Number(e.target.value) }))} />
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="gap-1.5 flex flex-col">
             <Label htmlFor="akaromi-clipboard">{t("settings.clipboardLabel")}</Label>
-            <Input
-              id="akaromi-clipboard"
-              type="number"
-              min={0}
-              max={600}
-              value={prefs.clipboardTimeoutSeconds}
-              onChange={(e) => setPrefs((p) => ({ ...p, clipboardTimeoutSeconds: Number(e.target.value) }))}
-            />
+            <Input id="akaromi-clipboard" type="number" min={0} max={600} value={prefs.clipboardTimeoutSeconds} onChange={(e) => setPrefs((p) => ({ ...p, clipboardTimeoutSeconds: Number(e.target.value) }))} />
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="gap-1.5 flex flex-col">
             <Label htmlFor="akaromi-mask-style">{t("settings.maskStyleLabel")}</Label>
-            <Select
-              value={prefs.maskStyle}
-              onValueChange={(val) => setPrefs((p) => ({ ...p, maskStyle: val as PasswordMaskStyle }))}
-            >
+            <Select value={prefs.maskStyle} onValueChange={(val) => setPrefs((p) => ({ ...p, maskStyle: val as PasswordMaskStyle }))}>
               <SelectTrigger id="akaromi-mask-style">
                 <SelectValue>{MASK_STYLE_OPTIONS.find((opt) => opt.value === prefs.maskStyle)?.label ?? prefs.maskStyle}</SelectValue>
               </SelectTrigger>
@@ -198,7 +177,7 @@ function AkaromiGeneralSettings() {
                 ))}
               </SelectContent>
             </Select>
-            <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2">
+            <div className="gap-3 px-3 py-2 flex items-center rounded-lg border border-border bg-muted/40">
               <RedactionGlyphs maskStyle={prefs.maskStyle} length={12} />
             </div>
           </div>

@@ -1,6 +1,18 @@
 export { generatePasswords, generatePassphrases, scorePasswordStrength, BATCH_SIZES, DEFAULT_PASSWORD_OPTIONS, DEFAULT_PASSPHRASE_OPTIONS, PASSPHRASE_SEPARATOR_PRESETS } from "./crypto/generators"
 export type { BatchSize, GeneratedSecretResult, PassphraseCasing, PassphraseGeneratorOptions, PasswordGeneratorOptions } from "./crypto/generators"
-export { generatePqeKeypair, wrapPqePrivateKey, unwrapPqePrivateKey, encryptVaultPayload, decryptVaultPayload, encryptVaultObject, decryptVaultObject, calculatePublicKeyFingerprint, PQE_ALGORITHM, PQE_ENVELOPE_PREFIX, PQE_ENVELOPE_VERSION } from "./crypto/pqe"
+export {
+  generatePqeKeypair,
+  wrapPqePrivateKey,
+  unwrapPqePrivateKey,
+  encryptVaultPayload,
+  decryptVaultPayload,
+  encryptVaultObject,
+  decryptVaultObject,
+  calculatePublicKeyFingerprint,
+  PQE_ALGORITHM,
+  PQE_ENVELOPE_PREFIX,
+  PQE_ENVELOPE_VERSION,
+} from "./crypto/pqe"
 export { validatePin, wrapSecretKeyWithPin, unwrapSecretKeyWithPin, MAX_PIN_ATTEMPTS } from "./crypto/pin-vault"
 export { randomInt, shuffleInPlace, zeroize, bytesToBase64, base64ToBytes, bytesToBase64Url, base64UrlToBytes, bytesToHex, hexToBytes } from "./crypto/csprng"
 export { encodeBase64Utf8, decodeBase64Utf8, encodeBase64Bytes, decodeBase64ToBytes } from "./crypto/base64"

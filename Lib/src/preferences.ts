@@ -41,28 +41,11 @@ export function loadPreferences(userId?: string | null): AkaromiPreferences {
     if (!raw) return { ...DEFAULT_PREFERENCES }
     const parsed = JSON.parse(raw) as Partial<AkaromiPreferences>
     return {
-      autoLockMinutes:
-        typeof parsed.autoLockMinutes === "number" && parsed.autoLockMinutes >= 0 && parsed.autoLockMinutes <= 1440
-          ? parsed.autoLockMinutes
-          : DEFAULT_PREFERENCES.autoLockMinutes,
+      autoLockMinutes: typeof parsed.autoLockMinutes === "number" && parsed.autoLockMinutes >= 0 && parsed.autoLockMinutes <= 1440 ? parsed.autoLockMinutes : DEFAULT_PREFERENCES.autoLockMinutes,
       clipboardTimeoutSeconds:
-        typeof parsed.clipboardTimeoutSeconds === "number" &&
-        parsed.clipboardTimeoutSeconds >= 0 &&
-        parsed.clipboardTimeoutSeconds <= 600
-          ? parsed.clipboardTimeoutSeconds
-          : DEFAULT_PREFERENCES.clipboardTimeoutSeconds,
-      maskStyle:
-        parsed.maskStyle === "pixel" ||
-        parsed.maskStyle === "diamonds" ||
-        parsed.maskStyle === "blocks" ||
-        parsed.maskStyle === "bars" ||
-        parsed.maskStyle === "dots"
-          ? parsed.maskStyle
-          : DEFAULT_PREFERENCES.maskStyle,
-      fixedMaskLength:
-        typeof parsed.fixedMaskLength === "number" && parsed.fixedMaskLength >= 0 && parsed.fixedMaskLength <= 32
-          ? parsed.fixedMaskLength
-          : DEFAULT_PREFERENCES.fixedMaskLength,
+        typeof parsed.clipboardTimeoutSeconds === "number" && parsed.clipboardTimeoutSeconds >= 0 && parsed.clipboardTimeoutSeconds <= 600 ? parsed.clipboardTimeoutSeconds : DEFAULT_PREFERENCES.clipboardTimeoutSeconds,
+      maskStyle: parsed.maskStyle === "pixel" || parsed.maskStyle === "diamonds" || parsed.maskStyle === "blocks" || parsed.maskStyle === "bars" || parsed.maskStyle === "dots" ? parsed.maskStyle : DEFAULT_PREFERENCES.maskStyle,
+      fixedMaskLength: typeof parsed.fixedMaskLength === "number" && parsed.fixedMaskLength >= 0 && parsed.fixedMaskLength <= 32 ? parsed.fixedMaskLength : DEFAULT_PREFERENCES.fixedMaskLength,
     }
   } catch {
     return { ...DEFAULT_PREFERENCES }

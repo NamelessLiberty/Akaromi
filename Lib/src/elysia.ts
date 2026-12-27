@@ -15,7 +15,7 @@ function resolveTreatyBaseUrl(baseUrl: string, fallbackPort: number): string {
 }
 
 export function createAkaromiTreaty(baseUrl = "/elysia") {
-  return treaty<AkaromiApp>(resolveTreatyBaseUrl(baseUrl, 10000), {
+  return treaty<AkaromiApp>(resolveTreatyBaseUrl(baseUrl, 10005), {
     fetch: {
       credentials: "include",
     },
@@ -23,7 +23,7 @@ export function createAkaromiTreaty(baseUrl = "/elysia") {
 }
 
 export function createEleuthiaTreaty(baseUrl = "/elysia") {
-  return treaty<EleuthiaApp>(resolveTreatyBaseUrl(baseUrl, 10005), {
+  return treaty<EleuthiaApp>(resolveTreatyBaseUrl(baseUrl, 10000), {
     fetch: {
       credentials: "include",
     },

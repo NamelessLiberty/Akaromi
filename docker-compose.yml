@@ -5,11 +5,11 @@ services:
       context: .
       dockerfile: Dockerfile
     env_file:
-      - .env.akaromi
+      - Elysia/.env
     volumes:
       - ./akaromi.json:/app/akaromi.json:ro
     ports:
       # Bound to loopback; use a reverse proxy on the host or shared network for external access.
-      - "127.0.0.1:10000:10000"
-      - "127.0.0.1:11000:11000"
+      - "127.0.0.1:10005:10005"
+      - "127.0.0.1:11005:11005"
     restart: unless-stopped

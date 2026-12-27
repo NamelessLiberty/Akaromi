@@ -110,17 +110,13 @@ export function VaultWorkspace({ filter = "all" }: { filter?: VaultFilter }) {
     return sortCiphers(matched, vault.sortOption)
   }, [vault.ciphers, filter, searchPills, searchText, vault.sortOption])
 
-  const selectedCipher = React.useMemo(
-    () => filteredItems.find((c) => c.id === selectedId) ?? vault.ciphers.find((c) => c.id === selectedId) ?? null,
-    [filteredItems, vault.ciphers, selectedId]
-  )
+  const selectedCipher = React.useMemo(() => filteredItems.find((c) => c.id === selectedId) ?? vault.ciphers.find((c) => c.id === selectedId) ?? null, [filteredItems, vault.ciphers, selectedId])
 
   if (!vault.isUnlocked) {
     return <VaultUnlockView />
   }
 
-  const defaultSubtype: VaultItemSubtype =
-    filter === "notes" ? "note" : filter === "cards" ? "card" : filter === "ssh" ? "ssh" : filter === "identities" ? "identity" : "login"
+  const defaultSubtype: VaultItemSubtype = filter === "notes" ? "note" : filter === "cards" ? "card" : filter === "ssh" ? "ssh" : filter === "identities" ? "identity" : "login"
 
   const toggleChecked = (id: string) => {
     setSelectedIds((prev) => {
@@ -187,27 +183,19 @@ export function VaultWorkspace({ filter = "all" }: { filter?: VaultFilter }) {
   const activeSortLabel = SORT_OPTIONS.find((s) => s.value === vault.sortOption)?.defaultLabel ?? "Title (A → Z)"
 
   const toolbar = (
-    <div className="flex flex-wrap items-center gap-2 px-3 py-2 md:px-4">
+    <div className="gap-2 px-3 py-2 md:px-4 flex flex-wrap items-center">
       <div className="min-w-48 flex-1">
-        <TokenizedSearch
-          tokens={VAULT_SEARCH_TOKENS}
-          pills={searchPills}
-          onPillsChange={setSearchPills}
-          text={searchText}
-          onTextChange={setSearchText}
-          placeholder={t("vault.searchPlaceholder")}
-          ariaLabel="Search vault items"
-        />
+        <TokenizedSearch tokens={VAULT_SEARCH_TOKENS} pills={searchPills} onPillsChange={setSearchPills} text={searchText} onTextChange={setSearchText} placeholder={t("vault.searchPlaceholder")} ariaLabel="Search vault items" />
       </div>
 
       <Dropdown>
         <DropdownTrigger variant="outline" size="s">
           <IconArrowsSort className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">{activeSortLabel}</span>
+          <span className="sm:inline hidden">{activeSortLabel}</span>
         </DropdownTrigger>
         <DropdownContent align="end" className="w-64">
           {SORT_OPTIONS.map((opt) => (
-            <DropdownItem key={opt.value} onClick={() => vault.setSortOption(opt.value)} className="justify-between gap-2">
+            <DropdownItem key={opt.value} onClick={() => vault.setSortOption(opt.value)} className="gap-2 justify-between">
               <span>{t(opt.labelKey)}</span>
               {vault.sortOption === opt.value && <IconCheck className="size-4 text-primary" aria-hidden="true" />}
             </DropdownItem>
@@ -226,7 +214,7 @@ export function VaultWorkspace({ filter = "all" }: { filter?: VaultFilter }) {
         }}
       >
         <IconCheck className="size-4" aria-hidden="true" />
-        <span className="hidden sm:inline">{selectMode ? "Done" : "Select"}</span>
+        <span className="sm:inline hidden">{selectMode ? "Done" : "Select"}</span>
       </Button>
 
       <Button type="button" variant="ghost" size="s" iconOnly aria-label="Refresh vault" onClick={() => void vault.refreshVault()}>
@@ -286,7 +274,7 @@ export function VaultWorkspace({ filter = "all" }: { filter?: VaultFilter }) {
       ))}
     </div>
   ) : vault.error ? (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center" role="alert">
+    <div className="gap-3 p-6 flex flex-1 flex-col items-center justify-center text-center" role="alert">
       <p className="text-sm font-medium text-destructive">{t("vault.errorTitle")}</p>
       <p className="text-xs text-muted-foreground">{vault.error}</p>
       <Button type="button" variant="outline" size="s" onClick={() => void vault.refreshVault()}>
@@ -294,7 +282,7 @@ export function VaultWorkspace({ filter = "all" }: { filter?: VaultFilter }) {
       </Button>
     </div>
   ) : filteredItems.length === 0 ? (
-    <div className="flex flex-1 items-center justify-center p-6">
+    <div className="p-6 flex flex-1 items-center justify-center">
       <Empty>
         <EmptyHeader>
           <EmptyTitle>{t("vault.emptyTitle")}</EmptyTitle>
@@ -309,18 +297,14 @@ export function VaultWorkspace({ filter = "all" }: { filter?: VaultFilter }) {
       </Empty>
     </div>
   ) : (
-    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="min-h-0 flex h-full flex-1 flex-col overflow-hidden">
       {(selectMode || selectedIds.size > 0) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-2 text-xs">
-          <div className="flex items-center gap-2">
-            <Checkbox
-              checked={filteredItems.length > 0 && selectedIds.size === filteredItems.length}
-              onCheckedChange={toggleSelectAll}
-              aria-label="Select all items"
-            />
+        <div className="gap-2 px-3 py-2 text-xs flex flex-wrap items-center justify-between border-b border-border bg-muted/40">
+          <div className="gap-2 flex items-center">
+            <Checkbox checked={filteredItems.length > 0 && selectedIds.size === filteredItems.length} onCheckedChange={toggleSelectAll} aria-label="Select all items" />
             <span className="font-medium">{selectedIds.size} selected</span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="gap-1 flex items-center">
             {filter === "trash" ? (
               <>
                 <Button type="button" variant="outline" size="xs" disabled={selectedIds.size === 0 || batchBusy} onClick={() => void handleBatchRestore()}>
@@ -350,7 +334,7 @@ export function VaultWorkspace({ filter = "all" }: { filter?: VaultFilter }) {
           </div>
         </div>
       )}
-      <ul className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2" role="listbox" aria-label="Vault items">
+      <ul className="min-h-0 gap-1 p-2 flex flex-1 flex-col overflow-y-auto" role="listbox" aria-label="Vault items">
         {filteredItems.map((item) => {
           const isSelected = item.id === selectedId
           const isChecked = selectedIds.has(item.id)
@@ -365,14 +349,10 @@ export function VaultWorkspace({ filter = "all" }: { filter?: VaultFilter }) {
                     ? item.data.fingerprint
                     : ""
           return (
-            <li key={item.id} className="group flex items-center gap-1.5">
+            <li key={item.id} className="group gap-1.5 flex items-center">
               {(selectMode || selectedIds.size > 0) && (
                 <div className="ps-1.5">
-                  <Checkbox
-                    checked={isChecked}
-                    onCheckedChange={() => toggleChecked(item.id)}
-                    aria-label={`Select ${item.title}`}
-                  />
+                  <Checkbox checked={isChecked} onCheckedChange={() => toggleChecked(item.id)} aria-label={`Select ${item.title}`} />
                 </div>
               )}
               <button
@@ -388,22 +368,22 @@ export function VaultWorkspace({ filter = "all" }: { filter?: VaultFilter }) {
                   lastClickedItemRef.current = e.currentTarget
                   setSelectedId(item.id)
                 }}
-                className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-start transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
+                className={`min-w-0 gap-3 rounded-xl px-3 py-2.5 flex flex-1 items-center text-start transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset ${
                   isSelected && !selectMode ? "bg-accent text-foreground" : isChecked ? "bg-accent/70 text-foreground" : "text-foreground"
                 }`}
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60">
-                  {itemIcon(item.data.itemType)}
-                </span>
+                <span className="size-9 flex shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60">{itemIcon(item.data.itemType)}</span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate text-sm font-medium">{item.title}</span>
+                  <div className="gap-1.5 flex items-center">
+                    <span className="text-sm font-medium truncate">{item.title}</span>
                     {item.favorite && <IconStarFilled className="size-3 shrink-0 text-warning" aria-label="Favorite" />}
                   </div>
-                  {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
+                  {subtitle && <p className="text-xs truncate text-muted-foreground">{subtitle}</p>}
                 </div>
                 {item.data.itemType === "login" && item.data.totp && (
-                  <Badge variant="outline" className="shrink-0">2FA</Badge>
+                  <Badge variant="outline" className="shrink-0">
+                    2FA
+                  </Badge>
                 )}
               </button>
             </li>
@@ -438,7 +418,7 @@ export function VaultWorkspace({ filter = "all" }: { filter?: VaultFilter }) {
   ) : null
 
   const emptyState = (
-    <div className="flex h-full flex-1 items-center justify-center p-6">
+    <div className="p-6 flex h-full flex-1 items-center justify-center">
       <Empty>
         <IconShieldLock className="size-10 text-muted-foreground" aria-hidden="true" />
         <EmptyHeader>
@@ -450,7 +430,7 @@ export function VaultWorkspace({ filter = "all" }: { filter?: VaultFilter }) {
   )
 
   return (
-    <div className="flex h-dvh max-h-dvh min-h-0 w-full flex-col overflow-hidden">
+    <div className="min-h-0 flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
       <DualPaneLayout
         toolbar={toolbar}
         master={masterPane}

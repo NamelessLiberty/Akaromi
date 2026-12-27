@@ -1,24 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  IconKey,
-  IconLock,
-  IconShieldLock,
-  Label,
-  PasswordInput,
-  Skeleton,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, IconKey, IconLock, IconShieldLock, Label, PasswordInput, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@NamelessLiberty/hephaestus"
 import { MAX_PIN_ATTEMPTS, MAX_PIN_LENGTH, MIN_PIN_LENGTH } from "../../crypto/pin-vault"
 import { useAkaromiI18n } from "../../i18n"
 import { useVault } from "./VaultContext"
@@ -38,8 +21,8 @@ export function VaultUnlockView({ loginHref = "/login" }: { loginHref?: string }
 
   if (vault.isAuthLoading || vault.isCheckingKeys || (vault.isAuthenticated && vault.keyStatus === "loading")) {
     return (
-      <div className="flex flex-1 items-center justify-center p-6">
-        <Card className="w-full max-w-sm">
+      <div className="p-6 flex flex-1 items-center justify-center">
+        <Card className="max-w-sm w-full">
           <CardHeader>
             <Skeleton className="h-6 w-40" />
             <Skeleton className="h-4 w-64" />
@@ -55,10 +38,10 @@ export function VaultUnlockView({ loginHref = "/login" }: { loginHref?: string }
 
   if (!vault.isAuthenticated) {
     return (
-      <div className="flex flex-1 items-center justify-center p-6">
-        <Card className="w-full max-w-sm">
+      <div className="p-6 flex flex-1 items-center justify-center">
+        <Card className="max-w-sm w-full">
           <CardHeader>
-            <div className="mb-2 flex size-10 items-center justify-center rounded-lg border border-border bg-muted">
+            <div className="mb-2 size-10 flex items-center justify-center rounded-lg border border-border bg-muted">
               <IconLock className="size-5 text-primary" aria-hidden="true" />
             </div>
             <CardTitle>{t("unlock.signInRequired")}</CardTitle>
@@ -76,16 +59,14 @@ export function VaultUnlockView({ loginHref = "/login" }: { loginHref?: string }
 
   if (vault.keyStatus === "error") {
     return (
-      <div className="flex flex-1 items-center justify-center p-6">
-        <Card className="w-full max-w-sm">
+      <div className="p-6 flex flex-1 items-center justify-center">
+        <Card className="max-w-sm w-full">
           <CardHeader>
-            <div className="mb-2 flex size-10 items-center justify-center rounded-lg border border-border bg-muted">
+            <div className="mb-2 size-10 flex items-center justify-center rounded-lg border border-border bg-muted">
               <IconShieldLock className="size-5 text-destructive" aria-hidden="true" />
             </div>
             <CardTitle>{t("vault.errorTitle")}</CardTitle>
-            <CardDescription>
-              {vault.keyError ?? "Unable to verify your vault encryption keys. Vault setup is disabled to protect existing keys."}
-            </CardDescription>
+            <CardDescription>{vault.keyError ?? "Unable to verify your vault encryption keys. Vault setup is disabled to protect existing keys."}</CardDescription>
           </CardHeader>
           <CardContent>
             <Button type="button" className="w-full" onClick={vault.retryKeyFetch}>
@@ -109,10 +90,10 @@ export function VaultUnlockView({ loginHref = "/login" }: { loginHref?: string }
 
   if (vault.keyStatus === "missing") {
     return (
-      <div className="flex flex-1 items-center justify-center p-6">
-        <Card className="w-full max-w-sm">
+      <div className="p-6 flex flex-1 items-center justify-center">
+        <Card className="max-w-sm w-full">
           <CardHeader>
-            <div className="mb-2 flex size-10 items-center justify-center rounded-lg border border-border bg-muted">
+            <div className="mb-2 size-10 flex items-center justify-center rounded-lg border border-border bg-muted">
               <IconShieldLock className="size-5 text-primary" aria-hidden="true" />
             </div>
             <CardTitle>{t("unlock.setupTitle")}</CardTitle>
@@ -122,14 +103,7 @@ export function VaultUnlockView({ loginHref = "/login" }: { loginHref?: string }
             <form onSubmit={handleInit} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="akaromi-init-pw">{t("unlock.passwordLabel")}</Label>
-                <PasswordInput
-                  id="akaromi-init-pw"
-                  value={password}
-                  maskStyle={vault.preferences.maskStyle}
-                  fixedMaskLength={0}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+                <PasswordInput id="akaromi-init-pw" value={password} maskStyle={vault.preferences.maskStyle} fixedMaskLength={0} onChange={(e) => setPassword(e.target.value)} required />
               </div>
               {formError && (
                 <p role="alert" className="text-sm font-medium text-destructive">
@@ -167,10 +141,10 @@ export function VaultUnlockView({ loginHref = "/login" }: { loginHref?: string }
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center p-6">
-      <Card className="w-full max-w-sm">
+    <div className="p-6 flex flex-1 items-center justify-center">
+      <Card className="max-w-sm w-full">
         <CardHeader>
-          <div className="mb-2 flex size-10 items-center justify-center rounded-lg border border-border bg-muted">
+          <div className="mb-2 size-10 flex items-center justify-center rounded-lg border border-border bg-muted">
             <IconKey className="size-5 text-primary" aria-hidden="true" />
           </div>
           <CardTitle>{t("unlock.title")}</CardTitle>
@@ -179,8 +153,12 @@ export function VaultUnlockView({ loginHref = "/login" }: { loginHref?: string }
           {vault.pinAvailable && !vault.pinLocked ? (
             <Tabs value={mode} onValueChange={(v) => setMode(v as "password" | "pin")} className="space-y-4">
               <TabsList className="w-full">
-                <TabsTrigger value="pin" className="flex-1">{t("unlock.pinTab")}</TabsTrigger>
-                <TabsTrigger value="password" className="flex-1">{t("unlock.passwordTab")}</TabsTrigger>
+                <TabsTrigger value="pin" className="flex-1">
+                  {t("unlock.pinTab")}
+                </TabsTrigger>
+                <TabsTrigger value="password" className="flex-1">
+                  {t("unlock.passwordTab")}
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="pin">
@@ -218,14 +196,7 @@ export function VaultUnlockView({ loginHref = "/login" }: { loginHref?: string }
                 <form onSubmit={handlePasswordUnlock} className="space-y-4">
                   <div className="space-y-1.5">
                     <Label htmlFor="akaromi-pw-input">{t("unlock.passwordLabel")}</Label>
-                    <PasswordInput
-                      id="akaromi-pw-input"
-                      value={password}
-                      maskStyle={vault.preferences.maskStyle}
-                      fixedMaskLength={0}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                    />
+                    <PasswordInput id="akaromi-pw-input" value={password} maskStyle={vault.preferences.maskStyle} fixedMaskLength={0} onChange={(e) => setPassword(e.target.value)} required />
                   </div>
                   {formError && (
                     <p role="alert" className="text-sm font-medium text-destructive">
@@ -242,14 +213,7 @@ export function VaultUnlockView({ loginHref = "/login" }: { loginHref?: string }
             <form onSubmit={handlePasswordUnlock} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="akaromi-pw-only">{t("unlock.passwordLabel")}</Label>
-                <PasswordInput
-                  id="akaromi-pw-only"
-                  value={password}
-                  maskStyle={vault.preferences.maskStyle}
-                  fixedMaskLength={0}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+                <PasswordInput id="akaromi-pw-only" value={password} maskStyle={vault.preferences.maskStyle} fixedMaskLength={0} onChange={(e) => setPassword(e.target.value)} required />
               </div>
               {formError && (
                 <p role="alert" className="text-sm font-medium text-destructive">

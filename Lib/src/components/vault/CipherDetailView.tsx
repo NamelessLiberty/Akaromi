@@ -69,54 +69,41 @@ function DetailItemIcon({ subtype }: { subtype: VaultItemSubtype }) {
 }
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{children}</h3>
+  return <h3 className="font-semibold tracking-wider text-[11px] text-muted-foreground uppercase">{children}</h3>
 }
 
-export function CipherDetailView({
-  cipher,
-  maskStyle,
-  fixedMaskLength = 0,
-  onEdit,
-  onToggleFavorite,
-  onDelete,
-  onRestore,
-  onCopy,
-}: CipherDetailViewProps) {
+export function CipherDetailView({ cipher, maskStyle, fixedMaskLength = 0, onEdit, onToggleFavorite, onDelete, onRestore, onCopy }: CipherDetailViewProps) {
   const isTrashed = cipher.deletedAt !== null
   const data = cipher.data
   const primaryUri = data.itemType === "login" ? data.uris[0]?.uri : undefined
   const primaryHref = primaryUri ? safeHref(primaryUri) : null
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="min-h-0 flex h-full flex-col">
       {/* Header matching reference layout */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-6">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50">
+      <div className="gap-3 px-4 py-4 md:px-6 flex shrink-0 flex-wrap items-center justify-between">
+        <div className="min-w-0 gap-3 flex flex-1 items-center">
+          <div className="size-10 rounded-xl flex shrink-0 items-center justify-center border border-border bg-muted/50">
             <DetailItemIcon subtype={data.itemType} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <h2 className="truncate text-base font-semibold">{cipher.title}</h2>
+            <div className="gap-2 flex items-center">
+              <h2 className="text-base font-semibold truncate">{cipher.title}</h2>
               {!isTrashed && (
                 <button
                   type="button"
                   onClick={onToggleFavorite}
                   aria-label={cipher.favorite ? "Remove from favorites" : "Add to favorites"}
                   aria-pressed={cipher.favorite}
-                  className="rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                  className="rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none"
                 >
-                  {cipher.favorite ? (
-                    <IconStarFilled className="size-4 text-warning" aria-hidden="true" />
-                  ) : (
-                    <IconStar className="size-4" aria-hidden="true" />
-                  )}
+                  {cipher.favorite ? <IconStarFilled className="size-4 text-warning" aria-hidden="true" /> : <IconStar className="size-4" aria-hidden="true" />}
                 </button>
               )}
               {isTrashed && <Badge variant="warning">Trash</Badge>}
             </div>
             {primaryUri && (
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <div className="gap-1.5 text-xs flex items-center text-muted-foreground">
                 <span className="truncate">{primaryUri}</span>
                 {primaryHref && (
                   <a href={primaryHref} target="_blank" rel="noopener noreferrer" aria-label={`Open ${primaryUri}`} className="shrink-0 hover:text-foreground">
@@ -128,7 +115,7 @@ export function CipherDetailView({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           {!isTrashed ? (
             <>
               <Button type="button" variant="outline" size="s" onClick={onEdit}>
@@ -155,32 +142,28 @@ export function CipherDetailView({
       </div>
 
       {/* Card sections */}
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6 md:px-6">
+      <div className="min-h-0 gap-4 px-4 pb-6 md:px-6 flex flex-1 flex-col overflow-y-auto">
         {data.itemType === "login" && (
           <>
             <Card variant="outline" size="s" className="shrink-0">
-              <CardContent className="flex flex-col gap-4">
+              <CardContent className="gap-4 flex flex-col">
                 <SectionHeading>Credentials</SectionHeading>
 
                 {(data.username || !data.hasSeparateEmail) && (
-                  <div className="flex flex-col gap-1">
-                    <span className="text-xs text-muted-foreground">
-                      {data.hasSeparateEmail ? "Username" : "Username or Email"}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate text-sm select-all">{data.username || "—"}</span>
-                      {data.username && (
-                        <CopyButton value={data.username} size="xs" onCopy={(v) => onCopy(v, "Username")} />
-                      )}
+                  <div className="gap-1 flex flex-col">
+                    <span className="text-xs text-muted-foreground">{data.hasSeparateEmail ? "Username" : "Username or Email"}</span>
+                    <div className="gap-2 flex items-center">
+                      <span className="min-w-0 text-sm flex-1 truncate select-all">{data.username || "—"}</span>
+                      {data.username && <CopyButton value={data.username} size="xs" onCopy={(v) => onCopy(v, "Username")} />}
                     </div>
                   </div>
                 )}
 
                 {data.email && (
-                  <div className="flex flex-col gap-1">
+                  <div className="gap-1 flex flex-col">
                     <span className="text-xs text-muted-foreground">Email</span>
-                    <div className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate text-sm select-all">{data.email}</span>
+                    <div className="gap-2 flex items-center">
+                      <span className="min-w-0 text-sm flex-1 truncate select-all">{data.email}</span>
                       <CopyButton value={data.email} size="xs" onCopy={(v) => onCopy(v, "Email")} />
                     </div>
                   </div>
@@ -189,35 +172,15 @@ export function CipherDetailView({
                 {data.passwords.map((pwd, idx) => {
                   const strength = scorePasswordStrength(pwd.value)
                   return (
-                    <div key={pwd.id} className="flex flex-col gap-2">
-                      <span className="text-xs text-muted-foreground">
-                        {idx === 0 ? "Password" : pwd.label || `Password ${idx + 1}`}
-                      </span>
-                      <div className="flex items-center gap-2">
+                    <div key={pwd.id} className="gap-2 flex flex-col">
+                      <span className="text-xs text-muted-foreground">{idx === 0 ? "Password" : pwd.label || `Password ${idx + 1}`}</span>
+                      <div className="gap-2 flex items-center">
                         <div className="min-w-0 flex-1">
-                          <PasswordInput
-                            key={`${cipher.id}-${pwd.id}`}
-                            readOnly
-                            value={pwd.value}
-                            maskStyle={maskStyle}
-                            fixedMaskLength={fixedMaskLength}
-                            aria-label={idx === 0 ? "Password" : pwd.label || `Password ${idx + 1}`}
-                          />
+                          <PasswordInput key={`${cipher.id}-${pwd.id}`} readOnly value={pwd.value} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} aria-label={idx === 0 ? "Password" : pwd.label || `Password ${idx + 1}`} />
                         </div>
-                        <CopyButton
-                          value={pwd.value}
-                          size="s"
-                          aria-label={`Copy ${idx === 0 ? "password" : pwd.label || "password"}`}
-                          onCopy={(v) => onCopy(v, idx === 0 ? "Password" : pwd.label || "Password")}
-                        />
+                        <CopyButton value={pwd.value} size="s" aria-label={`Copy ${idx === 0 ? "password" : pwd.label || "password"}`} onCopy={(v) => onCopy(v, idx === 0 ? "Password" : pwd.label || "Password")} />
                       </div>
-                      {idx === 0 && pwd.value && (
-                        <PasswordStrength
-                          strengthLabel={strength.label}
-                          score={strength.score}
-                          showRules={false}
-                        />
-                      )}
+                      {idx === 0 && pwd.value && <PasswordStrength strengthLabel={strength.label} score={strength.score} showRules={false} />}
                     </div>
                   )
                 })}
@@ -226,7 +189,7 @@ export function CipherDetailView({
 
             {data.totp && (
               <Card variant="outline" size="s" className="shrink-0">
-                <CardContent className="flex flex-col gap-3">
+                <CardContent className="gap-3 flex flex-col">
                   <SectionHeading>TOTP Code</SectionHeading>
                   <TotpLiveViewer totp={data.totp} onCopy={onCopy} />
                 </CardContent>
@@ -235,7 +198,7 @@ export function CipherDetailView({
 
             {data.passkeys && data.passkeys.length > 0 && (
               <Card variant="outline" size="s" className="shrink-0">
-                <CardContent className="flex flex-col gap-3">
+                <CardContent className="gap-3 flex flex-col">
                   <PasskeySection cipherId={cipher.id} passkeys={data.passkeys} />
                 </CardContent>
               </Card>
@@ -243,7 +206,7 @@ export function CipherDetailView({
 
             {data.backupCodes && data.backupCodes.length > 0 && (
               <Card variant="outline" size="s" className="shrink-0">
-                <CardContent className="flex flex-col gap-3">
+                <CardContent className="gap-3 flex flex-col">
                   <BackupCodesSection key={cipher.id} codes={data.backupCodes} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} onCopy={onCopy} />
                 </CardContent>
               </Card>
@@ -251,15 +214,15 @@ export function CipherDetailView({
 
             {data.uris.length > 0 && (
               <Card variant="outline" size="s" className="shrink-0">
-                <CardContent className="flex flex-col gap-3">
+                <CardContent className="gap-3 flex flex-col">
                   <SectionHeading>Addresses</SectionHeading>
-                  <ul className="flex flex-col gap-2">
+                  <ul className="gap-2 flex flex-col">
                     {data.uris.map((u) => {
                       const href = safeHref(u.uri)
                       return (
-                        <li key={u.id} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2">
-                          <span className="min-w-0 flex-1 truncate font-mono text-xs">{u.uri}</span>
-                          <div className="flex items-center gap-1">
+                        <li key={u.id} className="gap-2 px-3 py-2 flex items-center justify-between rounded-lg border border-border bg-muted/30">
+                          <span className="min-w-0 text-xs flex-1 truncate font-mono">{u.uri}</span>
+                          <div className="gap-1 flex items-center">
                             <CopyButton value={u.uri} size="xs" onCopy={(v) => onCopy(v, "Address")} />
                             {href && (
                               <Button href={href} target="_blank" rel="noopener noreferrer" variant="ghost" size="xs" iconOnly aria-label={`Open ${u.uri}`}>
@@ -279,32 +242,32 @@ export function CipherDetailView({
 
         {data.itemType === "card" && (
           <Card variant="outline" size="s" className="shrink-0">
-            <CardContent className="flex flex-col gap-3">
+            <CardContent className="gap-3 flex flex-col">
               <SectionHeading>Card Details</SectionHeading>
-              <div className="flex flex-col gap-1">
+              <div className="gap-1 flex flex-col">
                 <span className="text-xs text-muted-foreground">Cardholder</span>
                 <p className="text-sm">{data.cardHolder || "—"}</p>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className="gap-1 flex flex-col">
                 <span className="text-xs text-muted-foreground">Card number</span>
-                <div className="flex items-center gap-2">
+                <div className="gap-2 flex items-center">
                   <div className="min-w-0 flex-1">
                     <PasswordInput key={cipher.id} readOnly value={data.cardNumber} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} />
                   </div>
                   <CopyButton value={data.cardNumber} size="s" onCopy={(v) => onCopy(v, "Card number")} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                <div className="flex flex-col gap-1">
+              <div className="gap-3 sm:grid-cols-3 grid grid-cols-2">
+                <div className="gap-1 flex flex-col">
                   <span className="text-xs text-muted-foreground">Expiry</span>
-                  <p className="font-mono text-sm">{data.cardExp || "—"}</p>
+                  <p className="text-sm font-mono">{data.cardExp || "—"}</p>
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className="gap-1 flex flex-col">
                   <span className="text-xs text-muted-foreground">CVV</span>
                   <PasswordInput key={cipher.id} readOnly value={data.cardCvv} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} />
                 </div>
                 {data.cardPin && (
-                  <div className="flex flex-col gap-1">
+                  <div className="gap-1 flex flex-col">
                     <span className="text-xs text-muted-foreground">PIN</span>
                     <PasswordInput key={cipher.id} readOnly value={data.cardPin} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} />
                   </div>
@@ -316,30 +279,30 @@ export function CipherDetailView({
 
         {data.itemType === "ssh" && (
           <Card variant="outline" size="s" className="shrink-0">
-            <CardContent className="flex flex-col gap-3">
+            <CardContent className="gap-3 flex flex-col">
               <SectionHeading>SSH Key</SectionHeading>
-              <div className="flex items-center gap-2 text-xs">
+              <div className="gap-2 text-xs flex items-center">
                 <Badge variant="outline">{data.keyType.replace("_", "-")}</Badge>
                 <span className="font-mono break-all text-muted-foreground">{data.fingerprint}</span>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className="gap-1 flex flex-col">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">Public key</span>
                   <CopyButton value={data.publicKey} size="xs" onCopy={(v) => onCopy(v, "SSH public key")} />
                 </div>
-                <pre className="overflow-x-auto rounded-lg border border-border bg-muted/40 p-3 font-mono text-xs select-all">{data.publicKey}</pre>
+                <pre className="p-3 text-xs overflow-x-auto rounded-lg border border-border bg-muted/40 font-mono select-all">{data.publicKey}</pre>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className="gap-1 flex flex-col">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">Private key</span>
                   <CopyButton value={data.privateKey} size="xs" onCopy={(v) => onCopy(v, "SSH private key")} />
                 </div>
                 <RedactedBlock key={cipher.id} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} rows={3} rehideOnBlur label="SSH private key">
-                  <pre className="overflow-x-auto font-mono text-xs select-all whitespace-pre-wrap">{data.privateKey}</pre>
+                  <pre className="text-xs overflow-x-auto font-mono whitespace-pre-wrap select-all">{data.privateKey}</pre>
                 </RedactedBlock>
               </div>
               {data.passphrase && (
-                <div className="flex flex-col gap-1">
+                <div className="gap-1 flex flex-col">
                   <span className="text-xs text-muted-foreground">Passphrase</span>
                   <PasswordInput key={cipher.id} readOnly value={data.passphrase} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} />
                 </div>
@@ -350,8 +313,10 @@ export function CipherDetailView({
 
         {data.itemType === "identity" && (
           <Card variant="outline" size="s" className="shrink-0">
-            <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="sm:col-span-2"><SectionHeading>Identity</SectionHeading></div>
+            <CardContent className="gap-3 sm:grid-cols-2 grid grid-cols-1">
+              <div className="sm:col-span-2">
+                <SectionHeading>Identity</SectionHeading>
+              </div>
               {(
                 [
                   ["Full name", data.fullName],
@@ -363,10 +328,10 @@ export function CipherDetailView({
                 ] as const
               ).map(([label, val]) =>
                 val ? (
-                  <div key={label} className="flex flex-col gap-1">
+                  <div key={label} className="gap-1 flex flex-col">
                     <span className="text-xs text-muted-foreground">{label}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 text-sm">{val}</span>
+                    <div className="gap-2 flex items-center">
+                      <span className="min-w-0 text-sm flex-1">{val}</span>
                       <CopyButton value={val} size="xs" onCopy={(v) => onCopy(v, label)} />
                     </div>
                   </div>
@@ -378,20 +343,13 @@ export function CipherDetailView({
 
         {data.notes && (
           <Card variant="outline" size="s" className="shrink-0">
-            <CardContent className="flex flex-col gap-2">
+            <CardContent className="gap-2 flex flex-col">
               <SectionHeading>Notes</SectionHeading>
               <div>
                 <CopyButton value={data.notes} label="Copy" copiedLabel="Copied" size="xs" onCopy={(v) => onCopy(v, "Notes")} />
               </div>
-              <RedactedBlock
-                key={cipher.id}
-                maskStyle={maskStyle}
-                fixedMaskLength={fixedMaskLength}
-                rows={data.itemType === "note" ? 3 : 2}
-                rehideOnBlur
-                label="Notes"
-              >
-                <div className="whitespace-pre-wrap break-words text-sm select-all">{data.notes}</div>
+              <RedactedBlock key={cipher.id} maskStyle={maskStyle} fixedMaskLength={fixedMaskLength} rows={data.itemType === "note" ? 3 : 2} rehideOnBlur label="Notes">
+                <div className="text-sm break-words whitespace-pre-wrap select-all">{data.notes}</div>
               </RedactedBlock>
             </CardContent>
           </Card>
@@ -399,13 +357,13 @@ export function CipherDetailView({
 
         {/* Metadata card matching reference */}
         <Card variant="outline" size="s" className="shrink-0">
-          <CardContent className="flex flex-col gap-2">
+          <CardContent className="gap-2 flex flex-col">
             <SectionHeading>Metadata</SectionHeading>
-            <div className="flex items-center justify-between text-xs">
+            <div className="text-xs flex items-center justify-between">
               <span className="text-muted-foreground">Last Modified</span>
               <span className="font-medium tabular-nums">{new Date(cipher.updatedAt).toLocaleString()}</span>
             </div>
-            <div className="flex items-center justify-between text-xs">
+            <div className="text-xs flex items-center justify-between">
               <span className="text-muted-foreground">Created</span>
               <span className="font-medium tabular-nums">{new Date(cipher.createdAt).toLocaleString()}</span>
             </div>

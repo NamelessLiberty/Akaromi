@@ -27,10 +27,7 @@ const repromptSchema = t.Union(REPROMPT_TYPES.map((v) => t.Literal(v)))
 
 const NON_NEGATIVE_INT_RE = /^\d+$/
 
-export function parsePaginationQuery(
-  limitRaw?: string,
-  offsetRaw?: string
-): { ok: true; limit: number; offset: number } | { ok: false; detail: string } {
+export function parsePaginationQuery(limitRaw?: string, offsetRaw?: string): { ok: true; limit: number; offset: number } | { ok: false; detail: string } {
   let limit = DEFAULT_LIST_LIMIT
   if (limitRaw !== undefined) {
     if (!NON_NEGATIVE_INT_RE.test(limitRaw)) {
@@ -180,12 +177,7 @@ export const cipherRoutes = new Elysia({ name: "akaromi-cipher-routes", prefix: 
           minItems: 1,
           maxItems: MAX_IMPORT_BATCH_SIZE,
         }),
-        action: t.Union([
-          t.Literal("trash"),
-          t.Literal("delete"),
-          t.Literal("restore"),
-          t.Literal("favorite"),
-        ]),
+        action: t.Union([t.Literal("trash"), t.Literal("delete"), t.Literal("restore"), t.Literal("favorite")]),
         favorite: t.Optional(t.Boolean()),
       }),
       detail: {
@@ -196,10 +188,7 @@ export const cipherRoutes = new Elysia({ name: "akaromi-cipher-routes", prefix: 
     async ({ auth, body }) => {
       const user = auth.user!
       const requestedIds = [...new Set(body.ids)]
-      const owned = await db.orm.vault_ciphers
-        .where({ userId: user.id })
-        .where(MongoFieldFilter.in("id", requestedIds))
-        .all()
+      const owned = await db.orm.vault_ciphers.where({ userId: user.id }).where(MongoFieldFilter.in("id", requestedIds)).all()
       const now = new Date()
       const updatedIds: string[] = []
 
@@ -296,15 +285,7 @@ export const cipherRoutes = new Elysia({ name: "akaromi-cipher-routes", prefix: 
 
       const existingCount = await countUserCiphers(user.id)
       if (existingCount >= MAX_CIPHERS_PER_USER) {
-        return status(
-          HTTP_FORBIDDEN,
-          problemResponse(
-            HTTP_FORBIDDEN,
-            "quota-exceeded",
-            "Forbidden",
-            `Vault item quota exceeded (maximum ${MAX_CIPHERS_PER_USER} items).`
-          )
-        )
+        return status(HTTP_FORBIDDEN, problemResponse(HTTP_FORBIDDEN, "quota-exceeded", "Forbidden", `Vault item quota exceeded (maximum ${MAX_CIPHERS_PER_USER} items).`))
       }
 
       const now = new Date()
@@ -463,10 +444,7 @@ export const cipherRoutes = new Elysia({ name: "akaromi-cipher-routes", prefix: 
     },
     async ({ auth }) => {
       const user = auth.user!
-      const count = await db.orm.vault_ciphers
-        .where({ userId: user.id })
-        .where(MongoFieldFilter.neq("deletedAt", null))
-        .deleteAndCount()
+      const count = await db.orm.vault_ciphers.where({ userId: user.id }).where(MongoFieldFilter.neq("deletedAt", null)).deleteAndCount()
 
       return {
         success: true,

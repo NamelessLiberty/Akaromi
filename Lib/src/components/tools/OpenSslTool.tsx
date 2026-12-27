@@ -1,15 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  Badge,
-  Button,
-  CopyButton,
-  IconLock,
-  Input,
-  Label,
-  Textarea,
-} from "@NamelessLiberty/hephaestus"
+import { Badge, Button, CopyButton, IconLock, Input, Label, Textarea } from "@NamelessLiberty/hephaestus"
 import { OPENSSL_PRESETS } from "../../vault/openssl"
 import type { OpenSslPresetId } from "../../vault/openssl"
 
@@ -28,8 +20,8 @@ export function OpenSslTool() {
   }, [preset, values])
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="OpenSSL presets">
+    <div className="max-w-3xl gap-6 p-4 md:p-6 mx-auto flex w-full flex-col">
+      <div className="gap-2 sm:grid-cols-2 lg:grid-cols-3 grid grid-cols-1" role="radiogroup" aria-label="OpenSSL presets">
         {OPENSSL_PRESETS.map((p) => (
           <Button
             key={p.id}
@@ -39,7 +31,7 @@ export function OpenSslTool() {
               setSelectedId(p.id)
               setValues({})
             }}
-            className="h-auto flex-col items-start gap-1 p-3 text-start"
+            className="gap-1 p-3 h-auto flex-col items-start text-start"
           >
             <Badge variant={selectedId === p.id ? "secondary" : "outline"}>{p.category}</Badge>
             <span className="text-sm font-medium">{p.label}</span>
@@ -47,18 +39,13 @@ export function OpenSslTool() {
         ))}
       </div>
 
-      <div className="space-y-4 rounded-lg border border-border bg-card p-4">
+      <div className="space-y-4 bg-card p-4 rounded-lg border border-border">
         <p className="text-sm text-muted-foreground">{preset.description}</p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
           {preset.fields.map((f) => (
             <div key={f.key} className="space-y-1.5">
               <Label htmlFor={`openssl-${f.key}`}>{f.label}</Label>
-              <Input
-                id={`openssl-${f.key}`}
-                value={values[f.key] ?? f.defaultValue}
-                placeholder={f.placeholder ?? f.defaultValue}
-                onChange={(e) => setValues((prev) => ({ ...prev, [f.key]: e.target.value }))}
-              />
+              <Input id={`openssl-${f.key}`} value={values[f.key] ?? f.defaultValue} placeholder={f.placeholder ?? f.defaultValue} onChange={(e) => setValues((prev) => ({ ...prev, [f.key]: e.target.value }))} />
             </div>
           ))}
         </div>
@@ -69,7 +56,7 @@ export function OpenSslTool() {
           <Label htmlFor="openssl-cmd">Generated command</Label>
           <CopyButton value={command} label="Copy command" copiedLabel="Copied" size="s" />
         </div>
-        <Textarea id="openssl-cmd" rows={4} readOnly value={command} className="font-mono text-xs" />
+        <Textarea id="openssl-cmd" rows={4} readOnly value={command} className="text-xs font-mono" />
       </div>
     </div>
   )

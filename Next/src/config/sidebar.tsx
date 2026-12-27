@@ -1,21 +1,5 @@
 import type { AppSidebarConfig } from "@NamelessLiberty/hephaestus"
-import {
-  IconAtom,
-  IconCertificate,
-  IconCode,
-  IconCreditCard,
-  IconDice,
-  IconHash,
-  IconId,
-  IconKey,
-  IconLock,
-  IconNote,
-  IconShieldLock,
-  IconStar,
-  IconTerminal2,
-  IconTrash,
-  IconTypography,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconAtom, IconCertificate, IconCode, IconCreditCard, IconDice, IconHash, IconId, IconKey, IconLock, IconNote, IconShieldLock, IconStar, IconTerminal2, IconTrash, IconTypography } from "@NamelessLiberty/hephaestus/icons"
 
 export const sidebarConfig: AppSidebarConfig = [
   {

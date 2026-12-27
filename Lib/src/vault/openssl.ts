@@ -1,13 +1,4 @@
-export type OpenSslPresetId =
-  | "gen_rsa"
-  | "gen_ed25519"
-  | "gen_csr"
-  | "self_signed"
-  | "inspect_cert"
-  | "pem_to_pfx"
-  | "pfx_to_pem"
-  | "aes_encrypt"
-  | "aes_decrypt"
+export type OpenSslPresetId = "gen_rsa" | "gen_ed25519" | "gen_csr" | "self_signed" | "inspect_cert" | "pem_to_pfx" | "pfx_to_pem" | "aes_encrypt" | "aes_decrypt"
 
 export interface OpenSslPreset {
   id: OpenSslPresetId

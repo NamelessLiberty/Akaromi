@@ -68,13 +68,7 @@ async function deriveExportKey(passphrase: string, salt: Uint8Array, iterations:
   const bytes = new TextEncoder().encode(passphrase)
   try {
     const baseKey = await crypto.subtle.importKey("raw", toArrayBuffer(bytes), "PBKDF2", false, ["deriveKey"])
-    return await crypto.subtle.deriveKey(
-      { name: "PBKDF2", salt: toArrayBuffer(salt), iterations, hash: "SHA-256" },
-      baseKey,
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["encrypt", "decrypt"]
-    )
+    return await crypto.subtle.deriveKey({ name: "PBKDF2", salt: toArrayBuffer(salt), iterations, hash: "SHA-256" }, baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
   } finally {
     zeroize(bytes)
   }
@@ -108,9 +102,7 @@ export function sanitizeCsvCell(value: string, protectFormulas = true): string {
 }
 
 export function buildLoginCsvExport(items: readonly DecryptedCipher[], includeTrash = false): string {
-  const selected = (includeTrash ? items : items.filter((i) => i.deletedAt === null)).filter(
-    (i) => i.data.itemType === "login"
-  )
+  const selected = (includeTrash ? items : items.filter((i) => i.deletedAt === null)).filter((i) => i.data.itemType === "login")
   const lines = ["name,url,username,email,password,totp,notes"]
   for (const item of selected) {
     if (item.data.itemType !== "login") continue
@@ -131,11 +123,7 @@ export function buildLoginCsvExport(items: readonly DecryptedCipher[], includeTr
   return lines.join("\n")
 }
 
-export async function buildEncryptedExport(
-  items: readonly DecryptedCipher[],
-  passphrase: string,
-  includeTrash = false
-): Promise<string> {
+export async function buildEncryptedExport(items: readonly DecryptedCipher[], passphrase: string, includeTrash = false): Promise<string> {
   if (!passphrase || passphrase.length < MIN_EXPORT_PASSPHRASE_LENGTH) {
     throw new Error(`Export passphrase must be at least ${MIN_EXPORT_PASSPHRASE_LENGTH} characters.`)
   }
@@ -156,13 +144,7 @@ export async function buildEncryptedExport(
 
   try {
     const key = await deriveExportKey(passphrase, salt, EXPORT_PBKDF2_ITERATIONS)
-    const ct = new Uint8Array(
-      await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) },
-        key,
-        toArrayBuffer(plainBytes)
-      )
-    )
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) }, key, toArrayBuffer(plainBytes)))
 
     const envelope: EncryptedExportDocument = {
       format: EXPORT_FORMAT_ENCRYPTED,
@@ -183,27 +165,12 @@ export async function buildEncryptedExport(
   }
 }
 
-export async function decryptAkaromiExport(
-  jsonText: string,
-  passphrase: string
-): Promise<PlainExportDocument> {
+export async function decryptAkaromiExport(jsonText: string, passphrase: string): Promise<PlainExportDocument> {
   const parsed = safeJsonParse<Partial<EncryptedExportDocument> | null>(jsonText)
-  if (
-    !parsed ||
-    typeof parsed !== "object" ||
-    parsed.format !== EXPORT_FORMAT_ENCRYPTED ||
-    parsed.encrypted !== true ||
-    typeof parsed.salt !== "string" ||
-    typeof parsed.iv !== "string" ||
-    typeof parsed.ciphertext !== "string"
-  ) {
+  if (!parsed || typeof parsed !== "object" || parsed.format !== EXPORT_FORMAT_ENCRYPTED || parsed.encrypted !== true || typeof parsed.salt !== "string" || typeof parsed.iv !== "string" || typeof parsed.ciphertext !== "string") {
     throw new Error("Invalid encrypted Akaromi export format.")
   }
-  if (
-    typeof parsed.version !== "number" ||
-    !Number.isInteger(parsed.version) ||
-    (parsed.version !== EXPORT_VERSION && parsed.version !== ENCRYPTED_EXPORT_VERSION)
-  ) {
+  if (typeof parsed.version !== "number" || !Number.isInteger(parsed.version) || (parsed.version !== EXPORT_VERSION && parsed.version !== ENCRYPTED_EXPORT_VERSION)) {
     throw new Error("Unsupported encrypted Akaromi export version.")
   }
   if (parsed.algorithm !== "AES-256-GCM") {
@@ -212,12 +179,7 @@ export async function decryptAkaromiExport(
   if (parsed.kdf !== "PBKDF2-SHA256") {
     throw new Error("Unsupported encrypted Akaromi export KDF.")
   }
-  if (
-    typeof parsed.iterations !== "number" ||
-    !Number.isInteger(parsed.iterations) ||
-    parsed.iterations < EXPORT_MIN_ITERATIONS ||
-    parsed.iterations > EXPORT_MAX_ITERATIONS
-  ) {
+  if (typeof parsed.iterations !== "number" || !Number.isInteger(parsed.iterations) || parsed.iterations < EXPORT_MIN_ITERATIONS || parsed.iterations > EXPORT_MAX_ITERATIONS) {
     throw new Error("Invalid encrypted Akaromi export iteration count.")
   }
 
@@ -253,13 +215,7 @@ export async function decryptAkaromiExport(
   }
 
   const key = await deriveExportKey(passphrase, salt, parsed.iterations)
-  const decrypted = new Uint8Array(
-    await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) },
-      key,
-      toArrayBuffer(ct)
-    )
-  )
+  const decrypted = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) }, key, toArrayBuffer(ct)))
   try {
     const text = new TextDecoder().decode(decrypted)
     const doc = safeJsonParse<PlainExportDocument>(text)

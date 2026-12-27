@@ -18,8 +18,8 @@ export function PasskeySection({ passkeys, editable = false, onChange }: Passkey
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-medium">
+      <div className="gap-2 flex flex-wrap items-center justify-between">
+        <div className="gap-2 text-sm font-medium flex items-center">
           <IconFingerprint className="size-4 text-primary" aria-hidden="true" />
           <span>Passkeys</span>
         </div>
@@ -32,17 +32,10 @@ export function PasskeySection({ passkeys, editable = false, onChange }: Passkey
           {passkeys.map((pk) => {
             const displayName = pk.rpName || pk.rpId
             return (
-              <li key={pk.credentialId} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-                <span className="truncate font-medium">{displayName}</span>
+              <li key={pk.credentialId} className="gap-2 bg-card px-3 py-2 text-sm flex items-center justify-between rounded-lg border border-border">
+                <span className="font-medium truncate">{displayName}</span>
                 {editable && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="s"
-                    iconOnly
-                    aria-label={`Remove ${displayName} passkey`}
-                    onClick={() => handleRemove(pk.credentialId)}
-                  >
+                  <Button type="button" variant="ghost" size="s" iconOnly aria-label={`Remove ${displayName} passkey`} onClick={() => handleRemove(pk.credentialId)}>
                     <IconTrash className="size-4 text-destructive" aria-hidden="true" />
                   </Button>
                 )}

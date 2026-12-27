@@ -51,13 +51,7 @@ export interface ParseImportResult {
   countsByType: Record<string, number>
 }
 
-export async function parseImportInput(input: {
-  fileName: string
-  textContent?: string
-  binaryContent?: Uint8Array
-  source?: ImportSource
-  passphrase?: string
-}): Promise<ParseImportResult> {
+export async function parseImportInput(input: { fileName: string; textContent?: string; binaryContent?: Uint8Array; source?: ImportSource; passphrase?: string }): Promise<ParseImportResult> {
   if (input.binaryContent && input.binaryContent.byteLength > MAX_IMPORT_FILE_BYTES) {
     throw new Error("Import file exceeds maximum allowed size (25 MB).")
   }
@@ -68,8 +62,7 @@ export async function parseImportInput(input: {
   const lowerName = input.fileName.toLowerCase()
   const is1Pux = lowerName.endsWith(".1pux")
   const text = input.textContent ?? ""
-  const resolvedSource: Exclude<ImportSource, "auto"> =
-    input.source && input.source !== "auto" ? input.source : detectImportSource(input.fileName, text)
+  const resolvedSource: Exclude<ImportSource, "auto"> = input.source && input.source !== "auto" ? input.source : detectImportSource(input.fileName, text)
 
   let items: ImportedItemDraft[] = []
 

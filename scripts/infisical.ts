@@ -19,7 +19,7 @@ if (action !== "get" && action !== "push") {
 
 const rootDir = resolve(import.meta.dir, "..")
 const configPath = resolve(rootDir, "akaromi.json")
-const envFilePath = resolve(rootDir, ".env.akaromi")
+const envFilePath = resolve(rootDir, "Elysia", ".env")
 
 const config = JSON.parse(readFileSync(configPath, "utf-8")) as AppConfig
 const infisicalEnv = config.infisical?.env ?? "dev"

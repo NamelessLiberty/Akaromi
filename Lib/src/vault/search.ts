@@ -114,10 +114,7 @@ function getCipherNames(cipher: DecryptedCipher): string[] {
 /**
  * 100% client-side search filter over decrypted in-memory vault items.
  */
-export function filterCiphersBySearch(
-  ciphers: readonly DecryptedCipher[],
-  filter: ParsedVaultSearch
-): DecryptedCipher[] {
+export function filterCiphersBySearch(ciphers: readonly DecryptedCipher[], filter: ParsedVaultSearch): DecryptedCipher[] {
   const hasFilters = filter.urls.length > 0 || filter.names.length > 0 || filter.emails.length > 0 || filter.freeText.length > 0
   if (!hasFilters) return [...ciphers]
 
@@ -138,12 +135,7 @@ export function filterCiphersBySearch(
     }
 
     if (filter.freeText.length > 0) {
-      const haystack = [
-        cipher.data.itemType,
-        ...getCipherNames(cipher),
-        ...getCipherUrls(cipher),
-        ...getCipherEmails(cipher),
-      ].join(" ")
+      const haystack = [cipher.data.itemType, ...getCipherNames(cipher), ...getCipherUrls(cipher), ...getCipherEmails(cipher)].join(" ")
       const terms = filter.freeText.split(/\s+/).filter(Boolean)
       if (!terms.every((t) => haystack.includes(t))) return false
     }

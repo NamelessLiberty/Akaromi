@@ -124,9 +124,7 @@ describe("POST /akaromi/pin/attempt & POST /akaromi/pin/reset", () => {
     })
 
     // Invalid reset reason rejected
-    expect(
-      (await req("/akaromi/pin/reset", { method: "POST", token: TOKEN_A, body: { reason: "bypass" } })).status
-    ).toBe(422)
+    expect((await req("/akaromi/pin/reset", { method: "POST", token: TOKEN_A, body: { reason: "bypass" } })).status).toBe(422)
   })
 
   test("does not falsely claim session revoked when logout fails, and retries on next locked attempt", async () => {
@@ -154,9 +152,7 @@ describe("POST /akaromi/pin/attempt & POST /akaromi/pin/reset", () => {
   })
 
   test("concurrent HTTP burst cannot bypass 5/5 lockout limit", async () => {
-    const responses = await Promise.all(
-      Array.from({ length: 12 }, () => req("/akaromi/pin/attempt", { method: "POST", token: TOKEN_A }))
-    )
+    const responses = await Promise.all(Array.from({ length: 12 }, () => req("/akaromi/pin/attempt", { method: "POST", token: TOKEN_A })))
     const statuses = responses.map((r) => r.status)
     expect(statuses.filter((s) => s === 200)).toHaveLength(4)
     expect(statuses.filter((s) => s === 429)).toHaveLength(8)
@@ -190,9 +186,7 @@ describe("POST /akaromi/pin/attempt & POST /akaromi/pin/reset", () => {
       }
     )
 
-    const results = await Promise.all(
-      Array.from({ length: 12 }, () => svc.recordFailure("user-1", "tok-1", "TestAgent/1.0"))
-    )
+    const results = await Promise.all(Array.from({ length: 12 }, () => svc.recordFailure("user-1", "tok-1", "TestAgent/1.0")))
 
     expect(results.filter((r) => r.locked)).toHaveLength(8)
     expect(mem.get("user-1")?.failedAttempts).toBe(5)

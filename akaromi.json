@@ -9,11 +9,11 @@
   },
   "next": {
     "enabled": true,
-    "port": 10000
+    "port": 10005
   },
   "elysia": {
     "enabled": true,
-    "port": 11000
+    "port": 11005
   },
   "lib": {
     "publish": false

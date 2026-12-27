@@ -3,7 +3,7 @@ import { MAX_PASSKEY_CHALLENGES_PER_USER } from "../src/constants"
 import { mockDb, req, resetAllMocks, TOKEN_A, TOKEN_B, USER_A, USER_B } from "./helpers/harness"
 import { buildAuthenticationResponse, buildRegistrationResponse, createSyntheticAuthenticator } from "./helpers/webauthn"
 
-const ORIGIN = "http://localhost:10000"
+const ORIGIN = "http://localhost:10005"
 const RP_ID = "localhost"
 
 beforeEach(() => {
@@ -259,12 +259,14 @@ describe("Passkey authentication routes", () => {
       rpId: RP_ID,
       origin: ORIGIN,
     })
-    const regVerify = (await (await req("/akaromi/passkeys/register/verify", {
-      method: "POST",
-      token: TOKEN_A,
-      headers: { origin: ORIGIN },
-      body: { challengeId: regOpt.challengeId, response: regResp },
-    })).json()) as { credential: { credentialId: string; publicKey: string; counter: number } }
+    const regVerify = (await (
+      await req("/akaromi/passkeys/register/verify", {
+        method: "POST",
+        token: TOKEN_A,
+        headers: { origin: ORIGIN },
+        body: { challengeId: regOpt.challengeId, response: regResp },
+      })
+    ).json()) as { credential: { credentialId: string; publicKey: string; counter: number } }
 
     // Now request authentication options with allowCredentials
     const authOptRes = await req("/akaromi/passkeys/authenticate/options", {
@@ -322,12 +324,14 @@ describe("Passkey authentication routes", () => {
   })
 
   test("POST /authenticate/verify rejects credentialId outside challenge allowCredentials", async () => {
-    const authOpt = (await (await req("/akaromi/passkeys/authenticate/options", {
-      method: "POST",
-      token: TOKEN_A,
-      headers: { origin: ORIGIN },
-      body: { credentialIds: ["allowed-cred-id"] },
-    })).json()) as { challengeId: string }
+    const authOpt = (await (
+      await req("/akaromi/passkeys/authenticate/options", {
+        method: "POST",
+        token: TOKEN_A,
+        headers: { origin: ORIGIN },
+        body: { credentialIds: ["allowed-cred-id"] },
+      })
+    ).json()) as { challengeId: string }
 
     const res = await req("/akaromi/passkeys/authenticate/verify", {
       method: "POST",
@@ -362,12 +366,14 @@ describe("Passkey authentication routes", () => {
 
     // Wrong user
     expect(
-      (await req("/akaromi/passkeys/authenticate/verify", {
-        method: "POST",
-        token: TOKEN_B,
-        headers: { origin: ORIGIN },
-        body: { challengeId: authOpt.challengeId, publicKey: "pk", credentialId: "id", counter: 0, response: {} },
-      })).status
+      (
+        await req("/akaromi/passkeys/authenticate/verify", {
+          method: "POST",
+          token: TOKEN_B,
+          headers: { origin: ORIGIN },
+          body: { challengeId: authOpt.challengeId, publicKey: "pk", credentialId: "id", counter: 0, response: {} },
+        })
+      ).status
     ).toBe(400)
 
     // Expired

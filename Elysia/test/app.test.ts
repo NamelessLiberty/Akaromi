@@ -180,7 +180,7 @@ describe("Authentication plugin & token parsing", () => {
     const crossSite = await req("/akaromi/settings", {
       method: "PUT",
       cookie: cookieHeader,
-      headers: { origin: "http://localhost:10000", "sec-fetch-site": "cross-site" },
+      headers: { origin: "http://localhost:10005", "sec-fetch-site": "cross-site" },
       body: payload,
     })
     expect(crossSite.status).toBe(403)
@@ -198,7 +198,7 @@ describe("Authentication plugin & token parsing", () => {
     const allowedOrigin = await req("/akaromi/settings", {
       method: "PUT",
       cookie: cookieHeader,
-      headers: { origin: "http://localhost:10000" },
+      headers: { origin: "http://localhost:10005" },
       body: payload,
     })
     expect(allowedOrigin.status).toBe(200)

@@ -62,13 +62,7 @@ export function createSyntheticAuthenticator(): SyntheticAuthenticator {
   }
 }
 
-export function buildRegistrationResponse(params: {
-  authenticator: SyntheticAuthenticator
-  challenge: string
-  rpId: string
-  origin: string
-  signCount?: number
-}) {
+export function buildRegistrationResponse(params: { authenticator: SyntheticAuthenticator; challenge: string; rpId: string; origin: string; signCount?: number }) {
   const { authenticator, challenge, rpId, origin, signCount = 0 } = params
   const rpIdHash = sha256(rpId)
   const flags = Buffer.from([0x45]) // UP | UV | AT
@@ -116,13 +110,7 @@ export function buildRegistrationResponse(params: {
   }
 }
 
-export function buildAuthenticationResponse(params: {
-  authenticator: SyntheticAuthenticator
-  challenge: string
-  rpId: string
-  origin: string
-  signCount: number
-}) {
+export function buildAuthenticationResponse(params: { authenticator: SyntheticAuthenticator; challenge: string; rpId: string; origin: string; signCount: number }) {
   const { authenticator, challenge, rpId, origin, signCount } = params
   const rpIdHash = sha256(rpId)
   const flags = Buffer.from([0x05]) // UP | UV

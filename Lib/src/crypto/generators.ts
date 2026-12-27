@@ -119,14 +119,7 @@ export function scorePasswordStrength(password: string): { entropyBits: number; 
   return { entropyBits, ...rateEntropy(entropyBits) }
 }
 
-function generateSinglePassword(
-  length: number,
-  pool: string,
-  numPool: string,
-  symPool: string,
-  minNumbers: number,
-  minSymbols: number
-): string {
+function generateSinglePassword(length: number, pool: string, numPool: string, symPool: string, minNumbers: number, minSymbols: number): string {
   const chars: string[] = []
   for (let i = 0; i < minNumbers; i++) {
     chars.push(numPool[randomInt(numPool.length)]!)
@@ -157,21 +150,21 @@ export function generatePasswords(options: PasswordGeneratorOptions, batch: Batc
   if (hasCustomPool) {
     pool = filterPool(options.includeChars, options.avoidAmbiguous, options.excludeChars)
     numPool = filterPool(
-      Array.from(pool).filter((c) => NUMBER_CHARS.includes(c)).join(""),
+      Array.from(pool)
+        .filter((c) => NUMBER_CHARS.includes(c))
+        .join(""),
       false,
       ""
     )
     symPool = filterPool(
-      Array.from(pool).filter((c) => !UPPERCASE_CHARS.includes(c) && !LOWERCASE_CHARS.includes(c) && !NUMBER_CHARS.includes(c)).join(""),
+      Array.from(pool)
+        .filter((c) => !UPPERCASE_CHARS.includes(c) && !LOWERCASE_CHARS.includes(c) && !NUMBER_CHARS.includes(c))
+        .join(""),
       false,
       ""
     )
   } else {
-    const rawPool =
-      (options.uppercase ? UPPERCASE_CHARS : "") +
-      (options.lowercase ? LOWERCASE_CHARS : "") +
-      (options.numbers ? NUMBER_CHARS : "") +
-      (options.symbols ? SYMBOL_CHARS : "")
+    const rawPool = (options.uppercase ? UPPERCASE_CHARS : "") + (options.lowercase ? LOWERCASE_CHARS : "") + (options.numbers ? NUMBER_CHARS : "") + (options.symbols ? SYMBOL_CHARS : "")
     pool = filterPool(rawPool, options.avoidAmbiguous, options.excludeChars)
     numPool = options.numbers ? filterPool(NUMBER_CHARS, options.avoidAmbiguous, options.excludeChars) : ""
     symPool = options.symbols ? filterPool(SYMBOL_CHARS, options.avoidAmbiguous, options.excludeChars) : ""

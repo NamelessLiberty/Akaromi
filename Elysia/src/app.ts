@@ -48,11 +48,7 @@ export const app = new Elysia({ name: "akaromi-api" })
   .use(passkeyRoutes)
   .use(userSettingsRoutes)
   .use(healthcheckPlugin("akaromi"))
-  .get(
-    "/akaromi/time",
-    { detail: { summary: "UTC server time for clock-drift-resistant TOTP", tags: ["Vault"] } },
-    () => ({ serverTimeMs: Date.now(), iso: new Date().toISOString() })
-  )
+  .get("/akaromi/time", { detail: { summary: "UTC server time for clock-drift-resistant TOTP", tags: ["Vault"] } }, () => ({ serverTimeMs: Date.now(), iso: new Date().toISOString() }))
   .use(
     infoPlugin({
       name: appConfig.name,

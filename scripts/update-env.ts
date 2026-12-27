@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 
 const rootDir = resolve(import.meta.dir, "..")
-const envFilePath = resolve(rootDir, ".env.akaromi")
+const envFilePath = resolve(rootDir, "Elysia", ".env")
 const envOutDir = resolve(rootDir, "Elysia/src/env")
 
 if (!existsSync(envFilePath)) {

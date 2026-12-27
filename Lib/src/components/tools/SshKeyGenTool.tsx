@@ -1,18 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  CopyButton,
-  IconDownload,
-  IconShieldCheck,
-  IconTerminal2,
-  Input,
-  Label,
-  PasswordInput,
-  Textarea,
-  toast,
-} from "@NamelessLiberty/hephaestus"
+import { Button, CopyButton, IconDownload, IconShieldCheck, IconTerminal2, Input, Label, PasswordInput, Textarea, toast } from "@NamelessLiberty/hephaestus"
 import { generateSshKeypair } from "../../crypto/keys"
 import type { GeneratedSshKeypair, SshAlgorithm } from "../../crypto/keys"
 
@@ -65,11 +54,11 @@ export function SshKeyGenTool({ onSaveToVault }: SshKeyGenToolProps) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
-      <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
+    <div className="max-w-3xl gap-6 p-4 md:p-6 mx-auto flex w-full flex-col">
+      <div className="gap-4 bg-card p-4 flex flex-col rounded-lg border border-border">
         <div className="space-y-1.5">
           <Label>Algorithm</Label>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="gap-1.5 flex flex-wrap">
             {(
               [
                 ["ED25519", "Ed25519"],
@@ -84,7 +73,7 @@ export function SshKeyGenTool({ onSaveToVault }: SshKeyGenToolProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
           <div className="space-y-1.5">
             <Label htmlFor="ssh-comment">Comment</Label>
             <Input id="ssh-comment" value={comment} onChange={(e) => setComment(e.target.value)} placeholder="user@host" />
@@ -107,9 +96,9 @@ export function SshKeyGenTool({ onSaveToVault }: SshKeyGenToolProps) {
 
       {result && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs">
+          <div className="gap-2 px-3 py-2 text-xs flex flex-wrap items-center justify-between rounded-lg border border-border bg-muted/40">
             <span className="font-mono break-all">SHA-256: {result.fingerprintSha256}</span>
-            <div className="flex gap-1.5">
+            <div className="gap-1.5 flex">
               <CopyButton value={result.fingerprintSha256} size="s" />
               {onSaveToVault && (
                 <Button type="button" size="s" onClick={handleSave} disabled={saving}>
@@ -121,9 +110,9 @@ export function SshKeyGenTool({ onSaveToVault }: SshKeyGenToolProps) {
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
+            <div className="gap-2 flex items-center justify-between">
               <Label htmlFor="ssh-pub">Public key (OpenSSH)</Label>
-              <div className="flex gap-1.5">
+              <div className="gap-1.5 flex">
                 <CopyButton value={result.publicKeyOpenSsh} size="s" label="Copy" copiedLabel="Copied" />
                 <Button type="button" variant="outline" size="s" onClick={() => downloadFile(`id_${result.algorithm.toLowerCase()}.pub`, result.publicKeyOpenSsh)}>
                   <IconDownload className="size-4" aria-hidden="true" />
@@ -131,13 +120,13 @@ export function SshKeyGenTool({ onSaveToVault }: SshKeyGenToolProps) {
                 </Button>
               </div>
             </div>
-            <Textarea id="ssh-pub" rows={4} readOnly value={result.publicKeyOpenSsh} className="font-mono text-xs" />
+            <Textarea id="ssh-pub" rows={4} readOnly value={result.publicKeyOpenSsh} className="text-xs font-mono" />
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
+            <div className="gap-2 flex items-center justify-between">
               <Label htmlFor="ssh-priv">Private key</Label>
-              <div className="flex gap-1.5">
+              <div className="gap-1.5 flex">
                 <CopyButton value={result.privateKeyPem} size="s" label="Copy" copiedLabel="Copied" />
                 <Button type="button" variant="outline" size="s" onClick={() => downloadFile(`id_${result.algorithm.toLowerCase()}`, result.privateKeyPem)}>
                   <IconDownload className="size-4" aria-hidden="true" />
@@ -145,7 +134,7 @@ export function SshKeyGenTool({ onSaveToVault }: SshKeyGenToolProps) {
                 </Button>
               </div>
             </div>
-            <Textarea id="ssh-priv" rows={8} readOnly value={result.privateKeyPem} className="font-mono text-xs" />
+            <Textarea id="ssh-priv" rows={8} readOnly value={result.privateKeyPem} className="text-xs font-mono" />
           </div>
         </div>
       )}

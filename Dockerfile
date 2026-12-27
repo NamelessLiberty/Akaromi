@@ -31,5 +31,5 @@ COPY --from=builder /app/Next/.next/standalone ./
 COPY --from=builder /app/Next/.next/static ./.next/static
 COPY --from=builder /app/Next/public ./public
 
-EXPOSE 10000 11000
-CMD ["bun", "-e", "const elysia = Bun.spawn(['bun', '../Elysia/dist/index.js'], { stdout: 'inherit', stderr: 'inherit' }); const next = Bun.spawn(['bun', 'server.js'], { env: { ...Bun.env, PORT: '10000' }, stdout: 'inherit', stderr: 'inherit' }); const stop = () => { elysia.kill(); next.kill(); }; process.on('SIGINT', stop); process.on('SIGTERM', stop); const code = await Promise.race([elysia.exited, next.exited]); stop(); process.exit(code);"]
+EXPOSE 10005 11005
+CMD ["bun", "-e", "const elysia = Bun.spawn(['bun', '../Elysia/dist/index.js'], { stdout: 'inherit', stderr: 'inherit' }); const next = Bun.spawn(['bun', 'server.js'], { env: { ...Bun.env, PORT: '10005' }, stdout: 'inherit', stderr: 'inherit' }); const stop = () => { elysia.kill(); next.kill(); }; process.on('SIGINT', stop); process.on('SIGTERM', stop); const code = await Promise.race([elysia.exited, next.exited]); stop(); process.exit(code);"]

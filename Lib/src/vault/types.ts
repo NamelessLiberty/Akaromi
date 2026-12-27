@@ -5,18 +5,7 @@ export type VaultCipherType = "LOGIN" | "NOTE" | "CARD" | "SSH_KEY" | "IDENTITY"
 export type VaultItemSubtype = "login" | "note" | "card" | "ssh" | "identity" | "other"
 export type VaultRepromptType = "NONE" | "REQUIRE_MASTER_PASSWORD"
 
-export type VaultSortOption =
-  | "title_asc"
-  | "title_desc"
-  | "favorites_first"
-  | "updated_desc"
-  | "updated_asc"
-  | "created_desc"
-  | "created_asc"
-  | "recent_used"
-  | "strength_asc"
-  | "strength_desc"
-  | "type"
+export type VaultSortOption = "title_asc" | "title_desc" | "favorites_first" | "updated_desc" | "updated_asc" | "created_desc" | "created_asc" | "recent_used" | "strength_asc" | "strength_desc" | "type"
 
 export const SORT_OPTIONS: readonly { value: VaultSortOption; labelKey: string; defaultLabel: string }[] = [
   { value: "title_asc", labelKey: "sort.titleAsc", defaultLabel: "Title (A → Z)" },
@@ -87,16 +76,7 @@ export interface BackupCodeEntry {
   used: boolean
 }
 
-export type CustomFieldType =
-  | "text"
-  | "hidden"
-  | "multiline"
-  | "url"
-  | "email"
-  | "number"
-  | "date"
-  | "boolean"
-  | "json"
+export type CustomFieldType = "text" | "hidden" | "multiline" | "url" | "email" | "number" | "date" | "boolean" | "json"
 
 export const CUSTOM_FIELD_TYPES: readonly { value: CustomFieldType; label: string }[] = [
   { value: "text", label: "Text" },
@@ -176,13 +156,7 @@ export interface DecryptedOtherData extends BaseItemFields {
   customFields: CustomField[]
 }
 
-export type DecryptedCipherData =
-  | DecryptedLoginData
-  | DecryptedNoteData
-  | DecryptedCardData
-  | DecryptedSshKeyData
-  | DecryptedIdentityData
-  | DecryptedOtherData
+export type DecryptedCipherData = DecryptedLoginData | DecryptedNoteData | DecryptedCardData | DecryptedSshKeyData | DecryptedIdentityData | DecryptedOtherData
 
 export interface DecryptedCipher {
   id: string

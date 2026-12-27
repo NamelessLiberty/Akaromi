@@ -1,15 +1,7 @@
 import { hkdf } from "@noble/hashes/hkdf.js"
 import { sha256 } from "@noble/hashes/sha2.js"
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js"
-import {
-  base64ToBytes,
-  base64UrlToBytes,
-  bytesToBase64,
-  bytesToBase64Url,
-  randomBytes,
-  toArrayBuffer,
-  zeroize,
-} from "./csprng"
+import { base64ToBytes, base64UrlToBytes, bytesToBase64, bytesToBase64Url, randomBytes, toArrayBuffer, zeroize } from "./csprng"
 
 export const PQE_ALGORITHM = "ML-KEM-768+AES-256-GCM" as const
 export const PQE_ENVELOPE_PREFIX = "akpq1" as const
@@ -102,13 +94,7 @@ async function deriveAesKeyFromPassphrase(passphrase: string, salt: Uint8Array, 
 }
 
 function hasVaultAadContext(context?: VaultAadContext): context is VaultAadContext {
-  return Boolean(
-    context &&
-      (context.userId !== undefined ||
-        context.cipherId !== undefined ||
-        context.field !== undefined ||
-        context.keyVersion !== undefined)
-  )
+  return Boolean(context && (context.userId !== undefined || context.cipherId !== undefined || context.field !== undefined || context.keyVersion !== undefined))
 }
 
 function buildVaultAadV2(context: VaultAadContext): Uint8Array {
@@ -126,10 +112,7 @@ function buildVaultAadV2(context: VaultAadContext): Uint8Array {
   return new TextEncoder().encode(canonical)
 }
 
-function buildWrapAadV3(
-  iterations: number,
-  context?: WrapKeyAadContext
-): Uint8Array {
+function buildWrapAadV3(iterations: number, context?: WrapKeyAadContext): Uint8Array {
   const canonical = JSON.stringify({
     purpose: "akaromi-pqe-private-key-wrap",
     version: PQE_WRAP_VERSION_V3,
@@ -146,22 +129,12 @@ function buildWrapAadV3(
  * Encrypts the ML-KEM-768 secret key with the user's passphrase for server storage.
  * Uses PBKDF2-SHA256 (310,000 iterations) + AES-256-GCM with fresh random salt, IV, and v3 metadata AAD.
  */
-export async function wrapPqePrivateKey(
-  secretKey: Uint8Array,
-  passphrase: string,
-  context?: WrapKeyAadContext
-): Promise<string> {
+export async function wrapPqePrivateKey(secretKey: Uint8Array, passphrase: string, context?: WrapKeyAadContext): Promise<string> {
   const salt = randomBytes(WRAP_SALT_BYTES)
   const iv = randomBytes(WRAP_IV_BYTES)
   const aad = buildWrapAadV3(AKAROMI_V3_ITERATIONS, context)
   const wrappingKey = await deriveAesKeyFromPassphrase(passphrase, salt, AKAROMI_V3_ITERATIONS)
-  const wrapped = new Uint8Array(
-    await crypto.subtle.encrypt(
-      { name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) },
-      wrappingKey,
-      toArrayBuffer(secretKey)
-    )
-  )
+  const wrapped = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) }, wrappingKey, toArrayBuffer(secretKey)))
 
   const envelope: WrappedPrivateKeyEnvelope = {
     version: PQE_WRAP_VERSION_V3,
@@ -179,27 +152,12 @@ export async function wrapPqePrivateKey(
  * Decrypts the user's ML-KEM-768 secret key from an Eleuthia v1 (100k PBKDF2), Akaromi v2 (310k PBKDF2),
  * or Akaromi v3 (310k PBKDF2 + metadata/context AAD) envelope.
  */
-export async function unwrapPqePrivateKey(
-  envelopeJson: string,
-  passphrase: string,
-  context?: WrapKeyAadContext
-): Promise<Uint8Array> {
+export async function unwrapPqePrivateKey(envelopeJson: string, passphrase: string, context?: WrapKeyAadContext): Promise<Uint8Array> {
   const parsed = JSON.parse(envelopeJson) as Partial<WrappedPrivateKeyEnvelope> | null
-  if (
-    !parsed ||
-    typeof parsed !== "object" ||
-    typeof parsed.salt !== "string" ||
-    typeof parsed.iv !== "string" ||
-    typeof parsed.wrapped !== "string"
-  ) {
+  if (!parsed || typeof parsed !== "object" || typeof parsed.salt !== "string" || typeof parsed.iv !== "string" || typeof parsed.wrapped !== "string") {
     throw new Error("Invalid encrypted private key envelope")
   }
-  if (
-    typeof parsed.version !== "number" ||
-    !Number.isInteger(parsed.version) ||
-    parsed.version < 1 ||
-    parsed.version > PQE_WRAP_VERSION_V3
-  ) {
+  if (typeof parsed.version !== "number" || !Number.isInteger(parsed.version) || parsed.version < 1 || parsed.version > PQE_WRAP_VERSION_V3) {
     throw new Error("Unsupported encrypted private key envelope version")
   }
 
@@ -226,12 +184,7 @@ export async function unwrapPqePrivateKey(
     }
     iterations = ELEUTHIA_V1_ITERATIONS
   } else {
-    if (
-      typeof parsed.iterations !== "number" ||
-      !Number.isInteger(parsed.iterations) ||
-      parsed.iterations < MIN_WRAP_ITERATIONS ||
-      parsed.iterations > MAX_WRAP_ITERATIONS
-    ) {
+    if (typeof parsed.iterations !== "number" || !Number.isInteger(parsed.iterations) || parsed.iterations < MIN_WRAP_ITERATIONS || parsed.iterations > MAX_WRAP_ITERATIONS) {
       throw new Error("Invalid PBKDF2 iteration count in encrypted private key envelope")
     }
     iterations = parsed.iterations
@@ -251,10 +204,7 @@ export async function unwrapPqePrivateKey(
   }
 
   const wrappingKey = await deriveAesKeyFromPassphrase(passphrase, salt, iterations)
-  const params: AesGcmParams =
-    parsed.version === PQE_WRAP_VERSION_V3
-      ? { name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(buildWrapAadV3(iterations, context)) }
-      : { name: "AES-GCM", iv: toArrayBuffer(iv) }
+  const params: AesGcmParams = parsed.version === PQE_WRAP_VERSION_V3 ? { name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(buildWrapAadV3(iterations, context)) } : { name: "AES-GCM", iv: toArrayBuffer(iv) }
 
   const decrypted = await crypto.subtle.decrypt(params, wrappingKey, toArrayBuffer(wrapped))
   return new Uint8Array(decrypted)
@@ -263,10 +213,7 @@ export async function unwrapPqePrivateKey(
 async function deriveItemAesKey(sharedSecret: Uint8Array, salt: Uint8Array, info: Uint8Array): Promise<CryptoKey> {
   const derived = hkdf(sha256, sharedSecret, salt, info, 32)
   try {
-    return await crypto.subtle.importKey("raw", toArrayBuffer(derived), { name: "AES-GCM", length: 256 }, false, [
-      "encrypt",
-      "decrypt",
-    ])
+    return await crypto.subtle.importKey("raw", toArrayBuffer(derived), { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
   } finally {
     zeroize(derived)
   }
@@ -279,11 +226,7 @@ async function deriveItemAesKey(sharedSecret: Uint8Array, salt: Uint8Array, info
  * - When `context` is omitted, emits legacy `akpq1.<kemCiphertextB64u>.<ivB64u>.<aesCiphertextB64u>`.
  * Every call generates a fresh KEM encapsulation and a fresh random 96-bit IV.
  */
-export async function encryptVaultPayload(
-  plaintext: string,
-  publicKey: Uint8Array | string,
-  context?: VaultAadContext
-): Promise<string> {
+export async function encryptVaultPayload(plaintext: string, publicKey: Uint8Array | string, context?: VaultAadContext): Promise<string> {
   const pk = typeof publicKey === "string" ? base64ToBytes(publicKey) : publicKey
   const { cipherText: kemCiphertext, sharedSecret } = ml_kem768.encapsulate(pk)
   const iv = randomBytes(CIPHER_IV_BYTES)
@@ -292,18 +235,10 @@ export async function encryptVaultPayload(
   const prefix = useV2 ? PQE_ENVELOPE_PREFIX_V2 : PQE_ENVELOPE_PREFIX
 
   try {
-    const aad = useV2
-      ? buildVaultAadV2(context)
-      : new TextEncoder().encode(`${PQE_ENVELOPE_PREFIX}:${PQE_ALGORITHM}`)
+    const aad = useV2 ? buildVaultAadV2(context) : new TextEncoder().encode(`${PQE_ENVELOPE_PREFIX}:${PQE_ALGORITHM}`)
     const hkdfInfo = useV2 ? aad : HKDF_INFO_V1
     const aesKey = await deriveItemAesKey(sharedSecret, iv, hkdfInfo)
-    const encrypted = new Uint8Array(
-      await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) },
-        aesKey,
-        toArrayBuffer(encoded)
-      )
-    )
+    const encrypted = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) }, aesKey, toArrayBuffer(encoded)))
     return `${prefix}.${bytesToBase64Url(kemCiphertext)}.${bytesToBase64Url(iv)}.${bytesToBase64Url(encrypted)}`
   } finally {
     zeroize(sharedSecret)
@@ -316,11 +251,7 @@ export async function encryptVaultPayload(
  * using the user's ML-KEM-768 secret key.
  * For `akpq2` envelopes, a matching `context` is mandatory; missing or mismatched context fails decryption.
  */
-export async function decryptVaultPayload(
-  envelope: string,
-  secretKey: Uint8Array,
-  context?: VaultAadContext
-): Promise<string> {
+export async function decryptVaultPayload(envelope: string, secretKey: Uint8Array, context?: VaultAadContext): Promise<string> {
   if (!envelope || typeof envelope !== "string") {
     throw new Error("Invalid encrypted envelope")
   }
@@ -343,18 +274,10 @@ export async function decryptVaultPayload(
 
   const sharedSecret = ml_kem768.decapsulate(kemCiphertext, secretKey)
   try {
-    const aad = isV2
-      ? buildVaultAadV2(context!)
-      : new TextEncoder().encode(`${PQE_ENVELOPE_PREFIX}:${PQE_ALGORITHM}`)
+    const aad = isV2 ? buildVaultAadV2(context!) : new TextEncoder().encode(`${PQE_ENVELOPE_PREFIX}:${PQE_ALGORITHM}`)
     const hkdfInfo = isV2 ? aad : HKDF_INFO_V1
     const aesKey = await deriveItemAesKey(sharedSecret, iv, hkdfInfo)
-    const decrypted = new Uint8Array(
-      await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) },
-        aesKey,
-        toArrayBuffer(ciphertext)
-      )
-    )
+    const decrypted = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: toArrayBuffer(iv), additionalData: toArrayBuffer(aad) }, aesKey, toArrayBuffer(ciphertext)))
     try {
       return new TextDecoder().decode(decrypted)
     } finally {
@@ -365,19 +288,11 @@ export async function decryptVaultPayload(
   }
 }
 
-export async function encryptVaultObject<T>(
-  value: T,
-  publicKey: Uint8Array | string,
-  context?: VaultAadContext
-): Promise<string> {
+export async function encryptVaultObject<T>(value: T, publicKey: Uint8Array | string, context?: VaultAadContext): Promise<string> {
   return encryptVaultPayload(JSON.stringify(value), publicKey, context)
 }
 
-export async function decryptVaultObject<T>(
-  envelope: string,
-  secretKey: Uint8Array,
-  context?: VaultAadContext
-): Promise<T> {
+export async function decryptVaultObject<T>(envelope: string, secretKey: Uint8Array, context?: VaultAadContext): Promise<T> {
   const json = await decryptVaultPayload(envelope, secretKey, context)
   return JSON.parse(json) as T
 }

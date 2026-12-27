@@ -1,19 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  CopyButton,
-  Input,
-  Label,
-  PasswordInput,
-  ProgressRing,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@NamelessLiberty/hephaestus"
+import { Button, CopyButton, Input, Label, PasswordInput, ProgressRing, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@NamelessLiberty/hephaestus"
 import type { PasswordMaskStyle } from "@NamelessLiberty/hephaestus"
 import { getSyncedNowMs } from "../../crypto/clock-sync"
 import { generateTotpCodePair, parseOtpAuthUri } from "../../crypto/totp"
@@ -23,13 +11,7 @@ import type { TotpEntry } from "../../vault/types"
 const MAX_QR_FILE_BYTES = 10 * 1024 * 1024 // 10 MiB
 const ALLOWED_QR_MIME_RE = /^image\/(png|jpeg|webp|gif|bmp)$/i
 
-export function TotpLiveViewer({
-  totp,
-  onCopy,
-}: {
-  totp: TotpEntry
-  onCopy?: (code: string, label: string, durationMs?: number) => void
-}) {
+export function TotpLiveViewer({ totp, onCopy }: { totp: TotpEntry; onCopy?: (code: string, label: string, durationMs?: number) => void }) {
   const [nowMs, setNowMs] = React.useState(() => getSyncedNowMs())
 
   React.useEffect(() => {
@@ -43,60 +25,30 @@ export function TotpLiveViewer({
   const formatCode = (code: string) => (code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}` : code)
 
   return (
-    <div className="space-y-3 rounded-lg border border-border bg-card p-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <ProgressRing
-            value={percent}
-            size="s"
-            aria-label={`${pair.remainingSeconds} seconds remaining`}
-            label={<span className="text-[11px] font-mono font-semibold">{pair.remainingSeconds}</span>}
-          />
+    <div className="space-y-3 bg-card p-3 rounded-lg border border-border">
+      <div className="gap-3 flex flex-wrap items-center justify-between">
+        <div className="gap-3 flex items-center">
+          <ProgressRing value={percent} size="s" aria-label={`${pair.remainingSeconds} seconds remaining`} label={<span className="font-semibold font-mono text-[11px]">{pair.remainingSeconds}</span>} />
           <div>
             <p className="text-xs font-medium text-muted-foreground">Current code</p>
-            <p className="font-mono text-2xl font-semibold tracking-wider text-foreground">
-              {formatCode(pair.current)}
-            </p>
+            <p className="text-2xl font-semibold tracking-wider font-mono text-foreground">{formatCode(pair.current)}</p>
           </div>
         </div>
-        <CopyButton
-          value={pair.current}
-          label="Copy current"
-          copiedLabel="Copied"
-          size="s"
-          onCopy={(v) => onCopy?.(v, "TOTP code", Math.max(1000, pair.remainingSeconds * 1000))}
-        />
+        <CopyButton value={pair.current} label="Copy current" copiedLabel="Copied" size="s" onCopy={(v) => onCopy?.(v, "TOTP code", Math.max(1000, pair.remainingSeconds * 1000))} />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
-        <div className="flex items-center gap-2 text-xs">
+      <div className="gap-2 pt-2 flex flex-wrap items-center justify-between border-t border-border">
+        <div className="gap-2 text-xs flex items-center">
           <span className="font-medium text-muted-foreground">Next code:</span>
-          <code className="font-mono text-sm font-semibold text-foreground/85">{formatCode(pair.next)}</code>
+          <code className="text-sm font-semibold font-mono text-foreground/85">{formatCode(pair.next)}</code>
         </div>
-        <CopyButton
-          value={pair.next}
-          label="Copy next"
-          copiedLabel="Copied"
-          size="s"
-          variant="outline"
-          onCopy={(v) => onCopy?.(v, "Next TOTP code")}
-        />
+        <CopyButton value={pair.next} label="Copy next" copiedLabel="Copied" size="s" variant="outline" onCopy={(v) => onCopy?.(v, "Next TOTP code")} />
       </div>
     </div>
   )
 }
 
-export function TotpEditor({
-  value,
-  onChange,
-  maskStyle,
-  fixedMaskLength = 0,
-}: {
-  value: TotpEntry | undefined
-  onChange: (next: TotpEntry | undefined) => void
-  maskStyle?: PasswordMaskStyle
-  fixedMaskLength?: number
-}) {
+export function TotpEditor({ value, onChange, maskStyle, fixedMaskLength = 0 }: { value: TotpEntry | undefined; onChange: (next: TotpEntry | undefined) => void; maskStyle?: PasswordMaskStyle; fixedMaskLength?: number }) {
   const [rawInput, setRawInput] = React.useState(value?.secret ?? "")
   const [error, setError] = React.useState<string | null>(null)
   const fileRef = React.useRef<HTMLInputElement>(null)
@@ -157,8 +109,8 @@ export function TotpEditor({
   }
 
   return (
-    <div className="space-y-3 rounded-lg border border-border bg-muted/20 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-3 p-3 rounded-lg border border-border bg-muted/20">
+      <div className="gap-2 flex flex-wrap items-center justify-between">
         <Label htmlFor="totp-secret-input">TOTP secret or otpauth:// URI</Label>
         <div>
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" className="hidden" onChange={handleQrFile} />
@@ -186,14 +138,13 @@ export function TotpEditor({
       )}
 
       {value && (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div className="gap-2 sm:grid-cols-3 grid grid-cols-1">
           <div className="space-y-1">
             <Label htmlFor="totp-algo">Algorithm</Label>
-            <Select
-              value={value.algorithm}
-              onValueChange={(alg) => onChange({ ...value, algorithm: alg as TotpAlgorithm })}
-            >
-              <SelectTrigger id="totp-algo"><SelectValue>{value.algorithm}</SelectValue></SelectTrigger>
+            <Select value={value.algorithm} onValueChange={(alg) => onChange({ ...value, algorithm: alg as TotpAlgorithm })}>
+              <SelectTrigger id="totp-algo">
+                <SelectValue>{value.algorithm}</SelectValue>
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="SHA-1">SHA-1</SelectItem>
                 <SelectItem value="SHA-256">SHA-256</SelectItem>
@@ -203,11 +154,10 @@ export function TotpEditor({
           </div>
           <div className="space-y-1">
             <Label htmlFor="totp-digits">Digits</Label>
-            <Select
-              value={String(value.digits)}
-              onValueChange={(d) => onChange({ ...value, digits: Number(d) as 6 | 7 | 8 })}
-            >
-              <SelectTrigger id="totp-digits"><SelectValue>{String(value.digits)}</SelectValue></SelectTrigger>
+            <Select value={String(value.digits)} onValueChange={(d) => onChange({ ...value, digits: Number(d) as 6 | 7 | 8 })}>
+              <SelectTrigger id="totp-digits">
+                <SelectValue>{String(value.digits)}</SelectValue>
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="6">6</SelectItem>
                 <SelectItem value="7">7</SelectItem>
@@ -217,14 +167,7 @@ export function TotpEditor({
           </div>
           <div className="space-y-1">
             <Label htmlFor="totp-period">Period (s)</Label>
-            <Input
-              id="totp-period"
-              type="number"
-              min={10}
-              max={120}
-              value={value.period}
-              onChange={(e) => onChange({ ...value, period: Math.max(10, Math.min(120, Number(e.target.value) || 30)) })}
-            />
+            <Input id="totp-period" type="number" min={10} max={120} value={value.period} onChange={(e) => onChange({ ...value, period: Math.max(10, Math.min(120, Number(e.target.value) || 30)) })} />
           </div>
         </div>
       )}

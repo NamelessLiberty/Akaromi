@@ -42,13 +42,7 @@ import {
   setClockOffsetMs,
   syncClockOffset,
 } from "../src/index"
-import {
-  ENCRYPTED_EXPORT_VERSION,
-  EXPORT_FORMAT_ENCRYPTED,
-  EXPORT_FORMAT_UNENCRYPTED,
-  EXPORT_PBKDF2_ITERATIONS,
-  MIN_EXPORT_PASSPHRASE_LENGTH,
-} from "../src/crypto/export-envelope"
+import { ENCRYPTED_EXPORT_VERSION, EXPORT_FORMAT_ENCRYPTED, EXPORT_FORMAT_UNENCRYPTED, EXPORT_PBKDF2_ITERATIONS, MIN_EXPORT_PASSPHRASE_LENGTH } from "../src/crypto/export-envelope"
 import { generateRsaKeypair } from "../src/crypto/keys"
 import { MIN_PIN_LENGTH } from "../src/crypto/pin-vault"
 import { PQE_ENVELOPE_PREFIX_V2, PQE_WRAP_VERSION_V3 } from "../src/crypto/pqe"
@@ -89,29 +83,15 @@ describe("PQE hybrid encryption (ML-KEM-768 + AES-256-GCM)", () => {
     const wrappedCtx = await wrapPqePrivateKey(kp.secretKey, "Correct-Horse-Battery-99!", ctx)
     expect(await unwrapPqePrivateKey(wrappedCtx, "Correct-Horse-Battery-99!", ctx)).toEqual(originalCopy)
     await expect(unwrapPqePrivateKey(wrappedCtx, "Correct-Horse-Battery-99!")).rejects.toThrow()
-    await expect(
-      unwrapPqePrivateKey(wrappedCtx, "Correct-Horse-Battery-99!", { userId: "user-2", keyVersion: 2 })
-    ).rejects.toThrow()
+    await expect(unwrapPqePrivateKey(wrappedCtx, "Correct-Horse-Battery-99!", { userId: "user-2", keyVersion: 2 })).rejects.toThrow()
 
     // Strict envelope validation
-    await expect(
-      unwrapPqePrivateKey(JSON.stringify({ ...env, iterations: 100_000.5 }), "Correct-Horse-Battery-99!")
-    ).rejects.toThrow()
-    await expect(
-      unwrapPqePrivateKey(JSON.stringify({ ...env, iterations: 50_000 }), "Correct-Horse-Battery-99!")
-    ).rejects.toThrow()
-    await expect(
-      unwrapPqePrivateKey(JSON.stringify({ ...env, algorithm: "RSA-2048" }), "Correct-Horse-Battery-99!")
-    ).rejects.toThrow()
-    await expect(
-      unwrapPqePrivateKey(JSON.stringify({ ...env, kdf: "scrypt" }), "Correct-Horse-Battery-99!")
-    ).rejects.toThrow()
-    await expect(
-      unwrapPqePrivateKey(JSON.stringify({ ...env, salt: bytesToBase64(randomBytes(8)) }), "Correct-Horse-Battery-99!")
-    ).rejects.toThrow()
-    await expect(
-      unwrapPqePrivateKey(JSON.stringify({ ...env, iv: bytesToBase64(randomBytes(16)) }), "Correct-Horse-Battery-99!")
-    ).rejects.toThrow()
+    await expect(unwrapPqePrivateKey(JSON.stringify({ ...env, iterations: 100_000.5 }), "Correct-Horse-Battery-99!")).rejects.toThrow()
+    await expect(unwrapPqePrivateKey(JSON.stringify({ ...env, iterations: 50_000 }), "Correct-Horse-Battery-99!")).rejects.toThrow()
+    await expect(unwrapPqePrivateKey(JSON.stringify({ ...env, algorithm: "RSA-2048" }), "Correct-Horse-Battery-99!")).rejects.toThrow()
+    await expect(unwrapPqePrivateKey(JSON.stringify({ ...env, kdf: "scrypt" }), "Correct-Horse-Battery-99!")).rejects.toThrow()
+    await expect(unwrapPqePrivateKey(JSON.stringify({ ...env, salt: bytesToBase64(randomBytes(8)) }), "Correct-Horse-Battery-99!")).rejects.toThrow()
+    await expect(unwrapPqePrivateKey(JSON.stringify({ ...env, iv: bytesToBase64(randomBytes(16)) }), "Correct-Horse-Battery-99!")).rejects.toThrow()
 
     // Legacy v2 envelope (no AAD) remains decryptable
     const v2Salt = randomBytes(16)
@@ -261,10 +241,7 @@ describe("CSPRNG rejection sampling & generators", () => {
   })
 
   test("passphrase generator supports word count, separators, casing, number, and batch", () => {
-    const res = generatePassphrases(
-      { wordCount: 5, separator: "::", casing: "uppercase", includeNumber: true },
-      5
-    )
+    const res = generatePassphrases({ wordCount: 5, separator: "::", casing: "uppercase", includeNumber: true }, 5)
     expect(res.values).toHaveLength(5)
     for (const phrase of res.values) {
       const parts = phrase.split("::")
@@ -418,8 +395,7 @@ describe("PIN validation, Base64, CSV safety, Importers & Export envelope", () =
     expect(enc.privateKeyJwk).toBeUndefined()
     expect(enc.privateKeyPem.startsWith("-----BEGIN ENCRYPTED PRIVATE KEY-----")).toBe(true)
 
-    const pemBody = enc.privateKeyPem
-      .replace(/-----BEGIN ENCRYPTED PRIVATE KEY-----|-----END ENCRYPTED PRIVATE KEY-----|\s+/g, "")
+    const pemBody = enc.privateKeyPem.replace(/-----BEGIN ENCRYPTED PRIVATE KEY-----|-----END ENCRYPTED PRIVATE KEY-----|\s+/g, "")
     const meta = JSON.parse(new TextDecoder().decode(base64ToBytes(pemBody))) as Record<string, unknown>
     expect(meta.version).toBe(2)
     expect(meta.iterations).toBe(600_000)
@@ -440,11 +416,11 @@ describe("PIN validation, Base64, CSV safety, Importers & Export envelope", () =
     expect(sanitizeCsvCell("+cmd|' /C calc'!A0")).toBe("'+cmd|' /C calc'!A0")
     expect(sanitizeCsvCell("  =1+1")).toBe("'  =1+1")
     expect(sanitizeCsvCell("\t=1+1")).toBe("'\t=1+1")
-    expect(sanitizeCsvCell("\r=1+1")).toBe("\"'\r=1+1\"")
+    expect(sanitizeCsvCell("\r=1+1")).toBe('"\'\r=1+1"')
     expect(sanitizeCsvCell("\u0000+1")).toBe("'\u0000+1")
     expect(sanitizeCsvCell("a;b")).toBe('"a;b"')
     expect(sanitizeCsvCell(" -2+3")).toBe("' -2+3")
-    expect(sanitizeCsvCell("\n@SUM(1)")).toBe("\"'\n@SUM(1)\"")
+    expect(sanitizeCsvCell("\n@SUM(1)")).toBe('"\'\n@SUM(1)"')
   })
 
   test("parses all 7 password managers + encrypted Akaromi export round-trip", async () => {
@@ -492,7 +468,12 @@ describe("PIN validation, Base64, CSV safety, Importers & Export envelope", () =
                   items: [
                     {
                       overview: { title: "1P Item", url: "https://1p.test" },
-                      details: { loginFields: [{ designation: "username", value: "me" }, { designation: "password", value: "pw" }] },
+                      details: {
+                        loginFields: [
+                          { designation: "username", value: "me" },
+                          { designation: "password", value: "pw" },
+                        ],
+                      },
                     },
                   ],
                 },
@@ -535,32 +516,18 @@ describe("PIN validation, Base64, CSV safety, Importers & Export envelope", () =
     expect(decrypted.items).toHaveLength(1)
 
     // Metadata tampering and invalid parameters fail decrypt
-    await expect(
-      decryptAkaromiExport(JSON.stringify({ ...encParsed, exportedAt: "2020-01-01T00:00:00.000Z" }), "Export-Passphrase-42!")
-    ).rejects.toThrow()
-    await expect(
-      decryptAkaromiExport(JSON.stringify({ ...encParsed, iterations: 100_000.5 }), "Export-Passphrase-42!")
-    ).rejects.toThrow()
-    await expect(
-      decryptAkaromiExport(JSON.stringify({ ...encParsed, iterations: 10_000 }), "Export-Passphrase-42!")
-    ).rejects.toThrow()
-    await expect(
-      decryptAkaromiExport(JSON.stringify({ ...encParsed, salt: 12345 }), "Export-Passphrase-42!")
-    ).rejects.toThrow()
-    await expect(
-      decryptAkaromiExport(JSON.stringify({ ...encParsed, salt: bytesToBase64(randomBytes(8)) }), "Export-Passphrase-42!")
-    ).rejects.toThrow()
-    await expect(
-      decryptAkaromiExport(JSON.stringify({ ...encParsed, iv: bytesToBase64(randomBytes(16)) }), "Export-Passphrase-42!")
-    ).rejects.toThrow()
+    await expect(decryptAkaromiExport(JSON.stringify({ ...encParsed, exportedAt: "2020-01-01T00:00:00.000Z" }), "Export-Passphrase-42!")).rejects.toThrow()
+    await expect(decryptAkaromiExport(JSON.stringify({ ...encParsed, iterations: 100_000.5 }), "Export-Passphrase-42!")).rejects.toThrow()
+    await expect(decryptAkaromiExport(JSON.stringify({ ...encParsed, iterations: 10_000 }), "Export-Passphrase-42!")).rejects.toThrow()
+    await expect(decryptAkaromiExport(JSON.stringify({ ...encParsed, salt: 12345 }), "Export-Passphrase-42!")).rejects.toThrow()
+    await expect(decryptAkaromiExport(JSON.stringify({ ...encParsed, salt: bytesToBase64(randomBytes(8)) }), "Export-Passphrase-42!")).rejects.toThrow()
+    await expect(decryptAkaromiExport(JSON.stringify({ ...encParsed, iv: bytesToBase64(randomBytes(16)) }), "Export-Passphrase-42!")).rejects.toThrow()
 
     // Legacy v1 encrypted export remains readable and prototype keys are stripped
     const v1Salt = randomBytes(16)
     const v1Iv = randomBytes(12)
     const v1Aad = new TextEncoder().encode(`${EXPORT_FORMAT_ENCRYPTED}:v1`)
-    const v1Plain = new TextEncoder().encode(
-      `{"format":"${EXPORT_FORMAT_UNENCRYPTED}","version":1,"encrypted":false,"exportedAt":"2026-01-01T00:00:00Z","includeTrash":false,"__proto__":{"polluted":true},"items":[]}`
-    )
+    const v1Plain = new TextEncoder().encode(`{"format":"${EXPORT_FORMAT_UNENCRYPTED}","version":1,"encrypted":false,"exportedAt":"2026-01-01T00:00:00Z","includeTrash":false,"__proto__":{"polluted":true},"items":[]}`)
     const v1Base = await crypto.subtle.importKey("raw", toArrayBuffer(new TextEncoder().encode("Export-Passphrase-42!")), "PBKDF2", false, ["deriveKey"])
     const v1Key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: toArrayBuffer(v1Salt), iterations: EXPORT_PBKDF2_ITERATIONS, hash: "SHA-256" }, v1Base, { name: "AES-GCM", length: 256 }, false, ["encrypt"])
     const v1Ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: toArrayBuffer(v1Iv), additionalData: toArrayBuffer(v1Aad) }, v1Key, toArrayBuffer(v1Plain)))

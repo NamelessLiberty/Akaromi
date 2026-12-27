@@ -142,13 +142,7 @@ function applyUpdatePatch(row: Row, patch: Row | ((u: Record<string, unknown>) =
 function createTable(options?: { uniqueField?: string }) {
   const rows: Row[] = []
 
-  function makeQuery(state: {
-    filters: unknown[]
-    orderBySpec?: Record<string, 1 | -1>
-    selectedFields?: string[]
-    offsetVal?: number
-    limitVal?: number
-  }) {
+  function makeQuery(state: { filters: unknown[]; orderBySpec?: Record<string, 1 | -1>; selectedFields?: string[]; offsetVal?: number; limitVal?: number }) {
     const matchRow = (r: Row) => state.filters.every((f) => matchesExpr(r, f))
 
     const queryApi = {
@@ -335,7 +329,7 @@ export function resetAllMocks() {
 }
 
 Bun.env.ELYSIA_BUILD = "1"
-Bun.env.APP_URL ??= "http://localhost:10000"
+Bun.env.APP_URL ??= "http://localhost:10005"
 Bun.env.BASE_DOMAIN ??= "localhost"
 Bun.env.BUN_ENV ??= "test"
 Bun.env.DATABASE_URL ??= "mongodb://localhost:27017/akaromi_test"
