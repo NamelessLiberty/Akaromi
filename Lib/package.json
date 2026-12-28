@@ -1,17 +1,39 @@
 {
   "name": "@NamelessLiberty/akaromi-lib",
   "version": "0.1.0",
-  "description": "Self hosted end-to-end encrypted password manager",
+  "description": "Zero-knowledge crypto, Eden Treaty client, generators, reports, importers, and settings for Akaromi",
   "type": "module",
   "exports": {
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./config": {
+      "types": "./src/config.ts",
+      "default": "./src/config.ts"
+    },
+    "./treaty": {
+      "types": "./src/treaty.ts",
+      "default": "./src/treaty.ts"
+    },
+    "./crypto": {
+      "types": "./src/crypto/index.ts",
+      "default": "./src/crypto/index.ts"
+    },
+    "./generators": {
+      "types": "./src/components/generators/index.ts",
+      "default": "./src/components/generators/index.ts"
+    },
     "./settings": {
       "types": "./src/settings.tsx",
       "default": "./src/settings.tsx"
     }
+  },
+  "dependencies": {
+    "@elysia/eden": "^2.0.0-rc.2",
+    "@noble/hashes": "^2.0.1",
+    "fflate": "^0.8.2",
+    "qrcode": "^1.5.4"
   },
   "peerDependencies": {
     "elysia": ">=2.0.0-rc.0",
@@ -31,13 +53,7 @@
     }
   },
   "devDependencies": {
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4"
-  },
-  "dependencies": {
-    "@elysia/eden": "2.0.0-rc.2",
-    "@noble/hashes": "^2.5.1",
-    "@noble/post-quantum": "^0.8.1",
-    "@simplewebauthn/browser": "^14.2.0",
-    "fflate": "^0.8.4"
   }
 }

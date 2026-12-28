@@ -1,11 +1,11 @@
-import { definePrismaConfig } from "@prisma/cli-engine"
-import { defineConfig as ormConfig } from "@prisma/orm-mongo/config"
+import { definePrismaConfig } from "prisma/config"
+import { defineConfig } from "@prisma/orm-mongo/config"
 
 export default definePrismaConfig({
-  orm: ormConfig({
-    contract: "./src/prisma/contract.prisma",
-    db: {
-      connection: Bun.env.DATABASE_URL,
-    },
-  }),
+    orm: defineConfig({
+        contract: "./src/libs/prisma/contract.prisma",
+        db: {
+            connection: process.env.DATABASE_URL,
+        },
+    }),
 })

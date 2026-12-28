@@ -1,40 +1,49 @@
 {
-  "name": "@NamelessLiberty/akaromi-elysia",
+  "name": "@namelessliberty/akaromi-elysia",
+  "module": "src/index.ts",
   "version": "0.1.0",
-  "description": "Self hosted end-to-end encrypted password manager",
-  "private": true,
   "type": "module",
+  "private": true,
   "scripts": {
-    "dev": "bun --watch src/index.ts",
+    "dev": "bun --hot src/index.ts",
     "build": "bun run build.ts",
-    "start": "bun dist/index.js",
+    "start": "./server",
+    "format": "bun fmt",
+    "lint": "bun lint --no-script",
+    "typecheck": "bun check",
+    "check-types": "bun check",
     "test": "bun test",
-    "check-types": "bunx tsc --noEmit",
-    "db:emit": "bunx --bun prisma-cli contract emit",
-    "db:update": "bunx --bun prisma-cli db update",
-    "db:verify": "bunx --bun prisma-cli db verify"
+    "discovery:types": "bun run src/scripts/sync-discovery-types.ts",
+    "db:emit": "bunx --bun prisma contract emit",
+    "db:update": "bunx --bun prisma db update",
+    "db:verify": "bunx --bun prisma db verify"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
   },
   "dependencies": {
-    "@NamelessLiberty/elysia": "workspace:*",
+    "@elysia/bearer": "^2.0.0-rc.0",
     "@elysia/compress": "^2.0.0-rc.1",
     "@elysia/cors": "^2.0.0-rc.1",
-    "@elysia/eden": "2.0.0-rc.2",
+    "@elysia/jwt": "^2.0.0-rc.0",
     "@elysia/openapi": "^2.0.0-rc.2",
+    "@elysia/opentelemetry": "2.0.0-beta.2",
     "@elysia/server-timing": "^2.0.0-rc.0",
     "@logtape/elysia": "^2.4.3",
     "@logtape/logtape": "^2.4.3",
-    "@noble/hashes": "^2.5.1",
-    "@noble/post-quantum": "^0.8.1",
+    "@logtape/otel": "^2.4.3",
+    "@namelessliberty/shared": "file:../../packages/shared",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/exporter-trace-otlp-proto": "^0.303.0",
+    "@opentelemetry/sdk-trace-node": "^2.12.2",
     "@prisma/orm-mongo": "^8.0.1-ea.0",
-    "@simplewebauthn/server": "^14.2.1",
-    "elysia": "^2.0.0-rc.10",
+    "@simplewebauthn/server": "^13.3.0",
+    "elysia": "^2.0.0-rc.13",
     "elysia-nazli": "^2.0.0",
-    "typebox": "^1.4.10"
-  },
-  "devDependencies": {
-    "@prisma/cli": "^8.0.1",
-    "@prisma/cli-engine": "^0.12.5",
-    "bun-types": "^1.5.0",
-    "typescript": "^5.9.3"
+    "mongodb": "^8.0.0",
+    "prisma": "^8.0.1"
   }
 }

@@ -1,4 +1,4 @@
-﻿export const DICEWARE_WORDLIST: readonly string[] = [
+export const DICEWARE_WORDLIST: readonly string[] = [
   "ability",
   "absence",
   "academy",

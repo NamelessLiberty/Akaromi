@@ -1,509 +1,334 @@
 import { mock } from "bun:test"
-import { resolve } from "node:path"
-import type { AuthenticatedUser } from "../../src/plugins/auth"
+import { Elysia } from "elysia"
+import { treaty } from "@elysia/eden"
+import { generateId } from "../../src/libs/security.ts"
 
-export const USER_A: AuthenticatedUser = {
-  id: "user-a-id",
-  username: "alice",
-  email: "alice@example.com",
-  totpEnabled: false,
-  emailMfaEnabled: false,
+export interface MockUser {
+    id: string
+    username: string
+    email: string
+    displayName: string | null
+    avatarUrl: string | null
+    totpEnabled: boolean
+    emailMfaEnabled: boolean
+    securityVersion: number
 }
 
-export const USER_B: AuthenticatedUser = {
-  id: "user-b-id",
-  username: "bob",
-  email: "bob@example.com",
-  totpEnabled: false,
-  emailMfaEnabled: false,
+export const ALICE: MockUser = {
+    id: "user-alice",
+    username: "alice",
+    email: "alice@example.com",
+    displayName: "Alice",
+    avatarUrl: null,
+    totpEnabled: false,
+    emailMfaEnabled: false,
+    securityVersion: 1,
 }
 
-export const TOKEN_A = "token-alice"
-export const TOKEN_B = "token-bob"
-
-type Row = Record<string, unknown>
-
-interface FilterExprLike {
-  kind: string
-  field?: string
-  op?: string
-  value?: unknown
-  exprs?: FilterExprLike[]
-  expr?: FilterExprLike
+export const BOB: MockUser = {
+    id: "user-bob",
+    username: "bob",
+    email: "bob@example.com",
+    displayName: "Bob",
+    avatarUrl: null,
+    totpEnabled: false,
+    emailMfaEnabled: false,
+    securityVersion: 1,
 }
 
-function compareValues(a: unknown, b: unknown): number {
-  const av = a instanceof Date ? a.getTime() : a
-  const bv = b instanceof Date ? b.getTime() : b
-  if (typeof av === "number" && typeof bv === "number") return av - bv
-  if (typeof av === "string" && typeof bv === "string") return av < bv ? -1 : av > bv ? 1 : 0
-  return 0
+export const CHARLIE: MockUser = {
+    id: "user-charlie",
+    username: "charlie",
+    email: "charlie@example.com",
+    displayName: "Charlie",
+    avatarUrl: null,
+    totpEnabled: false,
+    emailMfaEnabled: false,
+    securityVersion: 1,
 }
 
-function matchesExpr(row: Row, filter: unknown): boolean {
-  if (!filter || typeof filter !== "object") return true
-  const expr = filter as FilterExprLike
-  if (expr.kind === "field" && typeof expr.field === "string" && typeof expr.op === "string") {
-    const val = row[expr.field] ?? null
-    const target = expr.value
-    switch (expr.op) {
-      case "$eq":
-        return val === target
-      case "$ne":
-        return val !== target
-      case "$gt":
-        return val !== null && target !== null && compareValues(val, target) > 0
-      case "$gte":
-        return val !== null && target !== null && compareValues(val, target) >= 0
-      case "$lt":
-        return val !== null && target !== null && compareValues(val, target) < 0
-      case "$lte":
-        return val !== null && target !== null && compareValues(val, target) <= 0
-      case "$in":
-        return Array.isArray(target) && target.includes(val)
-      case "$nin":
-        return Array.isArray(target) && !target.includes(val)
-      default:
-        return false
+export const USERS_BY_ID = new Map<string, MockUser>([
+    [ALICE.id, ALICE],
+    [BOB.id, BOB],
+    [CHARLIE.id, CHARLIE],
+])
+
+export const TOKEN_ALICE = "test-user-alice"
+export const TOKEN_BOB = "test-user-bob"
+export const TOKEN_CHARLIE = "test-user-charlie"
+
+// ---------------------------------------------------------------------------
+// Valid synthetic EncString envelopes & SPKI public keys for route validation
+// ---------------------------------------------------------------------------
+export const VALID_TYPE2 = "2.AAAAAAAAAAAAAAAAAAAAAA==|BBBBBBBBBBBBBBBBBBBBBB==|CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC="
+export const VALID_TYPE2_ALT = "2.DDDDDDDDDDDDDDDDDDDDDD==|EEEEEEEEEEEEEEEEEEEEEE==|FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF="
+export const VALID_TYPE4 = `4.${"A".repeat(344)}`
+export const VALID_SPKI = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA" + "A".repeat(348)
+export const VALID_SPKI_2 = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA" + "B".repeat(348)
+export const VALID_AUTH_HASH = "a".repeat(44)
+export const VALID_KDF_PARAMS = {
+    kdfType: "argon2id" as const,
+    kdfIterations: 3,
+    kdfMemoryMb: 64,
+    kdfParallelism: 4,
+    kdfSalt: "s".repeat(44),
+}
+
+// ---------------------------------------------------------------------------
+// In-memory Prisma Mongo ORM collection
+// ---------------------------------------------------------------------------
+type Row = Record<string, any>
+
+export class MemoryCollection {
+    rows: Row[] = []
+
+    clear() {
+        this.rows = []
     }
-  }
-  if (expr.kind === "and" && Array.isArray(expr.exprs)) {
-    return expr.exprs.every((e) => matchesExpr(row, e))
-  }
-  if (expr.kind === "or" && Array.isArray(expr.exprs)) {
-    return expr.exprs.some((e) => matchesExpr(row, e))
-  }
-  if (expr.kind === "not" && expr.expr) {
-    return !matchesExpr(row, expr.expr)
-  }
 
-  for (const [k, v] of Object.entries(filter as Row)) {
-    if (v === undefined) continue
-    const rowVal = row[k]
-    if (v === null) {
-      if (rowVal !== null && rowVal !== undefined) return false
-    } else if (rowVal !== v) {
-      return false
-    }
-  }
-  return true
-}
+    where(filter: Record<string, any>) {
+        const matches = (row: Row) =>
+            Object.entries(filter).every(([k, v]) => {
+                if (v === undefined) return true
+                return (row[k] ?? null) === (v ?? null)
+            })
 
-function projectRow(row: Row, fields?: string[]): Row {
-  if (!fields || fields.length === 0) return { ...row }
-  const out: Row = {}
-  for (const f of fields) {
-    if (f in row) out[f] = row[f]
-  }
-  return out
-}
-
-interface FieldOpLike {
-  operator: string
-  field: string
-  value: unknown
-}
-
-function applyUpdatePatch(row: Row, patch: Row | ((u: Record<string, unknown>) => FieldOpLike[])): Row {
-  const next = { ...row }
-  if (typeof patch === "function") {
-    const accessor = new Proxy(
-      {},
-      {
-        get(_t, prop: string) {
-          return {
-            set(value: unknown): FieldOpLike {
-              return { operator: "$set", field: prop, value }
+        return {
+            first: async () => {
+                const found = this.rows.find(matches)
+                return found ? { ...found } : null
             },
-            unset(): FieldOpLike {
-              return { operator: "$unset", field: prop, value: null }
+            all: async () => this.rows.filter(matches).map((r) => ({ ...r })),
+            updateFirst: async (data: Record<string, any>) => {
+                const idx = this.rows.findIndex(matches)
+                if (idx === -1) return null
+                const updated = { ...this.rows[idx]!, ...data }
+                this.rows[idx] = updated
+                return { ...updated }
             },
-            inc(value: number): FieldOpLike {
-              return { operator: "$inc", field: prop, value }
+            deleteFirst: async () => {
+                const idx = this.rows.findIndex(matches)
+                if (idx === -1) return null
+                const [removed] = this.rows.splice(idx, 1)
+                return removed ? { ...removed } : null
             },
-          }
-        },
-      }
-    )
-    const ops = patch(accessor)
-    for (const op of ops) {
-      if (op.operator === "$set") next[op.field] = op.value
-      else if (op.operator === "$unset") delete next[op.field]
-      else if (op.operator === "$inc") {
-        const cur = typeof next[op.field] === "number" ? (next[op.field] as number) : 0
-        next[op.field] = cur + (op.value as number)
-      }
-    }
-    return next
-  }
-  return { ...next, ...patch }
-}
-
-function createTable(options?: { uniqueField?: string }) {
-  const rows: Row[] = []
-
-  function makeQuery(state: { filters: unknown[]; orderBySpec?: Record<string, 1 | -1>; selectedFields?: string[]; offsetVal?: number; limitVal?: number }) {
-    const matchRow = (r: Row) => state.filters.every((f) => matchesExpr(r, f))
-
-    const queryApi = {
-      where(filter: unknown) {
-        return makeQuery({ ...state, filters: [...state.filters, filter] })
-      },
-      select(...fields: string[]) {
-        return makeQuery({ ...state, selectedFields: [...(state.selectedFields ?? []), ...fields] })
-      },
-      orderBy(spec: Record<string, 1 | -1>) {
-        return makeQuery({ ...state, orderBySpec: spec })
-      },
-      offset(n: number) {
-        return makeQuery({ ...state, offsetVal: n })
-      },
-      limit(n: number) {
-        return makeQuery({ ...state, limitVal: n })
-      },
-      async first(): Promise<Row | null> {
-        const found = rows.find(matchRow)
-        return found ? projectRow(found, state.selectedFields) : null
-      },
-      async all(): Promise<Row[]> {
-        let matched = rows.filter(matchRow)
-        if (state.orderBySpec) {
-          const entries = Object.entries(state.orderBySpec)
-          matched = [...matched].sort((a, b) => {
-            for (const [field, dir] of entries) {
-              const cmp = compareValues(a[field], b[field])
-              if (cmp !== 0) return cmp * dir
-            }
-            return 0
-          })
         }
-        const start = state.offsetVal ?? 0
-        if (start > 0) matched = matched.slice(start)
-        if (state.limitVal !== undefined) matched = matched.slice(0, state.limitVal)
-        return matched.map((r) => projectRow(r, state.selectedFields))
-      },
-      async updateFirst(patch: Row | ((u: Record<string, unknown>) => FieldOpLike[])): Promise<Row | null> {
-        const idx = rows.findIndex(matchRow)
-        if (idx === -1) return null
-        rows[idx] = applyUpdatePatch(rows[idx]!, patch)
-        return projectRow(rows[idx]!, state.selectedFields)
-      },
-      async deleteFirst(): Promise<Row | null> {
-        const idx = rows.findIndex(matchRow)
-        if (idx === -1) return null
-        const [removed] = rows.splice(idx, 1)
-        return removed ? projectRow(removed, state.selectedFields) : null
-      },
-      async deleteAndCount(): Promise<number> {
-        let removed = 0
-        for (let i = rows.length - 1; i >= 0; i--) {
-          if (matchRow(rows[i]!)) {
-            rows.splice(i, 1)
-            removed++
-          }
-        }
-        return removed
-      },
-      async upsert({ create, update }: { create: Row; update: Row }): Promise<Row> {
-        const idx = rows.findIndex(matchRow)
-        if (idx === -1) {
-          const now = new Date()
-          const record: Row = { createdAt: now, updatedAt: now, ...create }
-          rows.push(record)
-          return projectRow(record, state.selectedFields)
-        }
-        rows[idx] = { ...rows[idx], ...update }
-        return projectRow(rows[idx]!, state.selectedFields)
-      },
     }
 
-    return queryApi
-  }
+    async all() {
+        return this.rows.map((r) => ({ ...r }))
+    }
 
-  const api = {
-    rows,
-    reset() {
-      rows.length = 0
-    },
-    where(filter: unknown) {
-      return makeQuery({ filters: [filter] })
-    },
-    async create(data: Row): Promise<Row> {
-      if (options?.uniqueField && rows.some((r) => r[options.uniqueField!] === data[options.uniqueField!])) {
-        const err = new Error(`E11000 duplicate key error on ${options.uniqueField}`) as Error & { code?: number }
-        err.code = 11000
-        throw err
-      }
-      const record: Row = { ...data }
-      rows.push(record)
-      return { ...record }
-    },
-  }
-
-  return api
+    async create(data: Record<string, any>) {
+        const row: Row = {
+            ...data,
+            id: data.id ?? generateId(),
+            invitedAt: data.invitedAt ?? new Date(),
+            createdAt: data.createdAt ?? new Date(),
+            updatedAt: data.updatedAt ?? new Date(),
+        }
+        this.rows.push(row)
+        return { ...row }
+    }
 }
 
 export const mockDb = {
-  config: createTable(),
-  vault_ciphers: createTable(),
-  pin_lockouts: createTable({ uniqueField: "userId" }),
-  passkey_challenges: createTable(),
-  user_settings: createTable({ uniqueField: "userId" }),
-  reset() {
-    this.config.reset()
-    this.vault_ciphers.reset()
-    this.pin_lockouts.reset()
-    this.passkey_challenges.reset()
-    this.user_settings.reset()
-  },
+    akaromi_accounts: new MemoryCollection(),
+    vaults: new MemoryCollection(),
+    vault_members: new MemoryCollection(),
+    vault_folders: new MemoryCollection(),
+    vault_ciphers: new MemoryCollection(),
+    user_cipher_meta: new MemoryCollection(),
+    passkey_challenges: new MemoryCollection(),
+    user_settings: new MemoryCollection(),
 }
 
-export interface EleuthiaMockState {
-  verifyBehavior: "default" | "throw" | "invalid"
-  pqeGetResult: { data: unknown; error: unknown }
-  pqeGetThrow: boolean
-  pqePutResult: { data: unknown; error: unknown }
-  pqePutThrow: boolean
-  pqePutCalls: Array<{ body: unknown; headers: unknown }>
-  logoutResult: { data: unknown; error: unknown }
-  logoutThrow: boolean
-  logoutCalls: Array<{ headers: unknown }>
-  loginValidPasswords: Record<string, string>
-  loginCalls: Array<{ body: unknown }>
-  verifyCalls: Array<{ body: unknown; headers: unknown }>
+export const mockRedisStore = new Map<string, string>()
+
+export interface RecordedNotification {
+    userId: string
+    tag?: string
+    title: string
+    body?: string
+    link?: string
+    priority?: string
+    blocks?: unknown[]
+    callbackPath?: string
 }
 
-export const mockEleuthia: EleuthiaMockState = {
-  verifyBehavior: "default",
-  pqeGetResult: {
-    data: {
-      pqePublicKey: "pub-key-alice",
-      pqeEncryptedPrivateKey: JSON.stringify({ salt: "s", iv: "i", wrapped: "w" }),
-      pqeKeyVersion: 2,
+export const sentNotifications: RecordedNotification[] = []
+
+// Register module mocks BEFORE importing routes
+mock.module("../../src/libs/prisma/db.ts", () => ({
+    db: { orm: mockDb },
+    mongoDb: undefined,
+    mongoClient: undefined,
+    mongoDbName: undefined,
+    contract: {},
+}))
+
+mock.module("../../src/libs/redis/index.ts", () => ({
+    redis: {
+        ping: async () => "PONG",
+        get: async (key: string) => mockRedisStore.get(key) ?? null,
+        set: async (key: string, val: string) => {
+            mockRedisStore.set(key, val)
+            return "OK"
+        },
+        expire: async () => 1,
     },
-    error: null,
-  },
-  pqeGetThrow: false,
-  pqePutResult: { data: { success: true }, error: null },
-  pqePutThrow: false,
-  pqePutCalls: [],
-  logoutResult: { data: { ok: true }, error: null },
-  logoutThrow: false,
-  logoutCalls: [],
-  loginValidPasswords: {
-    alice: "alice-master-pass",
-    bob: "bob-master-pass",
-  },
-  loginCalls: [],
-  verifyCalls: [],
+}))
+
+mock.module("../../src/libs/session.ts", () => ({
+    sessionPlugin: new Elysia({ name: "mock-session-plugin" }).derive(
+        "global",
+        ({ headers }) => {
+            const auth = headers.authorization ?? ""
+            const match = /^Bearer test-(.+)$/.exec(auth)
+            const user = match ? (USERS_BY_ID.get(match[1]!) ?? null) : null
+            return {
+                user,
+                isService: headers["x-test-service"] === "1",
+            }
+        },
+    ),
+}))
+
+mock.module("../../src/libs/eleuthia-peer.ts", () => ({
+    lookupEleuthiaUser: async (identifier: string) => {
+        const lower = identifier.trim().toLowerCase()
+        for (const u of USERS_BY_ID.values()) {
+            if (u.username.toLowerCase() === lower || u.email.toLowerCase() === lower) {
+                return {
+                    id: u.id,
+                    username: u.username,
+                    displayName: u.displayName,
+                    avatarUrl: u.avatarUrl,
+                }
+            }
+        }
+        return null
+    },
+    fetchEleuthiaUsersByIds: async (userIds: readonly string[]) => {
+        const map = new Map<string, { id: string; username: string; displayName: string | null; avatarUrl: string | null }>()
+        for (const id of userIds) {
+            const u = USERS_BY_ID.get(id)
+            if (u) {
+                map.set(id, {
+                    id: u.id,
+                    username: u.username,
+                    displayName: u.displayName,
+                    avatarUrl: u.avatarUrl,
+                })
+            }
+        }
+        return map
+    },
+    sendEleuthiaNotification: async (payload: RecordedNotification) => {
+        sentNotifications.push(payload)
+        return true
+    },
+}))
+
+const { accountRoutes } = await import("../../src/routes/account/index.ts")
+const { vaultRoutes } = await import("../../src/routes/vaults/index.ts")
+const { folderRoutes } = await import("../../src/routes/folders/index.ts")
+const { cipherRoutes, purgeExpiredTrash } = await import("../../src/routes/ciphers/index.ts")
+const { passkeyRoutes } = await import("../../src/routes/passkeys/index.ts")
+const { reportRoutes } = await import("../../src/routes/reports/index.ts")
+const { settingsRoutes } = await import("../../src/routes/settings/index.ts")
+const { notificationCallbackRoutes } = await import("../../src/routes/notifications/index.ts")
+
+export { purgeExpiredTrash }
+
+export const testApp = new Elysia({ name: "akaromi-test-app", strictPath: false })
+    .use(accountRoutes)
+    .use(vaultRoutes)
+    .use(folderRoutes)
+    .use(cipherRoutes)
+    .use(passkeyRoutes)
+    .use(reportRoutes)
+    .use(settingsRoutes)
+    .use(notificationCallbackRoutes)
+
+export type TestApp = typeof testApp
+
+/**
+ * In-memory Eden Treaty client as documented at https://next.elysiajs.com/patterns/unit-test/
+ */
+export const api = treaty(testApp)
+
+export function authHeaders(token: string, extra?: Record<string, string>): Record<string, string> {
+    return {
+        authorization: `Bearer ${token}`,
+        ...extra,
+    }
 }
 
-export function resetEleuthiaMock() {
-  mockEleuthia.verifyBehavior = "default"
-  mockEleuthia.pqeGetResult = {
-    data: {
-      pqePublicKey: "pub-key-alice",
-      pqeEncryptedPrivateKey: JSON.stringify({ salt: "s", iv: "i", wrapped: "w" }),
-      pqeKeyVersion: 2,
-    },
-    error: null,
-  }
-  mockEleuthia.pqeGetThrow = false
-  mockEleuthia.pqePutResult = { data: { success: true }, error: null }
-  mockEleuthia.pqePutThrow = false
-  mockEleuthia.pqePutCalls.length = 0
-  mockEleuthia.logoutResult = { data: { ok: true }, error: null }
-  mockEleuthia.logoutThrow = false
-  mockEleuthia.logoutCalls.length = 0
-  mockEleuthia.loginValidPasswords = {
-    alice: "alice-master-pass",
-    bob: "bob-master-pass",
-  }
-  mockEleuthia.loginCalls.length = 0
-  mockEleuthia.verifyCalls.length = 0
+/**
+ * Direct `app.handle(new Request(...))` helper as documented at https://next.elysiajs.com/patterns/unit-test/
+ */
+export async function handleRequest(
+    path: string,
+    init: {
+        method?: string
+        token?: string
+        headers?: Record<string, string>
+        body?: unknown
+    } = {},
+): Promise<Response> {
+    const headers = new Headers(init.headers)
+    if (init.token) {
+        headers.set("authorization", `Bearer ${init.token}`)
+    }
+    if (init.body !== undefined && !headers.has("content-type")) {
+        headers.set("content-type", "application/json")
+    }
+    const req = new Request(`http://localhost${path}`, {
+        method: init.method ?? "GET",
+        headers,
+        body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+    })
+    return testApp.handle(req)
 }
 
 export function resetAllMocks() {
-  mockDb.reset()
-  resetEleuthiaMock()
+    mockDb.akaromi_accounts.clear()
+    mockDb.vaults.clear()
+    mockDb.vault_members.clear()
+    mockDb.vault_folders.clear()
+    mockDb.vault_ciphers.clear()
+    mockDb.user_cipher_meta.clear()
+    mockDb.passkey_challenges.clear()
+    mockDb.user_settings.clear()
+    mockRedisStore.clear()
+    sentNotifications.length = 0
 }
 
-Bun.env.ELYSIA_BUILD = "1"
-Bun.env.APP_URL ??= "http://localhost:10005"
-Bun.env.BASE_DOMAIN ??= "localhost"
-Bun.env.BUN_ENV ??= "test"
-Bun.env.DATABASE_URL ??= "mongodb://localhost:27017/akaromi_test"
-Bun.env.ELEUTHIA_URL ??= "http://localhost:11001"
-Bun.env.ENCRYPTION_KEY ??= "test-encryption-key-placeholder"
-Bun.env.INTERNAL_SERVICE_SECRET ??= "test-internal-service-secret"
-Bun.env.MONGO_DB ??= "akaromi_test"
-Bun.env.MONGO_HOST ??= "localhost"
-Bun.env.MONGO_PASS ??= "test"
-Bun.env.MONGO_PORT ??= "27017"
-Bun.env.MONGO_USER ??= "test"
-Bun.env.NEXT_TELEMETRY_DISABLED ??= "1"
-Bun.env.RATE_LIMIT_SECRET ??= "test-rate-limit-secret"
-Bun.env.REDIS_DB ??= "0"
-Bun.env.REDIS_HOST ??= "localhost"
-Bun.env.REDIS_PORT ??= "6379"
-Bun.env.REDIS_URL ??= "redis://localhost:6379"
-Bun.env.S3_ACCESS_KEY ??= "test"
-Bun.env.S3_REGION ??= "us-east-1"
-Bun.env.S3_SECRET_KEY ??= "test"
-Bun.env.S3_URL ??= "http://localhost:9000"
-
-const dbModulePath = resolve(import.meta.dir, "../../src/prisma/db.ts")
-const eleuthiaEdenPath = resolve(import.meta.dir, "../../src/utils/eleuthia-eden.ts")
-
-mock.module(dbModulePath, () => ({
-  contract: {},
-  db: {
-    orm: {
-      config: mockDb.config,
-      vault_ciphers: mockDb.vault_ciphers,
-      pin_lockouts: mockDb.pin_lockouts,
-      passkey_challenges: mockDb.passkey_challenges,
-      user_settings: mockDb.user_settings,
-    },
-    raw: {
-      collection(name: keyof typeof mockDb) {
-        return {
-          aggregate(pipeline: Array<Record<string, unknown>>) {
-            return {
-              build() {
-                return { collection: name, pipeline }
-              },
-            }
-          },
-        }
-      },
-    },
-    async runtime() {
-      return {
-        async *query(plan: { collection: keyof typeof mockDb; pipeline: Array<Record<string, unknown>> }) {
-          const table = mockDb[plan.collection]
-          if (!table || typeof table === "function") return
-          let items = [...table.rows]
-          for (const stage of plan.pipeline) {
-            if ("$match" in stage && stage.$match && typeof stage.$match === "object") {
-              const matchObj = stage.$match as Record<string, unknown>
-              items = items.filter((row) => matchesExpr(row, matchObj))
-            } else if ("$count" in stage && typeof stage.$count === "string") {
-              if (items.length === 0) return
-              yield { [stage.$count]: items.length }
-              return
-            }
-          }
-          for (const item of items) yield item
+export async function setupAccountFor(token: string) {
+    const { data, error, status } = await api.account.setup.post(
+        {
+            kdfParams: VALID_KDF_PARAMS,
+            clientAuthHash: VALID_AUTH_HASH,
+            protectedSymmetricKey: VALID_TYPE2,
+            publicKey: VALID_SPKI,
+            protectedPrivateKey: VALID_TYPE2,
+            personalVault: {
+                encryptedMeta: VALID_TYPE2,
+                wrappedVaultKey: VALID_TYPE2,
+            },
         },
-      }
-    },
-  },
-}))
-
-mock.module(eleuthiaEdenPath, () => ({
-  eleuthiaServer: {
-    eleuthia: {
-      auth: {
-        verify: {
-          async post(body: { token?: string; appId?: string }, opts?: { headers?: Record<string, string> }) {
-            mockEleuthia.verifyCalls.push({ body, headers: opts?.headers })
-            if (mockEleuthia.verifyBehavior === "throw") {
-              throw new Error("Eleuthia unreachable")
-            }
-            if (mockEleuthia.verifyBehavior === "invalid") {
-              return { data: { valid: false, user: null }, error: null }
-            }
-            if (body.token === TOKEN_A) {
-              return { data: { valid: true, user: USER_A, sessionId: "sess-a" }, error: null }
-            }
-            if (body.token === TOKEN_B) {
-              return { data: { valid: true, user: USER_B, sessionId: "sess-b" }, error: null }
-            }
-            return { data: { valid: false, user: null }, error: null }
-          },
-        },
-        login: {
-          async post(body: { username?: string; password?: string }) {
-            mockEleuthia.loginCalls.push({ body })
-            const expected = body.username ? mockEleuthia.loginValidPasswords[body.username] : undefined
-            if (expected && body.password === expected) {
-              return { data: { accessToken: `verify-tok-${body.username}` }, error: null }
-            }
-            return { data: null, error: { status: 401, value: { error: "Invalid credentials" } } }
-          },
-        },
-        logout: {
-          async post(_body: unknown, opts?: { headers?: Record<string, string> }) {
-            mockEleuthia.logoutCalls.push({ headers: opts?.headers })
-            if (mockEleuthia.logoutThrow) {
-              throw new Error("Eleuthia unreachable")
-            }
-            return mockEleuthia.logoutResult
-          },
-        },
-      },
-      encryption: {
-        "pqe-key": {
-          async get() {
-            if (mockEleuthia.pqeGetThrow) {
-              throw new Error("Eleuthia unreachable")
-            }
-            return mockEleuthia.pqeGetResult
-          },
-          async put(body: unknown, opts?: { headers?: Record<string, string> }) {
-            mockEleuthia.pqePutCalls.push({ body, headers: opts?.headers })
-            if (mockEleuthia.pqePutThrow) {
-              throw new Error("Eleuthia unreachable")
-            }
-            return mockEleuthia.pqePutResult
-          },
-        },
-      },
-    },
-  },
-}))
-
-const appMod = await import("../../src/app")
-export const app = appMod.app
-
-let ipCounter = 1
-function nextTestIp(): string {
-  const n = ipCounter++
-  const o2 = (n >> 16) & 255
-  const o3 = (n >> 8) & 255
-  const o4 = n & 255
-  return `10.${o2}.${o3}.${o4}`
-}
-
-export interface RequestOptions {
-  method?: string
-  token?: string | null
-  cookie?: string
-  body?: unknown
-  headers?: Record<string, string>
-}
-
-export async function req(path: string, opts: RequestOptions = {}): Promise<Response> {
-  const headers: Record<string, string> = {
-    "x-forwarded-for": nextTestIp(),
-    ...(opts.headers ?? {}),
-  }
-  if (opts.token) {
-    headers.authorization = `Bearer ${opts.token}`
-  }
-  if (opts.cookie) {
-    headers.cookie = opts.cookie
-  }
-  const hasBody = opts.body !== undefined
-  if (hasBody && !headers["content-type"]) {
-    headers["content-type"] = "application/json"
-  }
-  return app.handle(
-    new Request(`http://localhost${path}`, {
-      method: opts.method ?? "GET",
-      headers,
-      body: hasBody ? JSON.stringify(opts.body) : undefined,
-    })
-  )
+        { headers: authHeaders(token) },
+    )
+    if (error || status !== 201) {
+        throw new Error(`setupAccountFor failed: ${status} ${JSON.stringify(error)}`)
+    }
+    return data as {
+        initialized: boolean
+        keyVersion: number
+        personalVaultId: string
+        publicKey: string
+        protectedSymmetricKey: string
+        protectedPrivateKey: string
+    }
 }

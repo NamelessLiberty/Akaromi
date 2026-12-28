@@ -2,22 +2,20 @@
   "name": "@NamelessLiberty/akaromi-next",
   "version": "0.1.0",
   "private": true,
+  "description": "Zero-knowledge end-to-end encrypted password manager UI",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@NamelessLiberty/akaromi-lib": "workspace:*",
-    "@NamelessLiberty/eleuthia-lib": "workspace:*",
-    "@NamelessLiberty/hephaestus": "github:NamelessLiberty/Hephaestus",
-    "@noble/hashes": "^2.5.1",
-    "@noble/post-quantum": "^0.8.1",
-    "@simplewebauthn/browser": "^14.2.0",
-    "fflate": "^0.8.4",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@NamelessLiberty/hephaestus": "github:NamelessLiberty/Hephaestus",
+    "@NamelessLiberty/eleuthia-lib": "workspace:*",
+    "@NamelessLiberty/akaromi-lib": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -36,6 +34,5 @@
   "trustedDependencies": [
     "sharp",
     "unrs-resolver"
-  ],
-  "description": "Self hosted end-to-end encrypted password manager"
+  ]
 }

@@ -1,10 +1,13 @@
-import type { Metadata } from "next"
-import { VaultWorkspace } from "@NamelessLiberty/akaromi-lib"
+import { Suspense } from "react"
+import { VaultGate } from "../../components/VaultGate"
+import { VaultWorkspace } from "../../components/VaultWorkspace"
 
-export const metadata: Metadata = {
-  title: "Vault",
-}
-
-export default function VaultAllPage() {
-  return <VaultWorkspace filter="all" />
+export default function VaultPage() {
+  return (
+    <VaultGate>
+      <Suspense>
+        <VaultWorkspace />
+      </Suspense>
+    </VaultGate>
+  )
 }

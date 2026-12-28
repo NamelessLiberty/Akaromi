@@ -1,55 +1,55 @@
-import { readFileSync } from "node:fs"
 import { Suspense } from "react"
 import type { Metadata } from "next"
 import { AppMenu, UserMenu } from "@NamelessLiberty/eleuthia-lib/react"
-import { AppProviders } from "../components/app-providers"
 import { AppSidebar, AppSidebarProvider, LanguageProvider, SidebarInset, ThemeProvider } from "@NamelessLiberty/hephaestus"
+import { AppProviders } from "../components/app-providers"
+import { AkaromiSidebarSync } from "../components/AkaromiSidebarSync"
+import { publicAppConfig } from "../config/app"
 import { sidebarConfig } from "../config/sidebar"
 import "./globals.css"
 
-const appConfig = JSON.parse(readFileSync("../akaromi.json", "utf-8")) as {
-  next: { port: number }
-}
-
 export const metadata: Metadata = {
-  metadataBase: new URL("http://localhost:" + appConfig.next.port),
+  metadataBase: new URL(`http://localhost:${publicAppConfig.next.port}`),
   title: {
-    default: "Akaromi",
-    template: "Akaromi | %s",
+    default: publicAppConfig.name,
+    template: `${publicAppConfig.name} | %s`,
   },
-  description: "Self hosted end-to-end encrypted password manager",
-  applicationName: "Akaromi",
-  manifest: "/site.webmanifest",
+  description: publicAppConfig.description,
+  applicationName: publicAppConfig.name,
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-icon.png",
   },
   openGraph: {
-    title: "Akaromi",
-    description: "Self hosted end-to-end encrypted password manager",
+    title: publicAppConfig.name,
+    description: publicAppConfig.description,
     type: "website",
-    images: [{ url: "/logo.png", width: 512, height: 512, alt: "Akaromi" }],
-  },
-  twitter: {
-    card: "summary",
-    title: "Akaromi",
-    description: "Self hosted end-to-end encrypted password manager",
-    images: ["/logo.png"],
+    images: [{ url: "/logo.png", width: 512, height: 512, alt: publicAppConfig.name }],
   },
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="amoled" suppressHydrationWarning className="h-full font-sans antialiased">
-      <body className="flex min-h-full flex-col">
-        <ThemeProvider>
-          <LanguageProvider>
-            <AppProviders isDev={process.env.BUN_ENV === "development"}>
+    <html
+      lang={publicAppConfig.ui.defaultLocale}
+      data-theme={publicAppConfig.ui.defaultTheme}
+      suppressHydrationWarning
+      className="h-full font-sans antialiased"
+    >
+      <body className="flex min-h-full w-full flex-col">
+        <ThemeProvider defaultTheme={publicAppConfig.ui.defaultTheme}>
+          <LanguageProvider defaultLocale={publicAppConfig.ui.defaultLocale}>
+            <AppProviders isDev={(process.env.BUN_ENV ?? process.env.NODE_ENV) === "development"}>
               <AppSidebarProvider initialConfig={sidebarConfig}>
+                <AkaromiSidebarSync />
                 <Suspense>
-                  <AppSidebar header={<AppMenu currentAppId="akaromi" />} footer={<UserMenu />} hiddenRoutes={["/login", "/register", "/oauth"]} />
+                  <AppSidebar
+                    header={<AppMenu currentAppId={publicAppConfig.id} />}
+                    footer={<UserMenu />}
+                    hiddenRoutes={publicAppConfig.ui.hiddenSidebarRoutes}
+                  />
                 </Suspense>
-                <SidebarInset className="min-h-0 flex w-full flex-1 flex-col overflow-hidden">{children}</SidebarInset>
+                <SidebarInset className="min-w-0 w-full flex-1">{children}</SidebarInset>
               </AppSidebarProvider>
             </AppProviders>
           </LanguageProvider>

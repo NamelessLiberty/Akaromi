@@ -1,0 +1,1872 @@
+{
+  "formatVersion": 1,
+  "targetFamily": "mongo",
+  "target": "mongo",
+  "profileHash": "67feb08173c52ded68d78fc12ab21d028c4bb9a0b90d162f518e67a8bad4c589",
+  "roots": {
+    "akaromi_accounts": {
+      "model": "AkaromiAccount",
+      "namespace": "unbound"
+    },
+    "config": {
+      "model": "AppConfig",
+      "namespace": "unbound"
+    },
+    "passkey_challenges": {
+      "model": "PasskeyChallenge",
+      "namespace": "unbound"
+    },
+    "user_cipher_meta": {
+      "model": "UserCipherMeta",
+      "namespace": "unbound"
+    },
+    "user_settings": {
+      "model": "UserSettings",
+      "namespace": "unbound"
+    },
+    "vault_ciphers": {
+      "model": "VaultCipher",
+      "namespace": "unbound"
+    },
+    "vault_folders": {
+      "model": "VaultFolder",
+      "namespace": "unbound"
+    },
+    "vault_members": {
+      "model": "VaultMember",
+      "namespace": "unbound"
+    },
+    "vaults": {
+      "model": "Vault",
+      "namespace": "unbound"
+    }
+  },
+  "domain": {
+    "namespaces": {
+      "unbound": {
+        "models": {
+          "AkaromiAccount": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "kdfIterations": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "kdfMemoryMb": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "kdfParallelism": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "kdfSalt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "kdfType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "keyVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "masterPasswordHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "masterPasswordSalt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "personalVaultId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "protectedPrivateKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "protectedSymmetricKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "rotatedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "akaromi_accounts",
+              "fields": {
+                "createdAt": {
+                  "field": "createdAt"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "kdfIterations": {
+                  "field": "kdfIterations"
+                },
+                "kdfMemoryMb": {
+                  "field": "kdfMemoryMb"
+                },
+                "kdfParallelism": {
+                  "field": "kdfParallelism"
+                },
+                "kdfSalt": {
+                  "field": "kdfSalt"
+                },
+                "kdfType": {
+                  "field": "kdfType"
+                },
+                "keyVersion": {
+                  "field": "keyVersion"
+                },
+                "masterPasswordHash": {
+                  "field": "masterPasswordHash"
+                },
+                "masterPasswordSalt": {
+                  "field": "masterPasswordSalt"
+                },
+                "personalVaultId": {
+                  "field": "personalVaultId"
+                },
+                "protectedPrivateKey": {
+                  "field": "protectedPrivateKey"
+                },
+                "protectedSymmetricKey": {
+                  "field": "protectedSymmetricKey"
+                },
+                "publicKey": {
+                  "field": "publicKey"
+                },
+                "rotatedAt": {
+                  "field": "rotatedAt"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                },
+                "userId": {
+                  "field": "userId"
+                }
+              }
+            }
+          },
+          "AppConfig": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "settings": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "config",
+              "fields": {
+                "id": {
+                  "field": "_id"
+                },
+                "settings": {
+                  "field": "settings"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                }
+              }
+            }
+          },
+          "PasskeyChallenge": {
+            "fields": {
+              "allowCredentials": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "challenge": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "cipherId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "passkey_challenges",
+              "fields": {
+                "allowCredentials": {
+                  "field": "allowCredentials"
+                },
+                "challenge": {
+                  "field": "challenge"
+                },
+                "cipherId": {
+                  "field": "cipherId"
+                },
+                "createdAt": {
+                  "field": "createdAt"
+                },
+                "expiresAt": {
+                  "field": "expiresAt"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "type": {
+                  "field": "type"
+                },
+                "userId": {
+                  "field": "userId"
+                }
+              }
+            }
+          },
+          "UserCipherMeta": {
+            "fields": {
+              "cipherId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "favorite": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastUsedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "pinned": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "vaultId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "user_cipher_meta",
+              "fields": {
+                "cipherId": {
+                  "field": "cipherId"
+                },
+                "favorite": {
+                  "field": "favorite"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "lastUsedAt": {
+                  "field": "lastUsedAt"
+                },
+                "pinned": {
+                  "field": "pinned"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                },
+                "userId": {
+                  "field": "userId"
+                },
+                "vaultId": {
+                  "field": "vaultId"
+                }
+              }
+            }
+          },
+          "UserSettings": {
+            "fields": {
+              "autoLockMinutes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "clipboardTimeoutSeconds": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "defaultVaultId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "lockOnHidden": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "user_settings",
+              "fields": {
+                "autoLockMinutes": {
+                  "field": "autoLockMinutes"
+                },
+                "clipboardTimeoutSeconds": {
+                  "field": "clipboardTimeoutSeconds"
+                },
+                "defaultVaultId": {
+                  "field": "defaultVaultId"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "lockOnHidden": {
+                  "field": "lockOnHidden"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                },
+                "userId": {
+                  "field": "userId"
+                }
+              }
+            }
+          },
+          "Vault": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "encryptedMeta": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "isPersonal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "keyVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "ownerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "vaults",
+              "fields": {
+                "createdAt": {
+                  "field": "createdAt"
+                },
+                "encryptedMeta": {
+                  "field": "encryptedMeta"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "isPersonal": {
+                  "field": "isPersonal"
+                },
+                "keyVersion": {
+                  "field": "keyVersion"
+                },
+                "ownerId": {
+                  "field": "ownerId"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                }
+              }
+            }
+          },
+          "VaultCipher": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdByUserId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "encryptedPayload": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "folderId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "keyVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "revision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedByUserId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "vaultId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "wrappedItemKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "vault_ciphers",
+              "fields": {
+                "createdAt": {
+                  "field": "createdAt"
+                },
+                "createdByUserId": {
+                  "field": "createdByUserId"
+                },
+                "deletedAt": {
+                  "field": "deletedAt"
+                },
+                "encryptedPayload": {
+                  "field": "encryptedPayload"
+                },
+                "folderId": {
+                  "field": "folderId"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "keyVersion": {
+                  "field": "keyVersion"
+                },
+                "revision": {
+                  "field": "revision"
+                },
+                "type": {
+                  "field": "type"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                },
+                "updatedByUserId": {
+                  "field": "updatedByUserId"
+                },
+                "vaultId": {
+                  "field": "vaultId"
+                },
+                "wrappedItemKey": {
+                  "field": "wrappedItemKey"
+                }
+              }
+            }
+          },
+          "VaultFolder": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "encryptedName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "keyVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "parentId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "sortOrder": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "vaultId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "vault_folders",
+              "fields": {
+                "createdAt": {
+                  "field": "createdAt"
+                },
+                "encryptedName": {
+                  "field": "encryptedName"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "keyVersion": {
+                  "field": "keyVersion"
+                },
+                "parentId": {
+                  "field": "parentId"
+                },
+                "sortOrder": {
+                  "field": "sortOrder"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                },
+                "vaultId": {
+                  "field": "vaultId"
+                }
+              }
+            }
+          },
+          "VaultMember": {
+            "fields": {
+              "acceptedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "customMessage": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "invitedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "invitedByUserId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "keyVersion": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "role": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "vaultId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "wrappedVaultKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "vault_members",
+              "fields": {
+                "acceptedAt": {
+                  "field": "acceptedAt"
+                },
+                "customMessage": {
+                  "field": "customMessage"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "invitedAt": {
+                  "field": "invitedAt"
+                },
+                "invitedByUserId": {
+                  "field": "invitedByUserId"
+                },
+                "keyVersion": {
+                  "field": "keyVersion"
+                },
+                "role": {
+                  "field": "role"
+                },
+                "status": {
+                  "field": "status"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                },
+                "userId": {
+                  "field": "userId"
+                },
+                "vaultId": {
+                  "field": "vaultId"
+                },
+                "wrappedVaultKey": {
+                  "field": "wrappedVaultKey"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "storage": {
+    "namespaces": {
+      "unbound": {
+        "entries": {
+          "collection": {
+            "akaromi_accounts": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1",
+                  "unique": true
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "kdfIterations": {
+                      "bsonType": "int"
+                    },
+                    "kdfMemoryMb": {
+                      "bsonType": [
+                        "null",
+                        "int"
+                      ]
+                    },
+                    "kdfParallelism": {
+                      "bsonType": [
+                        "null",
+                        "int"
+                      ]
+                    },
+                    "kdfSalt": {
+                      "bsonType": "string"
+                    },
+                    "kdfType": {
+                      "bsonType": "string"
+                    },
+                    "keyVersion": {
+                      "bsonType": "int"
+                    },
+                    "masterPasswordHash": {
+                      "bsonType": "string"
+                    },
+                    "masterPasswordSalt": {
+                      "bsonType": "string"
+                    },
+                    "personalVaultId": {
+                      "bsonType": "string"
+                    },
+                    "protectedPrivateKey": {
+                      "bsonType": "string"
+                    },
+                    "protectedSymmetricKey": {
+                      "bsonType": "string"
+                    },
+                    "publicKey": {
+                      "bsonType": "string"
+                    },
+                    "rotatedAt": {
+                      "bsonType": [
+                        "null",
+                        "date"
+                      ]
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    },
+                    "userId": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "createdAt",
+                    "kdfIterations",
+                    "kdfSalt",
+                    "kdfType",
+                    "keyVersion",
+                    "masterPasswordHash",
+                    "masterPasswordSalt",
+                    "personalVaultId",
+                    "protectedPrivateKey",
+                    "protectedSymmetricKey",
+                    "publicKey",
+                    "updatedAt",
+                    "userId"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "config": {
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "settings": {
+                      "bsonType": [
+                        "object",
+                        "array",
+                        "string",
+                        "double",
+                        "int",
+                        "long",
+                        "bool",
+                        "null"
+                      ]
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "updatedAt"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "passkey_challenges": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "expiresAt"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "expiresAt_1"
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1"
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "allowCredentials": {
+                      "bsonType": "array",
+                      "items": {
+                        "bsonType": "string"
+                      }
+                    },
+                    "challenge": {
+                      "bsonType": "string"
+                    },
+                    "cipherId": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "expiresAt": {
+                      "bsonType": "date"
+                    },
+                    "type": {
+                      "bsonType": "string"
+                    },
+                    "userId": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "allowCredentials",
+                    "challenge",
+                    "createdAt",
+                    "expiresAt",
+                    "type",
+                    "userId"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "user_cipher_meta": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "cipherId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1_cipherId_1",
+                  "unique": true
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "vaultId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1_vaultId_1"
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "cipherId": {
+                      "bsonType": "string"
+                    },
+                    "favorite": {
+                      "bsonType": "bool"
+                    },
+                    "lastUsedAt": {
+                      "bsonType": [
+                        "null",
+                        "date"
+                      ]
+                    },
+                    "pinned": {
+                      "bsonType": "bool"
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    },
+                    "userId": {
+                      "bsonType": "string"
+                    },
+                    "vaultId": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "cipherId",
+                    "favorite",
+                    "pinned",
+                    "updatedAt",
+                    "userId",
+                    "vaultId"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "user_settings": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1",
+                  "unique": true
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "autoLockMinutes": {
+                      "bsonType": "int"
+                    },
+                    "clipboardTimeoutSeconds": {
+                      "bsonType": "int"
+                    },
+                    "defaultVaultId": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "lockOnHidden": {
+                      "bsonType": "bool"
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    },
+                    "userId": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "autoLockMinutes",
+                    "clipboardTimeoutSeconds",
+                    "lockOnHidden",
+                    "updatedAt",
+                    "userId"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "vault_ciphers": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "deletedAt"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "deletedAt_1"
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "vaultId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "deletedAt"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "vaultId_1_deletedAt_1"
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "vaultId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "folderId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "vaultId_1_folderId_1"
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "createdByUserId": {
+                      "bsonType": "string"
+                    },
+                    "deletedAt": {
+                      "bsonType": [
+                        "null",
+                        "date"
+                      ]
+                    },
+                    "encryptedPayload": {
+                      "bsonType": "string"
+                    },
+                    "folderId": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "keyVersion": {
+                      "bsonType": "int"
+                    },
+                    "revision": {
+                      "bsonType": "int"
+                    },
+                    "type": {
+                      "bsonType": "string"
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    },
+                    "updatedByUserId": {
+                      "bsonType": "string"
+                    },
+                    "vaultId": {
+                      "bsonType": "string"
+                    },
+                    "wrappedItemKey": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "createdAt",
+                    "createdByUserId",
+                    "encryptedPayload",
+                    "keyVersion",
+                    "revision",
+                    "type",
+                    "updatedAt",
+                    "updatedByUserId",
+                    "vaultId",
+                    "wrappedItemKey"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "vault_folders": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "vaultId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "vaultId_1"
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "vaultId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "parentId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "vaultId_1_parentId_1"
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "encryptedName": {
+                      "bsonType": "string"
+                    },
+                    "keyVersion": {
+                      "bsonType": "int"
+                    },
+                    "parentId": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "sortOrder": {
+                      "bsonType": "int"
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    },
+                    "vaultId": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "createdAt",
+                    "encryptedName",
+                    "keyVersion",
+                    "sortOrder",
+                    "updatedAt",
+                    "vaultId"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "vault_members": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "status"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1_status_1"
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "vaultId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "status"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "vaultId_1_status_1"
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "vaultId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "vaultId_1_userId_1",
+                  "unique": true
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "acceptedAt": {
+                      "bsonType": [
+                        "null",
+                        "date"
+                      ]
+                    },
+                    "customMessage": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "invitedAt": {
+                      "bsonType": "date"
+                    },
+                    "invitedByUserId": {
+                      "bsonType": "string"
+                    },
+                    "keyVersion": {
+                      "bsonType": [
+                        "null",
+                        "int"
+                      ]
+                    },
+                    "role": {
+                      "bsonType": "string"
+                    },
+                    "status": {
+                      "bsonType": "string"
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    },
+                    "userId": {
+                      "bsonType": "string"
+                    },
+                    "vaultId": {
+                      "bsonType": "string"
+                    },
+                    "wrappedVaultKey": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "invitedAt",
+                    "invitedByUserId",
+                    "role",
+                    "status",
+                    "updatedAt",
+                    "userId",
+                    "vaultId"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "vaults": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "ownerId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "ownerId_1"
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "encryptedMeta": {
+                      "bsonType": "string"
+                    },
+                    "isPersonal": {
+                      "bsonType": "bool"
+                    },
+                    "keyVersion": {
+                      "bsonType": "int"
+                    },
+                    "ownerId": {
+                      "bsonType": "string"
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "createdAt",
+                    "encryptedMeta",
+                    "isPersonal",
+                    "keyVersion",
+                    "ownerId",
+                    "updatedAt"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            }
+          }
+        },
+        "id": "unbound",
+        "kind": "mongo-database"
+      }
+    },
+    "storageHash": "cffcebdf88d7b5fc9305fc5b98ff5f7215b4777cdbf3b1ebc686274fa0b638c5"
+  },
+  "execution": {
+    "executionHash": "816120960e6f2545f2ebde53931c470a36504d868d37244a05f00030c3f46dc6",
+    "mutations": {
+      "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "akaromi_accounts",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "akaromi_accounts",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "config",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "passkey_challenges",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "user_cipher_meta",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "user_settings",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "vault_ciphers",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "vault_ciphers",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "vault_folders",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "vault_folders",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "vault_members",
+            "field": "invitedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "vault_members",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "vaults",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "vaults",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        }
+      ]
+    }
+  },
+  "requiredCapabilities": [],
+  "extensions": {},
+  "meta": {},
+  "_generated": {
+    "warning": "⚠️  GENERATED FILE - DO NOT EDIT",
+    "message": "This file is automatically generated by \"prisma contract emit\".",
+    "regenerate": "To regenerate, run: prisma contract emit"
+  }
+}

@@ -1,7 +1,28 @@
 import type { NextConfig } from "next"
 import appConfig from "../akaromi.json"
 
-const elysiaUrl = "http://localhost:" + appConfig.elysia.port
+const elysiaUrl = `http://localhost:${appConfig.elysia.port}`
+
+const publicAppConfig = {
+  id: appConfig.id,
+  name: appConfig.name,
+  shortName: appConfig.shortName,
+  version: appConfig.version,
+  description: appConfig.description,
+  gradient: appConfig.gradient,
+  next: { port: appConfig.next.port },
+  elysia: { port: appConfig.elysia.port },
+  ui: {
+    defaultTheme: appConfig.ui.defaultTheme,
+    defaultLocale: appConfig.ui.defaultLocale,
+    hiddenSidebarRoutes: [...appConfig.ui.hiddenSidebarRoutes],
+    manifest: {
+      display: appConfig.ui.manifest.display,
+      themeColor: appConfig.ui.manifest.themeColor,
+      backgroundColor: appConfig.ui.manifest.backgroundColor,
+    },
+  },
+}
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -10,6 +31,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  env: {
+    NEXT_PUBLIC_APP_CONFIG: JSON.stringify(publicAppConfig),
+  },
   experimental: {
     optimizePackageImports: ["@NamelessLiberty/hephaestus", "@NamelessLiberty/eleuthia-lib"],
   },
@@ -34,7 +58,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/elysia/:path*",
-        destination: elysiaUrl + "/:path*",
+        destination: `${elysiaUrl}/:path*`,
       },
     ]
   },

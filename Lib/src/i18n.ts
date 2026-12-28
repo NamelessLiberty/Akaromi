@@ -2,14 +2,20 @@
 
 import { createNamespaceI18n } from "@NamelessLiberty/hephaestus"
 import enLocale from "../locales/en.json"
+import { appMeta } from "./config"
 
-export const akaromiI18n = createNamespaceI18n({
-  namespace: "akaromi",
-  defaultMessages: enLocale.akaromi,
+const defaultMessages =
+  (enLocale as Record<string, Record<string, unknown>>)[appMeta.id] ??
+  Object.values(enLocale as Record<string, Record<string, unknown>>)[0] ??
+  {}
+
+export const appI18n = createNamespaceI18n({
+  namespace: appMeta.id,
+  defaultMessages: defaultMessages as (typeof enLocale)["akaromi"],
   loaders: {
     apc: () => import("../locales/apc.json"),
-    "ar-EG": () => import("../locales/ar-EG.json"),
     ar: () => import("../locales/ar.json"),
+    "ar-EG": () => import("../locales/ar-EG.json"),
     be: () => import("../locales/be.json"),
     bg: () => import("../locales/bg.json"),
     bho: () => import("../locales/bho.json"),
@@ -20,10 +26,10 @@ export const akaromiI18n = createNamespaceI18n({
     da: () => import("../locales/da.json"),
     de: () => import("../locales/de.json"),
     el: () => import("../locales/el.json"),
+    en: () => import("../locales/en.json"),
     "en-AU": () => import("../locales/en-AU.json"),
     "en-GB": () => import("../locales/en-GB.json"),
     "en-US": () => import("../locales/en-US.json"),
-    en: () => import("../locales/en.json"),
     eo: () => import("../locales/eo.json"),
     es: () => import("../locales/es.json"),
     fa: () => import("../locales/fa.json"),
@@ -62,4 +68,4 @@ export const akaromiI18n = createNamespaceI18n({
   },
 })
 
-export const useAkaromiI18n = akaromiI18n.useI18n
+export const useAppI18n = appI18n.useI18n

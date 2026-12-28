@@ -4,6 +4,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      additional_contexts:
+        shared: ../packages/shared
+        eleuthia-lib: ../Eleuthia/Lib
+        hephaestus: ../Hephaestus
     env_file:
       - Elysia/.env
     volumes:

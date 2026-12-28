@@ -1,0 +1,142 @@
+// use prisma-8
+
+model AppConfig {
+  id        String   @id @map("_id")
+  settings  Json?
+  updatedAt DateTime @onCreate(now())
+
+  @@map("config")
+}
+
+model AkaromiAccount {
+  id                    String    @id @map("_id")
+  userId                String    @unique
+  kdfType               String
+  kdfIterations         Int
+  kdfMemoryMb           Int?
+  kdfParallelism        Int?
+  kdfSalt               String
+  masterPasswordHash    String
+  masterPasswordSalt    String
+  protectedSymmetricKey String
+  publicKey             String
+  protectedPrivateKey   String
+  keyVersion            Int
+  personalVaultId       String
+  rotatedAt             DateTime?
+  createdAt             DateTime  @onCreate(now())
+  updatedAt             DateTime  @onCreate(now())
+
+  @@map("akaromi_accounts")
+}
+
+model Vault {
+  id            String   @id @map("_id")
+  ownerId       String
+  isPersonal    Boolean
+  encryptedMeta String
+  keyVersion    Int
+  createdAt     DateTime @onCreate(now())
+  updatedAt     DateTime @onCreate(now())
+
+  @@index([ownerId])
+  @@map("vaults")
+}
+
+model VaultMember {
+  id              String    @id @map("_id")
+  vaultId         String
+  userId          String
+  invitedByUserId String
+  role            String
+  status          String
+  wrappedVaultKey String?
+  keyVersion      Int?
+  customMessage   String?
+  invitedAt       DateTime  @onCreate(now())
+  acceptedAt      DateTime?
+  updatedAt       DateTime  @onCreate(now())
+
+  @@unique([vaultId, userId])
+  @@index([userId, status])
+  @@index([vaultId, status])
+  @@map("vault_members")
+}
+
+model VaultFolder {
+  id            String   @id @map("_id")
+  vaultId       String
+  parentId      String?
+  encryptedName String
+  sortOrder     Int
+  keyVersion    Int
+  createdAt     DateTime @onCreate(now())
+  updatedAt     DateTime @onCreate(now())
+
+  @@index([vaultId])
+  @@index([vaultId, parentId])
+  @@map("vault_folders")
+}
+
+model VaultCipher {
+  id               String    @id @map("_id")
+  vaultId          String
+  folderId         String?
+  type             String
+  wrappedItemKey   String
+  encryptedPayload String
+  keyVersion       Int
+  revision         Int
+  createdByUserId  String
+  updatedByUserId  String
+  deletedAt        DateTime?
+  createdAt        DateTime  @onCreate(now())
+  updatedAt        DateTime  @onCreate(now())
+
+  @@index([vaultId, deletedAt])
+  @@index([vaultId, folderId])
+  @@index([deletedAt])
+  @@map("vault_ciphers")
+}
+
+model UserCipherMeta {
+  id         String    @id @map("_id")
+  userId     String
+  cipherId   String
+  vaultId    String
+  favorite   Boolean
+  pinned     Boolean
+  lastUsedAt DateTime?
+  updatedAt  DateTime  @onCreate(now())
+
+  @@unique([userId, cipherId])
+  @@index([userId, vaultId])
+  @@map("user_cipher_meta")
+}
+
+model PasskeyChallenge {
+  id               String   @id @map("_id")
+  userId           String
+  cipherId         String?
+  challenge        String
+  type             String
+  allowCredentials String[]
+  expiresAt        DateTime
+  createdAt        DateTime @onCreate(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("passkey_challenges")
+}
+
+model UserSettings {
+  id                      String   @id @map("_id")
+  userId                  String   @unique
+  autoLockMinutes         Int
+  lockOnHidden            Boolean
+  clipboardTimeoutSeconds Int
+  defaultVaultId          String?
+  updatedAt               DateTime @onCreate(now())
+
+  @@map("user_settings")
+}

@@ -1,501 +1,553 @@
-import { MongoFieldFilter } from "@prisma/orm-mongo/query-ast/execution"
 import { Elysia, t } from "elysia"
+import { db } from "../../libs/prisma/db.ts"
+import { sessionPlugin } from "../../libs/session.ts"
 import {
-  CIPHER_TYPES,
-  DEFAULT_ENVELOPE_VERSION,
-  DEFAULT_LIST_LIMIT,
-  DEFAULT_PQE_ALGORITHM,
-  HTTP_BAD_REQUEST,
-  HTTP_CONFLICT,
-  HTTP_CREATED,
-  HTTP_FORBIDDEN,
-  HTTP_NOT_FOUND,
-  HTTP_PAYLOAD_TOO_LARGE,
-  MAX_CIPHER_DATA_BYTES,
-  MAX_CIPHERS_PER_USER,
-  MAX_CIPHER_TITLE_BYTES,
-  MAX_IMPORT_BATCH_SIZE,
-  MAX_LIST_LIMIT,
-  REPROMPT_TYPES,
-} from "../../constants"
-import { akaromiAuthPlugin } from "../../plugins/auth"
-import { db } from "../../prisma/db"
-import { generateUuid, normalizeByteLength, problemResponse } from "../../utils/security"
+    canWriteVault,
+    CIPHER_TYPES,
+    generateId,
+    isValidEncString,
+    MAX_CIPHER_BATCH_SIZE,
+    TRASH_RETENTION_MS,
+    type VaultCipherType,
+} from "../../libs/security.ts"
 
-const cipherTypeSchema = t.Union(CIPHER_TYPES.map((v) => t.Literal(v)))
-const repromptSchema = t.Union(REPROMPT_TYPES.map((v) => t.Literal(v)))
+const CipherTypeSchema = t.Union([
+    t.Literal("LOGIN"),
+    t.Literal("NOTE"),
+    t.Literal("CARD"),
+    t.Literal("KEY"),
+    t.Literal("IDENTITY"),
+])
 
-const NON_NEGATIVE_INT_RE = /^\d+$/
+/**
+ * Purges soft-deleted vault ciphers older than 30 days.
+ */
+export async function purgeExpiredTrash(): Promise<number> {
+    if (!db) return 0
+    const cutoff = Date.now() - TRASH_RETENTION_MS
+    const allDeleted = await db.orm.vault_ciphers.all()
+    const expired = allDeleted.filter(
+        (c) => c.deletedAt && c.deletedAt.getTime() < cutoff,
+    )
+    if (expired.length === 0) return 0
 
-export function parsePaginationQuery(limitRaw?: string, offsetRaw?: string): { ok: true; limit: number; offset: number } | { ok: false; detail: string } {
-  let limit = DEFAULT_LIST_LIMIT
-  if (limitRaw !== undefined) {
-    if (!NON_NEGATIVE_INT_RE.test(limitRaw)) {
-      return { ok: false, detail: `Query parameter 'limit' must be an integer between 1 and ${MAX_LIST_LIMIT}.` }
+    for (const c of expired) {
+        const metas = await db.orm.user_cipher_meta.where({ cipherId: c.id }).all()
+        await Promise.all([
+            ...metas.map((m) => db.orm.user_cipher_meta.where({ id: m.id }).deleteFirst()),
+            db.orm.vault_ciphers.where({ id: c.id }).deleteFirst(),
+        ])
     }
-    limit = Number(limitRaw)
-    if (!Number.isSafeInteger(limit) || limit < 1 || limit > MAX_LIST_LIMIT) {
-      return { ok: false, detail: `Query parameter 'limit' must be between 1 and ${MAX_LIST_LIMIT}.` }
-    }
-  }
-
-  let offset = 0
-  if (offsetRaw !== undefined) {
-    if (!NON_NEGATIVE_INT_RE.test(offsetRaw)) {
-      return { ok: false, detail: "Query parameter 'offset' must be a non-negative integer." }
-    }
-    offset = Number(offsetRaw)
-    if (!Number.isSafeInteger(offset) || offset < 0) {
-      return { ok: false, detail: "Query parameter 'offset' must be a non-negative integer." }
-    }
-  }
-
-  return { ok: true, limit, offset }
+    return expired.length
 }
 
-export async function countUserCiphers(userId: string): Promise<number> {
-  const plan = db.raw
-    .collection("vault_ciphers")
-    .aggregate<{ count: number }>([{ $match: { userId } }, { $count: "count" }])
-    .build()
-  const runtime = await db.runtime()
-  for await (const row of runtime.query(plan)) {
-    return typeof row.count === "number" ? row.count : 0
-  }
-  return 0
-}
-
-export interface SerializedCipher {
-  id: string
-  type: string
-  favorite: boolean
-  reprompt: string
-  encryptedTitle: string
-  encryptedData: string
-  algorithm: string
-  envelopeVersion: number
-  deletedAt: string | null
-  lastUsedAt: string | null
-  createdAt: string
-  updatedAt: string
-}
-
-export function serializeCipher(row: {
-  id: string
-  type: string
-  favorite: boolean
-  reprompt: string
-  encryptedTitle: string
-  encryptedData: string
-  algorithm: string
-  envelopeVersion: number
-  deletedAt: Date | null
-  lastUsedAt: Date | null
-  createdAt: Date
-  updatedAt: Date
-}): SerializedCipher {
-  return {
-    id: row.id,
-    type: row.type,
-    favorite: row.favorite,
-    reprompt: row.reprompt,
-    encryptedTitle: row.encryptedTitle,
-    encryptedData: row.encryptedData,
-    algorithm: row.algorithm,
-    envelopeVersion: row.envelopeVersion,
-    deletedAt: row.deletedAt ? row.deletedAt.toISOString() : null,
-    lastUsedAt: row.lastUsedAt ? row.lastUsedAt.toISOString() : null,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  }
-}
-
-export const cipherRoutes = new Elysia({ name: "akaromi-cipher-routes", prefix: "/akaromi/ciphers" })
-  .use(akaromiAuthPlugin)
-  .get(
-    "/",
-    {
-      requireAuth: true,
-      query: t.Object({
-        type: t.Optional(cipherTypeSchema),
-        favorite: t.Optional(t.String()),
-        trash: t.Optional(t.String()),
-        limit: t.Optional(t.String()),
-        offset: t.Optional(t.String()),
-      }),
-      detail: { summary: "List encrypted vault ciphers for the authenticated user", tags: ["Ciphers"] },
+function serializeCipher(
+    row: {
+        id: string
+        vaultId: string
+        folderId: string | null
+        type: string
+        wrappedItemKey: string
+        encryptedPayload: string
+        keyVersion: number
+        revision: number
+        createdByUserId: string
+        updatedByUserId: string
+        deletedAt: Date | null
+        createdAt: Date
+        updatedAt: Date
     },
-    async ({ auth, query, status }) => {
-      const user = auth.user!
-      const pagination = parsePaginationQuery(query.limit, query.offset)
-      if (!pagination.ok) {
-        return status(HTTP_BAD_REQUEST, problemResponse(HTTP_BAD_REQUEST, "invalid-pagination", "Bad Request", pagination.detail))
-      }
+    meta?: { favorite: boolean; pinned: boolean; lastUsedAt: Date | null } | null,
+) {
+    return {
+        id: row.id,
+        vaultId: row.vaultId,
+        folderId: row.folderId ?? null,
+        type: row.type as VaultCipherType,
+        wrappedItemKey: row.wrappedItemKey,
+        encryptedPayload: row.encryptedPayload,
+        keyVersion: row.keyVersion,
+        revision: row.revision,
+        favorite: Boolean(meta?.favorite),
+        pinned: Boolean(meta?.pinned),
+        lastUsedAt: meta?.lastUsedAt ? meta.lastUsedAt.toISOString() : null,
+        createdByUserId: row.createdByUserId,
+        updatedByUserId: row.updatedByUserId,
+        deletedAt: row.deletedAt ? row.deletedAt.toISOString() : null,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+    }
+}
 
-      const filterType = query.type
-      const filterFav = query.favorite === "true" ? true : query.favorite === "false" ? false : undefined
-      const filterTrash = query.trash === "true" ? true : query.trash === "false" ? false : undefined
-
-      let dbQuery = db.orm.vault_ciphers.where({
-        userId: user.id,
-        ...(filterType !== undefined ? { type: filterType } : {}),
-        ...(filterFav !== undefined ? { favorite: filterFav } : {}),
-      })
-      if (filterTrash === true) {
-        dbQuery = dbQuery.where(MongoFieldFilter.neq("deletedAt", null))
-      } else if (filterTrash === false) {
-        dbQuery = dbQuery.where(MongoFieldFilter.isNull("deletedAt"))
-      }
-
-      const rows = await dbQuery
-        .orderBy({ updatedAt: -1, id: 1 })
-        .offset(pagination.offset)
-        .limit(pagination.limit + 1)
-        .all()
-
-      const hasMore = rows.length > pagination.limit
-      const page = hasMore ? rows.slice(0, pagination.limit) : rows
-
-      return {
-        success: true,
-        ciphers: page.map(serializeCipher),
-        pagination: {
-          limit: pagination.limit,
-          offset: pagination.offset,
-          count: page.length,
-          hasMore,
+export const cipherRoutes = new Elysia({
+    name: "akaromi-cipher-routes",
+    prefix: "/ciphers",
+})
+    .use(sessionPlugin)
+    .get(
+        "/",
+        {
+            query: t.Object({
+                vaultId: t.Optional(t.String()),
+                includeTrash: t.Optional(t.String()),
+            }),
+            detail: { summary: "List encrypted ciphers with caller pin/favorite metadata", tags: ["Ciphers"] },
         },
-      }
-    }
-  )
-  .post(
-    "/batch",
-    {
-      requireAuth: true,
-      body: t.Object({
-        ids: t.Array(t.String({ minLength: 1, maxLength: 128 }), {
-          minItems: 1,
-          maxItems: MAX_IMPORT_BATCH_SIZE,
-        }),
-        action: t.Union([t.Literal("trash"), t.Literal("delete"), t.Literal("restore"), t.Literal("favorite")]),
-        favorite: t.Optional(t.Boolean()),
-      }),
-      detail: {
-        summary: "Perform a batch operation (trash, permanent delete, restore, favorite) on owned ciphers in a single request",
-        tags: ["Ciphers"],
-      },
-    },
-    async ({ auth, body }) => {
-      const user = auth.user!
-      const requestedIds = [...new Set(body.ids)]
-      const owned = await db.orm.vault_ciphers.where({ userId: user.id }).where(MongoFieldFilter.in("id", requestedIds)).all()
-      const now = new Date()
-      const updatedIds: string[] = []
+        async ({ user, query, status }) => {
+            if (!user) return status(401, { error: "Unauthorized" })
 
-      if (body.action === "delete") {
-        await Promise.all(
-          owned.map(async (row) => {
-            await db.orm.vault_ciphers.where({ id: row.id, userId: user.id }).deleteFirst()
-            updatedIds.push(row.id)
-          })
-        )
-      } else if (body.action === "trash") {
-        const targets = owned.filter((row) => row.deletedAt === null)
-        await Promise.all(
-          targets.map(async (row) => {
-            await db.orm.vault_ciphers.where({ id: row.id, userId: user.id }).updateFirst({
-              deletedAt: now,
-              updatedAt: now,
+            void purgeExpiredTrash().catch(() => undefined)
+
+            const memberships = await db.orm.vault_members.where({ userId: user.id }).all()
+            const activeVaultIds = new Set(
+                memberships.filter((m) => m.status === "active").map((m) => m.vaultId),
+            )
+            const targetVaultIds = query.vaultId
+                ? activeVaultIds.has(query.vaultId)
+                    ? [query.vaultId]
+                    : []
+                : Array.from(activeVaultIds)
+
+            const includeTrash = query.includeTrash !== "false"
+
+            const [cipherBatches, metaRows] = await Promise.all([
+                Promise.all(
+                    targetVaultIds.map((vaultId) => db.orm.vault_ciphers.where({ vaultId }).all()),
+                ),
+                db.orm.user_cipher_meta.where({ userId: user.id }).all(),
+            ])
+
+            const metaMap = new Map(metaRows.map((m) => [m.cipherId, m]))
+            const ciphers = cipherBatches
+                .flat()
+                .filter((c) => includeTrash || !c.deletedAt)
+                .map((c) => serializeCipher(c, metaMap.get(c.id)))
+
+            return { ciphers }
+        },
+    )
+    .post(
+        "/",
+        {
+            body: t.Object({
+                vaultId: t.String({ minLength: 1 }),
+                folderId: t.Optional(t.Nullable(t.String())),
+                type: CipherTypeSchema,
+                wrappedItemKey: t.String({ minLength: 10, maxLength: 8192 }),
+                encryptedPayload: t.String({ minLength: 10, maxLength: 262144 }),
+                favorite: t.Optional(t.Boolean()),
+                pinned: t.Optional(t.Boolean()),
+            }),
+            detail: { summary: "Create an encrypted cipher item", tags: ["Ciphers"] },
+        },
+        async ({ user, body, status }) => {
+            if (!user) return status(401, { error: "Unauthorized" })
+
+            const [vault, mem] = await Promise.all([
+                db.orm.vaults.where({ id: body.vaultId }).first(),
+                db.orm.vault_members.where({ vaultId: body.vaultId, userId: user.id }).first(),
+            ])
+            if (!vault || !mem || mem.status !== "active" || !canWriteVault(mem.role)) {
+                return status(403, { error: "Insufficient permissions to add items to this vault" })
+            }
+            if (!CIPHER_TYPES.includes(body.type)) {
+                return status(400, { error: "Unsupported cipher type" })
+            }
+            if (
+                !isValidEncString(body.wrappedItemKey, [2]) ||
+                !isValidEncString(body.encryptedPayload, [2])
+            ) {
+                return status(400, { error: "Invalid encrypted cipher envelope" })
+            }
+            if (body.folderId) {
+                const folder = await db.orm.vault_folders.where({ id: body.folderId }).first()
+                if (!folder || folder.vaultId !== vault.id) {
+                    return status(400, { error: "Folder not found in this vault" })
+                }
+            }
+
+            const now = new Date()
+            const cipher = await db.orm.vault_ciphers.create({
+                id: generateId(),
+                vaultId: vault.id,
+                folderId: body.folderId ?? null,
+                type: body.type,
+                wrappedItemKey: body.wrappedItemKey,
+                encryptedPayload: body.encryptedPayload,
+                keyVersion: vault.keyVersion,
+                revision: 1,
+                createdByUserId: user.id,
+                updatedByUserId: user.id,
+                deletedAt: null,
+                updatedAt: now,
             })
-            updatedIds.push(row.id)
-          })
-        )
-      } else if (body.action === "restore") {
-        const targets = owned.filter((row) => row.deletedAt !== null)
-        await Promise.all(
-          targets.map(async (row) => {
-            await db.orm.vault_ciphers.where({ id: row.id, userId: user.id }).updateFirst({
-              deletedAt: null,
-              updatedAt: now,
+
+            const favorite = Boolean(body.favorite)
+            const pinned = Boolean(body.pinned)
+            if (favorite || pinned) {
+                await db.orm.user_cipher_meta.create({
+                    id: generateId(),
+                    userId: user.id,
+                    cipherId: cipher.id,
+                    vaultId: vault.id,
+                    favorite,
+                    pinned,
+                    lastUsedAt: null,
+                    updatedAt: now,
+                })
+            }
+
+            return status(201, {
+                cipher: serializeCipher(cipher, { favorite, pinned, lastUsedAt: null }),
             })
-            updatedIds.push(row.id)
-          })
-        )
-      } else {
-        const fav = body.favorite ?? true
-        const targets = owned.filter((row) => row.deletedAt === null)
-        await Promise.all(
-          targets.map(async (row) => {
-            await db.orm.vault_ciphers.where({ id: row.id, userId: user.id }).updateFirst({
-              favorite: fav,
-              updatedAt: now,
+        },
+    )
+    .post(
+        "/batch",
+        {
+            body: t.Object({
+                vaultId: t.String({ minLength: 1 }),
+                items: t.Array(
+                    t.Object({
+                        folderId: t.Optional(t.Nullable(t.String())),
+                        type: CipherTypeSchema,
+                        wrappedItemKey: t.String({ minLength: 10, maxLength: 8192 }),
+                        encryptedPayload: t.String({ minLength: 10, maxLength: 262144 }),
+                        favorite: t.Optional(t.Boolean()),
+                        pinned: t.Optional(t.Boolean()),
+                    }),
+                    { minItems: 1, maxItems: MAX_CIPHER_BATCH_SIZE },
+                ),
+            }),
+            detail: { summary: "Bulk-import encrypted cipher items into a vault", tags: ["Ciphers"] },
+        },
+        async ({ user, body, status }) => {
+            if (!user) return status(401, { error: "Unauthorized" })
+
+            const [vault, mem] = await Promise.all([
+                db.orm.vaults.where({ id: body.vaultId }).first(),
+                db.orm.vault_members.where({ vaultId: body.vaultId, userId: user.id }).first(),
+            ])
+            if (!vault || !mem || mem.status !== "active" || !canWriteVault(mem.role)) {
+                return status(403, { error: "Insufficient permissions to import items into this vault" })
+            }
+
+            const existingFolders = await db.orm.vault_folders.where({ vaultId: vault.id }).all()
+            const folderSet = new Set(existingFolders.map((f) => f.id))
+            const now = new Date()
+            const created = []
+
+            for (const item of body.items) {
+                if (
+                    !isValidEncString(item.wrappedItemKey, [2]) ||
+                    !isValidEncString(item.encryptedPayload, [2])
+                ) {
+                    continue
+                }
+                const folderId = item.folderId && folderSet.has(item.folderId) ? item.folderId : null
+                const row = await db.orm.vault_ciphers.create({
+                    id: generateId(),
+                    vaultId: vault.id,
+                    folderId,
+                    type: item.type,
+                    wrappedItemKey: item.wrappedItemKey,
+                    encryptedPayload: item.encryptedPayload,
+                    keyVersion: vault.keyVersion,
+                    revision: 1,
+                    createdByUserId: user.id,
+                    updatedByUserId: user.id,
+                    deletedAt: null,
+                    updatedAt: now,
+                })
+                const favorite = Boolean(item.favorite)
+                const pinned = Boolean(item.pinned)
+                if (favorite || pinned) {
+                    await db.orm.user_cipher_meta.create({
+                        id: generateId(),
+                        userId: user.id,
+                        cipherId: row.id,
+                        vaultId: vault.id,
+                        favorite,
+                        pinned,
+                        lastUsedAt: null,
+                        updatedAt: now,
+                    })
+                }
+                created.push(serializeCipher(row, { favorite, pinned, lastUsedAt: null }))
+            }
+
+            return status(201, { importedCount: created.length, ciphers: created })
+        },
+    )
+    .patch(
+        "/:id",
+        {
+            params: t.Object({ id: t.String() }),
+            body: t.Object({
+                vaultId: t.Optional(t.String()),
+                folderId: t.Optional(t.Nullable(t.String())),
+                type: t.Optional(CipherTypeSchema),
+                wrappedItemKey: t.Optional(t.String({ minLength: 10, maxLength: 8192 })),
+                encryptedPayload: t.Optional(t.String({ minLength: 10, maxLength: 262144 })),
+                expectedRevision: t.Optional(t.Integer({ minimum: 1 })),
+            }),
+            detail: { summary: "Update an encrypted cipher item with optimistic concurrency", tags: ["Ciphers"] },
+        },
+        async ({ user, params, body, status }) => {
+            if (!user) return status(401, { error: "Unauthorized" })
+            const existing = await db.orm.vault_ciphers.where({ id: params.id }).first()
+            if (!existing) return status(404, { error: "Item not found" })
+
+            const [vault, mem] = await Promise.all([
+                db.orm.vaults.where({ id: existing.vaultId }).first(),
+                db.orm.vault_members.where({ vaultId: existing.vaultId, userId: user.id }).first(),
+            ])
+            if (!vault || !mem || mem.status !== "active" || !canWriteVault(mem.role)) {
+                return status(403, { error: "Insufficient permissions to edit this item" })
+            }
+            if (body.expectedRevision !== undefined && body.expectedRevision !== existing.revision) {
+                return status(409, {
+                    error: "This item was modified elsewhere. Please reload and try again.",
+                })
+            }
+
+            let nextVaultId = existing.vaultId
+            let nextKeyVersion = existing.keyVersion
+            if (body.vaultId && body.vaultId !== existing.vaultId) {
+                const [destVault, destMem] = await Promise.all([
+                    db.orm.vaults.where({ id: body.vaultId }).first(),
+                    db.orm.vault_members.where({ vaultId: body.vaultId, userId: user.id }).first(),
+                ])
+                if (!destVault || !destMem || destMem.status !== "active" || !canWriteVault(destMem.role)) {
+                    return status(403, { error: "Insufficient permissions for target vault" })
+                }
+                if (!body.wrappedItemKey || !body.encryptedPayload) {
+                    return status(400, {
+                        error: "Moving an item between vaults requires re-encrypted wrappedItemKey and encryptedPayload",
+                    })
+                }
+                nextVaultId = destVault.id
+                nextKeyVersion = destVault.keyVersion
+            }
+
+            if (body.wrappedItemKey !== undefined && !isValidEncString(body.wrappedItemKey, [2])) {
+                return status(400, { error: "Invalid wrappedItemKey envelope" })
+            }
+            if (body.encryptedPayload !== undefined && !isValidEncString(body.encryptedPayload, [2])) {
+                return status(400, { error: "Invalid encryptedPayload envelope" })
+            }
+            if (body.folderId) {
+                const folder = await db.orm.vault_folders.where({ id: body.folderId }).first()
+                if (!folder || folder.vaultId !== nextVaultId) {
+                    return status(400, { error: "Folder not found in target vault" })
+                }
+            }
+
+            const now = new Date()
+            const nextRevision = existing.revision + 1
+            await db.orm.vault_ciphers.where({ id: existing.id }).updateFirst({
+                vaultId: nextVaultId,
+                ...(body.folderId !== undefined ? { folderId: body.folderId } : nextVaultId !== existing.vaultId ? { folderId: null } : {}),
+                ...(body.type !== undefined ? { type: body.type } : {}),
+                ...(body.wrappedItemKey !== undefined ? { wrappedItemKey: body.wrappedItemKey } : {}),
+                ...(body.encryptedPayload !== undefined
+                    ? { encryptedPayload: body.encryptedPayload, keyVersion: nextVaultId !== existing.vaultId ? nextKeyVersion : vault.keyVersion }
+                    : {}),
+                revision: nextRevision,
+                updatedByUserId: user.id,
+                updatedAt: now,
             })
-            updatedIds.push(row.id)
-          })
-        )
-      }
 
-      return {
-        success: true,
-        action: body.action,
-        count: updatedIds.length,
-        ids: updatedIds,
-      }
-    }
-  )
-  .get(
-    "/:cipherId",
-    {
-      requireAuth: true,
-      params: t.Object({ cipherId: t.String({ minLength: 1, maxLength: 128 }) }),
-      detail: { summary: "Get a single encrypted cipher owned by the user", tags: ["Ciphers"] },
-    },
-    async ({ auth, params, status }) => {
-      const user = auth.user!
-      const row = await db.orm.vault_ciphers.where({ id: params.cipherId, userId: user.id }).first()
-      if (!row) {
-        return status(HTTP_NOT_FOUND, problemResponse(HTTP_NOT_FOUND, "not-found", "Not Found", "Vault item not found."))
-      }
-      return { success: true, cipher: serializeCipher(row) }
-    }
-  )
-  .post(
-    "/",
-    {
-      requireAuth: true,
-      body: t.Object({
-        type: cipherTypeSchema,
-        encryptedTitle: t.String({ minLength: 1 }),
-        encryptedData: t.String({ minLength: 1 }),
-        favorite: t.Optional(t.Boolean()),
-        reprompt: t.Optional(repromptSchema),
-        algorithm: t.Optional(t.String({ minLength: 1, maxLength: 64 })),
-        envelopeVersion: t.Optional(t.Integer({ minimum: 1, maximum: 10 })),
-      }),
-      detail: { summary: "Create a client-encrypted vault cipher", tags: ["Ciphers"] },
-    },
-    async ({ auth, body, status }) => {
-      const user = auth.user!
-      if (normalizeByteLength(body.encryptedTitle) > MAX_CIPHER_TITLE_BYTES) {
-        return status(HTTP_PAYLOAD_TOO_LARGE, problemResponse(HTTP_PAYLOAD_TOO_LARGE, "payload-too-large", "Payload Too Large", "Encrypted title exceeds maximum size."))
-      }
-      if (normalizeByteLength(body.encryptedData) > MAX_CIPHER_DATA_BYTES) {
-        return status(HTTP_PAYLOAD_TOO_LARGE, problemResponse(HTTP_PAYLOAD_TOO_LARGE, "payload-too-large", "Payload Too Large", "Encrypted payload exceeds maximum size."))
-      }
+            if (nextVaultId !== existing.vaultId) {
+                const metas = await db.orm.user_cipher_meta.where({ cipherId: existing.id }).all()
+                await Promise.all(
+                    metas.map((mt) =>
+                        db.orm.user_cipher_meta.where({ id: mt.id }).updateFirst({
+                            vaultId: nextVaultId,
+                            updatedAt: now,
+                        }),
+                    ),
+                )
+            }
 
-      const existingCount = await countUserCiphers(user.id)
-      if (existingCount >= MAX_CIPHERS_PER_USER) {
-        return status(HTTP_FORBIDDEN, problemResponse(HTTP_FORBIDDEN, "quota-exceeded", "Forbidden", `Vault item quota exceeded (maximum ${MAX_CIPHERS_PER_USER} items).`))
-      }
+            const [reloaded, meta] = await Promise.all([
+                db.orm.vault_ciphers.where({ id: existing.id }).first(),
+                db.orm.user_cipher_meta.where({ userId: user.id, cipherId: existing.id }).first(),
+            ])
 
-      const now = new Date()
-      const created = await db.orm.vault_ciphers.create({
-        id: generateUuid(),
-        userId: user.id,
-        type: body.type,
-        favorite: body.favorite ?? false,
-        reprompt: body.reprompt ?? "NONE",
-        encryptedTitle: body.encryptedTitle,
-        encryptedData: body.encryptedData,
-        algorithm: body.algorithm ?? DEFAULT_PQE_ALGORITHM,
-        envelopeVersion: body.envelopeVersion ?? DEFAULT_ENVELOPE_VERSION,
-        deletedAt: null,
-        lastUsedAt: null,
-        createdAt: now,
-        updatedAt: now,
-      })
+            return { cipher: serializeCipher(reloaded!, meta) }
+        },
+    )
+    .put(
+        "/:id/meta",
+        {
+            params: t.Object({ id: t.String() }),
+            body: t.Object({
+                favorite: t.Optional(t.Boolean()),
+                pinned: t.Optional(t.Boolean()),
+                touchLastUsed: t.Optional(t.Boolean()),
+            }),
+            detail: { summary: "Update per-user pin, favorite, or last-used metadata", tags: ["Ciphers"] },
+        },
+        async ({ user, params, body, status }) => {
+            if (!user) return status(401, { error: "Unauthorized" })
+            const cipher = await db.orm.vault_ciphers.where({ id: params.id }).first()
+            if (!cipher) return status(404, { error: "Item not found" })
 
-      return status(HTTP_CREATED, {
-        success: true,
-        cipher: serializeCipher(created),
-        message: "Vault item created",
-      })
-    }
-  )
-  .put(
-    "/:cipherId",
-    {
-      requireAuth: true,
-      params: t.Object({ cipherId: t.String({ minLength: 1, maxLength: 128 }) }),
-      body: t.Object({
-        type: t.Optional(cipherTypeSchema),
-        encryptedTitle: t.Optional(t.String({ minLength: 1 })),
-        encryptedData: t.Optional(t.String({ minLength: 1 })),
-        favorite: t.Optional(t.Boolean()),
-        reprompt: t.Optional(repromptSchema),
-        algorithm: t.Optional(t.String({ minLength: 1, maxLength: 64 })),
-        envelopeVersion: t.Optional(t.Integer({ minimum: 1, maximum: 10 })),
-      }),
-      detail: { summary: "Overwrite a cipher (zero password history retention)", tags: ["Ciphers"] },
-    },
-    async ({ auth, params, body, status }) => {
-      const user = auth.user!
-      const existing = await db.orm.vault_ciphers.where({ id: params.cipherId, userId: user.id }).first()
-      if (!existing) {
-        return status(HTTP_NOT_FOUND, problemResponse(HTTP_NOT_FOUND, "not-found", "Not Found", "Vault item not found."))
-      }
-      if (existing.deletedAt !== null) {
-        return status(HTTP_CONFLICT, problemResponse(HTTP_CONFLICT, "item-trashed", "Conflict", "Restore this item from Trash before editing it."))
-      }
-      if (body.encryptedTitle && normalizeByteLength(body.encryptedTitle) > MAX_CIPHER_TITLE_BYTES) {
-        return status(HTTP_PAYLOAD_TOO_LARGE, problemResponse(HTTP_PAYLOAD_TOO_LARGE, "payload-too-large", "Payload Too Large", "Encrypted title exceeds maximum size."))
-      }
-      if (body.encryptedData && normalizeByteLength(body.encryptedData) > MAX_CIPHER_DATA_BYTES) {
-        return status(HTTP_PAYLOAD_TOO_LARGE, problemResponse(HTTP_PAYLOAD_TOO_LARGE, "payload-too-large", "Payload Too Large", "Encrypted payload exceeds maximum size."))
-      }
+            const mem = await db.orm.vault_members
+                .where({ vaultId: cipher.vaultId, userId: user.id })
+                .first()
+            if (!mem || mem.status !== "active") {
+                return status(403, { error: "Access denied" })
+            }
 
-      const now = new Date()
-      const updated = await db.orm.vault_ciphers.where({ id: params.cipherId, userId: user.id }).updateFirst({
-        ...(body.type !== undefined ? { type: body.type } : {}),
-        ...(body.encryptedTitle !== undefined ? { encryptedTitle: body.encryptedTitle } : {}),
-        ...(body.encryptedData !== undefined ? { encryptedData: body.encryptedData } : {}),
-        ...(body.favorite !== undefined ? { favorite: body.favorite } : {}),
-        ...(body.reprompt !== undefined ? { reprompt: body.reprompt } : {}),
-        ...(body.algorithm !== undefined ? { algorithm: body.algorithm } : {}),
-        ...(body.envelopeVersion !== undefined ? { envelopeVersion: body.envelopeVersion } : {}),
-        updatedAt: now,
-      })
+            const now = new Date()
+            const existingMeta = await db.orm.user_cipher_meta
+                .where({ userId: user.id, cipherId: cipher.id })
+                .first()
 
-      if (!updated) {
-        return status(HTTP_NOT_FOUND, problemResponse(HTTP_NOT_FOUND, "not-found", "Not Found", "Vault item not found."))
-      }
+            const nextFavorite = body.favorite ?? existingMeta?.favorite ?? false
+            const nextPinned = body.pinned ?? existingMeta?.pinned ?? false
+            const nextLastUsedAt = body.touchLastUsed ? now : (existingMeta?.lastUsedAt ?? null)
 
-      return {
-        success: true,
-        cipher: serializeCipher(updated),
-        message: "Vault item updated",
-      }
-    }
-  )
-  .patch(
-    "/:cipherId",
-    {
-      requireAuth: true,
-      params: t.Object({ cipherId: t.String({ minLength: 1, maxLength: 128 }) }),
-      body: t.Object({
-        favorite: t.Optional(t.Boolean()),
-        reprompt: t.Optional(repromptSchema),
-        markUsed: t.Optional(t.Boolean()),
-      }),
-      detail: { summary: "Update cipher metadata (favorite, reprompt, lastUsedAt)", tags: ["Ciphers"] },
-    },
-    async ({ auth, params, body, status }) => {
-      const user = auth.user!
-      const existing = await db.orm.vault_ciphers.where({ id: params.cipherId, userId: user.id }).first()
-      if (!existing) {
-        return status(HTTP_NOT_FOUND, problemResponse(HTTP_NOT_FOUND, "not-found", "Not Found", "Vault item not found."))
-      }
-      if (existing.deletedAt !== null) {
-        return status(HTTP_CONFLICT, problemResponse(HTTP_CONFLICT, "item-trashed", "Conflict", "Cannot update metadata of a trashed item."))
-      }
+            if (existingMeta) {
+                await db.orm.user_cipher_meta.where({ id: existingMeta.id }).updateFirst({
+                    favorite: nextFavorite,
+                    pinned: nextPinned,
+                    lastUsedAt: nextLastUsedAt,
+                    updatedAt: now,
+                })
+            } else {
+                await db.orm.user_cipher_meta.create({
+                    id: generateId(),
+                    userId: user.id,
+                    cipherId: cipher.id,
+                    vaultId: cipher.vaultId,
+                    favorite: nextFavorite,
+                    pinned: nextPinned,
+                    lastUsedAt: nextLastUsedAt,
+                    updatedAt: now,
+                })
+            }
 
-      const now = new Date()
-      const updated = await db.orm.vault_ciphers.where({ id: params.cipherId, userId: user.id }).updateFirst({
-        ...(body.favorite !== undefined ? { favorite: body.favorite } : {}),
-        ...(body.reprompt !== undefined ? { reprompt: body.reprompt } : {}),
-        ...(body.markUsed ? { lastUsedAt: now } : {}),
-        updatedAt: body.favorite !== undefined || body.reprompt !== undefined ? now : existing.updatedAt,
-      })
+            return {
+                ok: true,
+                favorite: nextFavorite,
+                pinned: nextPinned,
+                lastUsedAt: nextLastUsedAt ? nextLastUsedAt.toISOString() : null,
+            }
+        },
+    )
+    .post(
+        "/:id/trash",
+        {
+            params: t.Object({ id: t.String() }),
+            detail: { summary: "Move a cipher item to Trash (30-day retention)", tags: ["Ciphers"] },
+        },
+        async ({ user, params, status }) => {
+            if (!user) return status(401, { error: "Unauthorized" })
+            const cipher = await db.orm.vault_ciphers.where({ id: params.id }).first()
+            if (!cipher) return status(404, { error: "Item not found" })
 
-      if (!updated) {
-        return status(HTTP_NOT_FOUND, problemResponse(HTTP_NOT_FOUND, "not-found", "Not Found", "Vault item not found."))
-      }
+            const mem = await db.orm.vault_members
+                .where({ vaultId: cipher.vaultId, userId: user.id })
+                .first()
+            if (!mem || mem.status !== "active" || !canWriteVault(mem.role)) {
+                return status(403, { error: "Insufficient permissions" })
+            }
 
-      return {
-        success: true,
-        cipher: serializeCipher(updated),
-      }
-    }
-  )
-  .post(
-    "/:cipherId/restore",
-    {
-      requireAuth: true,
-      params: t.Object({ cipherId: t.String({ minLength: 1, maxLength: 128 }) }),
-      detail: { summary: "Restore a trashed cipher", tags: ["Ciphers"] },
-    },
-    async ({ auth, params, status }) => {
-      const user = auth.user!
-      const existing = await db.orm.vault_ciphers.where({ id: params.cipherId, userId: user.id }).first()
-      if (!existing) {
-        return status(HTTP_NOT_FOUND, problemResponse(HTTP_NOT_FOUND, "not-found", "Not Found", "Vault item not found."))
-      }
-      if (existing.deletedAt === null) {
-        return status(HTTP_BAD_REQUEST, problemResponse(HTTP_BAD_REQUEST, "not-trashed", "Bad Request", "Vault item is not in Trash."))
-      }
+            const now = new Date()
+            await db.orm.vault_ciphers.where({ id: cipher.id }).updateFirst({
+                deletedAt: now,
+                updatedByUserId: user.id,
+                updatedAt: now,
+            })
+            return { ok: true, deletedAt: now.toISOString() }
+        },
+    )
+    .post(
+        "/:id/restore",
+        {
+            params: t.Object({ id: t.String() }),
+            detail: { summary: "Restore a cipher item from Trash", tags: ["Ciphers"] },
+        },
+        async ({ user, params, status }) => {
+            if (!user) return status(401, { error: "Unauthorized" })
+            const cipher = await db.orm.vault_ciphers.where({ id: params.id }).first()
+            if (!cipher) return status(404, { error: "Item not found" })
 
-      await db.orm.vault_ciphers.where({ id: params.cipherId, userId: user.id }).updateFirst({
-        deletedAt: null,
-        updatedAt: new Date(),
-      })
+            const mem = await db.orm.vault_members
+                .where({ vaultId: cipher.vaultId, userId: user.id })
+                .first()
+            if (!mem || mem.status !== "active" || !canWriteVault(mem.role)) {
+                return status(403, { error: "Insufficient permissions" })
+            }
 
-      return {
-        success: true,
-        id: params.cipherId,
-        message: "Vault item restored",
-      }
-    }
-  )
-  .delete(
-    "/trash",
-    {
-      requireAuth: true,
-      detail: { summary: "Permanently delete all trashed ciphers owned by the user", tags: ["Ciphers"] },
-    },
-    async ({ auth }) => {
-      const user = auth.user!
-      const count = await db.orm.vault_ciphers.where({ userId: user.id }).where(MongoFieldFilter.neq("deletedAt", null)).deleteAndCount()
+            const now = new Date()
+            await db.orm.vault_ciphers.where({ id: cipher.id }).updateFirst({
+                deletedAt: null,
+                updatedByUserId: user.id,
+                updatedAt: now,
+            })
+            return { ok: true }
+        },
+    )
+    .delete(
+        "/trash",
+        {
+            query: t.Object({ vaultId: t.Optional(t.String()) }),
+            detail: { summary: "Permanently empty Trash for a vault", tags: ["Ciphers"] },
+        },
+        async ({ user, query, status }) => {
+            if (!user) return status(401, { error: "Unauthorized" })
+            const memberships = await db.orm.vault_members.where({ userId: user.id }).all()
+            const writableVaultIds = memberships
+                .filter((m) => m.status === "active" && canWriteVault(m.role))
+                .map((m) => m.vaultId)
 
-      return {
-        success: true,
-        count,
-        message: `Permanently deleted ${count} item(s)`,
-      }
-    }
-  )
-  .delete(
-    "/:cipherId",
-    {
-      requireAuth: true,
-      params: t.Object({ cipherId: t.String({ minLength: 1, maxLength: 128 }) }),
-      query: t.Object({
-        permanent: t.Optional(t.String()),
-      }),
-      detail: { summary: "Move a cipher to Trash or permanently delete it", tags: ["Ciphers"] },
-    },
-    async ({ auth, params, query, status }) => {
-      const user = auth.user!
-      const existing = await db.orm.vault_ciphers.where({ id: params.cipherId, userId: user.id }).first()
-      if (!existing) {
-        return status(HTTP_NOT_FOUND, problemResponse(HTTP_NOT_FOUND, "not-found", "Not Found", "Vault item not found."))
-      }
+            const targets = query.vaultId
+                ? writableVaultIds.filter((id) => id === query.vaultId)
+                : writableVaultIds
 
-      const permanent = query.permanent === "true"
-      if (permanent) {
-        await db.orm.vault_ciphers.where({ id: params.cipherId, userId: user.id }).deleteFirst()
-        return {
-          success: true,
-          id: params.cipherId,
-          permanent: true,
-          message: "Vault item permanently deleted",
-        }
-      }
+            let deletedCount = 0
+            for (const vid of targets) {
+                const items = await db.orm.vault_ciphers.where({ vaultId: vid }).all()
+                const trashed = items.filter((i) => i.deletedAt)
+                for (const c of trashed) {
+                    const metas = await db.orm.user_cipher_meta.where({ cipherId: c.id }).all()
+                    await Promise.all([
+                        ...metas.map((m) => db.orm.user_cipher_meta.where({ id: m.id }).deleteFirst()),
+                        db.orm.vault_ciphers.where({ id: c.id }).deleteFirst(),
+                    ])
+                    deletedCount++
+                }
+            }
+            return { ok: true, deletedCount }
+        },
+    )
+    .delete(
+        "/:id",
+        {
+            params: t.Object({ id: t.String() }),
+            detail: { summary: "Permanently delete a cipher item", tags: ["Ciphers"] },
+        },
+        async ({ user, params, status }) => {
+            if (!user) return status(401, { error: "Unauthorized" })
+            const cipher = await db.orm.vault_ciphers.where({ id: params.id }).first()
+            if (!cipher) return status(404, { error: "Item not found" })
 
-      if (existing.deletedAt !== null) {
-        return status(HTTP_CONFLICT, problemResponse(HTTP_CONFLICT, "already-trashed", "Conflict", "Vault item is already in Trash."))
-      }
+            const mem = await db.orm.vault_members
+                .where({ vaultId: cipher.vaultId, userId: user.id })
+                .first()
+            if (!mem || mem.status !== "active" || !canWriteVault(mem.role)) {
+                return status(403, { error: "Insufficient permissions" })
+            }
 
-      const now = new Date()
-      await db.orm.vault_ciphers.where({ id: params.cipherId, userId: user.id }).updateFirst({
-        deletedAt: now,
-        updatedAt: now,
-      })
-
-      return {
-        success: true,
-        id: params.cipherId,
-        permanent: false,
-        message: "Vault item moved to Trash",
-      }
-    }
-  )
+            const metas = await db.orm.user_cipher_meta.where({ cipherId: cipher.id }).all()
+            await Promise.all([
+                ...metas.map((m) => db.orm.user_cipher_meta.where({ id: m.id }).deleteFirst()),
+                db.orm.vault_ciphers.where({ id: cipher.id }).deleteFirst(),
+            ])
+            return { ok: true }
+        },
+    )
