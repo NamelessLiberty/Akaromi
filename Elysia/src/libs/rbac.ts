@@ -1,6 +1,6 @@
-import { inAotBuild } from "elysia"
 import {
     buildRbacModelSchemas,
+    syncAppRoles as syncRolesToEleuthia,
     type PermissionDefinition,
     type RoleDefinition,
 } from "@namelessliberty/shared/session"
@@ -44,53 +44,13 @@ export const appRbacModels = buildRbacModelSchemas({
 
 /**
  * Syncs this app's role definitions to Eleuthia on startup via HMAC-signed peer RPC.
- * Retries briefly while discovery initializes or Eleuthia comes online; fails softly.
  */
-export async function syncAppRoles(
-    delaysMs: readonly number[] = [1_000, 2_000, 4_000, 8_000, 15_000],
-): Promise<void> {
-    if (inAotBuild() || APP_ROLES.length === 0) return
-    const payload = JSON.stringify({
-        roles: APP_ROLES.map((r) => ({
-            name: r.id,
-            description: r.description,
-            permissions: r.permissions,
-        })),
+export async function syncAppRoles(delaysMs?: readonly number[]): Promise<void> {
+    await syncRolesToEleuthia({
+        appId: defaultsConfig.id,
+        roles: APP_ROLES,
+        appClient: discovery.appClient,
+        logger: rbacLogger,
+        delaysMs,
     })
-
-    for (let attempt = 0; attempt <= delaysMs.length; attempt++) {
-        if (attempt > 0) {
-            await Bun.sleep(delaysMs[attempt - 1]!)
-        } else {
-            await Bun.sleep(500)
-        }
-        let res: Awaited<ReturnType<typeof discovery.appClient.fetch>> | null = null
-        try {
-            res = await discovery.appClient.fetch("eleuthia", `/roles/apps/${defaultsConfig.id}`, {
-                method: "PUT",
-                headers: { "content-type": "application/json" },
-                body: payload,
-                timeoutMs: 10_000,
-                waitForDiscovery: true,
-                waitTimeoutMs: 5_000,
-            })
-        } catch (err) {
-            if (attempt === delaysMs.length) {
-                rbacLogger.warning("Could not sync roles to Eleuthia: {error}", { error: err })
-                return
-            }
-            continue
-        }
-        if (res.ok) {
-            rbacLogger.info("Synced {count} roles to Eleuthia", { count: APP_ROLES.length })
-            return
-        }
-        const retryable = res.status === 502 || res.status === 503 || res.status === 504
-        if (!retryable || attempt === delaysMs.length) {
-            rbacLogger.warning("Could not sync roles to Eleuthia ({status})", {
-                status: res.status,
-            })
-            return
-        }
-    }
 }

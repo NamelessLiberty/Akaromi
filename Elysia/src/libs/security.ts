@@ -1,4 +1,6 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
+import { generateHexId, safeEqual, sha256Hex } from "@namelessliberty/shared"
+
+export { safeEqual, sha256Hex }
 
 export const CIPHER_TYPES = ["LOGIN", "NOTE", "CARD", "KEY", "IDENTITY"] as const
 export type VaultCipherType = (typeof CIPHER_TYPES)[number]
@@ -22,11 +24,7 @@ export const MAX_INVITE_MESSAGE_LENGTH = 280
 export const MAX_ENVELOPE_BYTES = 256 * 1024
 
 export function generateId(): string {
-    return randomBytes(16).toString("hex")
-}
-
-export function sha256Hex(value: string): string {
-    return createHash("sha256").update(value, "utf8").digest("hex")
+    return generateHexId(16)
 }
 
 export async function hashVerifier(clientAuthHash: string, serverSalt: string): Promise<string> {
@@ -43,12 +41,6 @@ export async function verifyVerifier(
     } catch {
         return false
     }
-}
-
-export function safeEqual(a: string, b: string): boolean {
-    const ba = createHash("sha256").update(a, "utf8").digest()
-    const bb = createHash("sha256").update(b, "utf8").digest()
-    return timingSafeEqual(ba, bb)
 }
 
 export function canManageVault(role: string): boolean {
