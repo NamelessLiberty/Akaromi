@@ -27,6 +27,7 @@ import {
   type PassphraseCaseStyle,
   type PassphraseGeneratorOptions,
 } from "../../crypto/generators"
+import { useAppI18n } from "../../i18n"
 
 export interface PassphraseGeneratorProps {
   compact?: boolean
@@ -44,6 +45,7 @@ const SEPARATORS = [
 ]
 
 export function PassphraseGenerator({ compact = false, onUsePassphrase, onCopy }: PassphraseGeneratorProps) {
+  const { t } = useAppI18n()
   const [opts, setOpts] = React.useState<PassphraseGeneratorOptions>(DEFAULT_PASSPHRASE_OPTIONS)
   const [result, setResult] = React.useState(() => generatePassphrases(DEFAULT_PASSPHRASE_OPTIONS))
   const [copiedIdx, setCopiedIdx] = React.useState<number | null>(null)
@@ -71,15 +73,15 @@ export function PassphraseGenerator({ compact = false, onUsePassphrase, onCopy }
     <div className={compact ? "space-y-4 w-full" : "gap-6 grid w-full grid-cols-1 xl:grid-cols-12"}>
       <div className={compact ? "space-y-4" : "space-y-5 rounded-2xl p-5 border border-border bg-card xl:col-span-7"}>
         <div className="gap-3 flex items-center justify-between">
-          <h2 className="text-base font-semibold tracking-tight">Passphrase Generator</h2>
+          <h2 className="text-base font-semibold tracking-tight">{t("nav.passphraseGenerator")}</h2>
           <Tooltip>
             <TooltipTrigger>
               <Button type="button" variant="outline" size="s" onClick={regenerate}>
                 <IconRefresh className="size-4" aria-hidden="true" />
-                <span>Regenerate</span>
+                <span>{t("generator.regenerate")}</span>
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Generate new passphrases</TooltipContent>
+            <TooltipContent>{t("generator.regenerate")}</TooltipContent>
           </Tooltip>
         </div>
 

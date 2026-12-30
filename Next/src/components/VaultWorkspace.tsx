@@ -45,6 +45,7 @@ import {
   getCipherSubtitle,
   getLoginCopyItems,
   useAkaromiVault,
+  useAppI18n,
   type CipherFilter,
   type DecryptedCipher,
   type LoginCopyItem,
@@ -53,15 +54,15 @@ import {
 } from "@NamelessLiberty/akaromi-lib"
 import { CipherInspector } from "./CipherInspector"
 
-const FILTER_CHIPS: ReadonlyArray<{ id: CipherFilter; label: string; icon: React.ReactNode }> = [
-  { id: "all", label: "All", icon: <IconVault className="size-3.5" /> },
-  { id: "favorites", label: "Favorites", icon: <IconBookmark className="size-3.5" /> },
-  { id: "login", label: "Logins", icon: <IconKey className="size-3.5" /> },
-  { id: "note", label: "Notes", icon: <IconNote className="size-3.5" /> },
-  { id: "card", label: "Cards", icon: <IconCreditCard className="size-3.5" /> },
-  { id: "key", label: "Keys", icon: <IconTerminal2 className="size-3.5" /> },
-  { id: "identity", label: "Identities", icon: <IconId className="size-3.5" /> },
-  { id: "trash", label: "Trash", icon: <IconTrash className="size-3.5" /> },
+const FILTER_CHIP_META: ReadonlyArray<{ id: CipherFilter; icon: React.ReactNode }> = [
+  { id: "all", icon: <IconVault className="size-3.5" /> },
+  { id: "favorites", icon: <IconBookmark className="size-3.5" /> },
+  { id: "login", icon: <IconKey className="size-3.5" /> },
+  { id: "note", icon: <IconNote className="size-3.5" /> },
+  { id: "card", icon: <IconCreditCard className="size-3.5" /> },
+  { id: "key", icon: <IconTerminal2 className="size-3.5" /> },
+  { id: "identity", icon: <IconId className="size-3.5" /> },
+  { id: "trash", icon: <IconTrash className="size-3.5" /> },
 ]
 
 function itemIcon(type: VaultCipherType) {
@@ -80,6 +81,7 @@ function itemIcon(type: VaultCipherType) {
 }
 
 export function VaultWorkspace() {
+  const { t } = useAppI18n()
   const searchParams = useSearchParams()
   const {
     vaults,
@@ -358,6 +360,17 @@ export function VaultWorkspace() {
     )
   }
 
+  const filterLabels: Record<CipherFilter, string> = {
+    all: t("nav.allItems"),
+    favorites: t("nav.favorites"),
+    login: t("nav.logins"),
+    note: t("nav.notes"),
+    card: t("nav.cards"),
+    key: t("nav.sshKeys"),
+    identity: t("nav.identities"),
+    trash: t("nav.trash"),
+  }
+
   const toolbar = (
     <div className="gap-2.5 px-4 py-2.5 flex w-full flex-col bg-background/85 backdrop-blur-xl">
       {/* Top row: Vault name, search, Live Edit toggle, New Item, Manage, Lock */}
@@ -365,7 +378,7 @@ export function VaultWorkspace() {
         <div className="gap-2 flex min-w-0 items-center">
           <IconVault className="size-4 shrink-0 text-primary" />
           <h1 className="text-sm font-semibold tracking-tight truncate">
-            {activeVault?.meta.name ?? "Vault"}
+            {activeVault?.meta.name ?? t("nav.vault")}
           </h1>
           {activeFolder && (
             <>
@@ -386,8 +399,8 @@ export function VaultWorkspace() {
             <Input
               type="search"
               value={search}
-              placeholder="Search items…"
-              aria-label="Search vault items"
+              placeholder={t("vault.searchPlaceholder")}
+              aria-label={t("vault.searchPlaceholder")}
               onChange={(e) => setSearch(e.target.value)}
               className="h-8 ps-8 text-xs"
             />
@@ -397,7 +410,7 @@ export function VaultWorkspace() {
             <TooltipTrigger>
               <label className="gap-2 px-2.5 py-1 flex cursor-pointer items-center rounded-lg border border-border bg-surface/50 text-xs font-medium select-none">
                 <IconEdit className="size-3.5 text-primary" aria-hidden="true" />
-                <span className="hidden md:inline">Edit</span>
+                <span className="hidden md:inline">{t("vault.edit")}</span>
                 <Switch
                   checked={editMode}
                   onCheckedChange={(checked) => setEditMode(Boolean(checked))}
@@ -411,7 +424,7 @@ export function VaultWorkspace() {
             <Dropdown>
               <DropdownTrigger size="s">
                 <IconPlus className="size-3.5" />
-                <span>New</span>
+                <span>{t("vault.newItem")}</span>
               </DropdownTrigger>
               <DropdownContent align="end">
                 <DropdownItem onClick={() => startCreate("LOGIN")}>
@@ -445,13 +458,13 @@ export function VaultWorkspace() {
                 variant="ghost"
                 size="s"
                 iconOnly
-                aria-label="Lock vault"
+                aria-label={t("vault.lockVault")}
                 onClick={lockVault}
               >
                 <IconLock className="size-4" aria-hidden="true" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Lock vault</TooltipContent>
+            <TooltipContent>{t("vault.lockVault")}</TooltipContent>
           </Tooltip>
         </div>
       </div>
@@ -459,7 +472,7 @@ export function VaultWorkspace() {
       {/* Bottom row: Filter chips + sort */}
       <div className="gap-2 flex flex-wrap items-center justify-between">
         <div className="gap-1 flex flex-wrap items-center">
-          {FILTER_CHIPS.map((chip) => {
+          {FILTER_CHIP_META.map((chip) => {
             const active = filter === chip.id
             return (
               <button
@@ -473,7 +486,7 @@ export function VaultWorkspace() {
                 }`}
               >
                 {chip.icon}
-                <span>{chip.label}</span>
+                <span>{filterLabels[chip.id]}</span>
               </button>
             )
           })}
@@ -491,19 +504,19 @@ export function VaultWorkspace() {
                 }
               }}
             >
-              Empty Trash
+              {t("vault.emptyTrash")}
             </Button>
           )}
           <Select value={sort} onValueChange={(v) => setSort(v as VaultSortOption)}>
-            <SelectTrigger className="h-7 w-36 text-xs">
+            <SelectTrigger className="h-7 w-36 text-xs" aria-label={t("vault.sortBy")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="title_asc">Title (A → Z)</SelectItem>
-              <SelectItem value="title_desc">Title (Z → A)</SelectItem>
-              <SelectItem value="updated_desc">Recently updated</SelectItem>
-              <SelectItem value="created_desc">Newest created</SelectItem>
-              <SelectItem value="recent_used">Recently used</SelectItem>
+              <SelectItem value="title_asc">{t("sort.titleAsc")}</SelectItem>
+              <SelectItem value="title_desc">{t("sort.titleDesc")}</SelectItem>
+              <SelectItem value="updated_desc">{t("sort.updatedDesc")}</SelectItem>
+              <SelectItem value="created_desc">{t("sort.createdDesc")}</SelectItem>
+              <SelectItem value="recent_used">{t("sort.recentUsed")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -544,9 +557,9 @@ export function VaultWorkspace() {
 
       {filteredItems.length === 0 ? (
         <div className="py-12 px-4 text-center space-y-2">
-          <p className="text-sm font-medium">No items found</p>
+          <p className="text-sm font-medium">{t("vault.emptyTitle")}</p>
           <p className="text-xs text-muted-foreground">
-            {search ? "Try adjusting your search or filters." : "Add a Login, Note, Card, Key, or Identity to get started."}
+            {t("vault.emptyDescription")}
           </p>
           {activeVault && activeVault.role !== "viewer" && filter !== "trash" && (
             <Button type="button" size="s" variant="outline" onClick={() => startCreate("LOGIN")}>
@@ -638,9 +651,9 @@ export function VaultWorkspace() {
             <div className="size-12 rounded-2xl flex items-center justify-center border border-border bg-surface/60">
               <IconVault className="size-6 text-primary" />
             </div>
-            <h2 className="text-base font-semibold tracking-tight">Select an item to inspect</h2>
+            <h2 className="text-base font-semibold tracking-tight">{t("vault.selectPromptTitle")}</h2>
             <p className="text-xs text-muted-foreground max-w-sm">
-              Toggle <span className="font-medium text-foreground">Edit</span> in the toolbar to edit credentials directly in place.
+              {t("vault.selectPromptDescription")}
             </p>
           </div>
         }

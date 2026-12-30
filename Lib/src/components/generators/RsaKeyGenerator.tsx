@@ -27,6 +27,7 @@ import {
   type RsaKeySize,
 } from "../../crypto/generators"
 import type { DecryptedKeyData } from "../../types"
+import { useAppI18n } from "../../i18n"
 
 export interface RsaKeyGeneratorProps {
   onSaveToVault?: (title: string, data: DecryptedKeyData) => Promise<void>
@@ -44,6 +45,7 @@ function downloadText(fileName: string, content: string) {
 }
 
 export function RsaKeyGenerator({ onSaveToVault, onCopy }: RsaKeyGeneratorProps) {
+  const { t } = useAppI18n()
   const [keySize, setKeySize] = React.useState<RsaKeySize>(2048)
   const [comment, setComment] = React.useState("")
   const [passphrase, setPassphrase] = React.useState("")
@@ -102,7 +104,7 @@ export function RsaKeyGenerator({ onSaveToVault, onCopy }: RsaKeyGeneratorProps)
       <div className="space-y-5 rounded-2xl p-5 border border-border bg-card xl:col-span-4">
         <div className="gap-2.5 flex items-center">
           <IconCertificate className="size-5 text-primary" aria-hidden="true" />
-          <h2 className="text-base font-semibold tracking-tight">RSA Key Generator</h2>
+          <h2 className="text-base font-semibold tracking-tight">{t("nav.rsa")}</h2>
         </div>
 
         <div className="space-y-1.5">

@@ -44,7 +44,14 @@ function parseRoute(rawHref: string): RouteState {
 export function navigate(href: string, _options?: { replace?: boolean; scroll?: boolean }) {
   if (/^https?:\/\//i.test(href)) {
     if (typeof window !== "undefined") {
-      window.open(href, "_blank", "noopener,noreferrer")
+      try {
+        const parsed = new URL(href)
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          window.open(parsed.toString(), "_blank", "noopener,noreferrer")
+        }
+      } catch {
+        // Ignore invalid external URLs
+      }
     }
     return
   }

@@ -19,9 +19,10 @@ import {
   Spinner,
 } from "@NamelessLiberty/hephaestus"
 import { PASSWORD_RULE_COUNT, evaluatePasswordStrength } from "@NamelessLiberty/eleuthia-lib"
-import { useAkaromiVault, type KdfType } from "@NamelessLiberty/akaromi-lib"
+import { useAkaromiVault, useAppI18n, type KdfType } from "@NamelessLiberty/akaromi-lib"
 
 export function VaultGate({ children }: { children: React.ReactNode }) {
+  const { t } = useAppI18n()
   const {
     lifecycle,
     error,
@@ -56,7 +57,7 @@ export function VaultGate({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-[calc(100vh-2rem)] w-full flex flex-col items-center justify-center gap-3 p-6">
         <Spinner size="l" />
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sm text-muted-foreground">{t("vault.loading")}</p>
       </div>
     )
   }
@@ -117,8 +118,8 @@ export function VaultGate({ children }: { children: React.ReactNode }) {
             <IconVault className="size-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Akaromi</h1>
-            {!isSetup && <p className="text-xs text-muted-foreground">Unlock your vault</p>}
+            <h1 className="text-2xl font-semibold tracking-tight">{t("appName")}</h1>
+            <p className="text-xs text-muted-foreground">{isSetup ? t("unlock.setupDescription") : t("unlock.title")}</p>
           </div>
         </div>
 
@@ -126,11 +127,11 @@ export function VaultGate({ children }: { children: React.ReactNode }) {
           <div role="alert" className="rounded-xl p-3.5 space-y-2.5 border border-destructive/40 bg-destructive/10 text-xs text-destructive">
             <div className="gap-2 flex items-center font-medium">
               <IconAlertTriangle className="size-4 shrink-0" />
-              <span>{error ?? "Could not reach Akaromi backend."}</span>
+              <span>{error ?? t("vault.errorTitle")}</span>
             </div>
             <Button type="button" variant="outline" size="s" onClick={() => void refreshStatus()}>
               <IconRefresh className="size-3.5" />
-              <span>Retry</span>
+              <span>{t("vault.retry")}</span>
             </Button>
           </div>
         )}
@@ -147,7 +148,7 @@ export function VaultGate({ children }: { children: React.ReactNode }) {
                     : "rounded-lg py-1.5 text-xs text-muted-foreground"
                 }
               >
-                PIN
+                {t("unlock.pinTab")}
               </button>
               <button
                 type="button"
@@ -158,14 +159,14 @@ export function VaultGate({ children }: { children: React.ReactNode }) {
                     : "rounded-lg py-1.5 text-xs text-muted-foreground"
                 }
               >
-                Master Password
+                {t("unlock.passwordTab")}
               </button>
             </div>
           )}
 
           {usePinMode && !isSetup ? (
             <div className="space-y-1.5">
-              <Label htmlFor="gate-pin">PIN</Label>
+              <Label htmlFor="gate-pin">{t("unlock.pinLabel")}</Label>
               <PasswordInput
                 id="gate-pin"
                 autoFocus
@@ -177,7 +178,7 @@ export function VaultGate({ children }: { children: React.ReactNode }) {
           ) : (
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="gate-mp">Master Password</Label>
+                <Label htmlFor="gate-mp">{t("unlock.passwordLabel")}</Label>
                 <PasswordInput
                   id="gate-mp"
                   autoFocus
@@ -234,13 +235,11 @@ export function VaultGate({ children }: { children: React.ReactNode }) {
             <span>
               {isBusy
                 ? isSetup
-                  ? "Setting up…"
-                  : "Unlocking…"
+                  ? t("unlock.unlocking")
+                  : t("unlock.unlocking")
                 : isSetup
-                  ? "Create Vault"
-                  : usePinMode
-                    ? "Unlock with PIN"
-                    : "Unlock Vault"}
+                  ? t("unlock.initializeButton")
+                  : t("unlock.unlockButton")}
             </span>
           </Button>
         </form>

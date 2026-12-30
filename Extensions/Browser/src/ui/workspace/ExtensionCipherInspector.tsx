@@ -47,6 +47,7 @@ import {
   PasswordGenerator,
   TotpCodeDisplay,
   URI_MATCH_LABELS,
+  useAppI18n,
   type CustomField,
   type DecryptedCipher,
   type DecryptedCipherData,
@@ -102,6 +103,7 @@ export function ExtensionCipherInspector({
   onDiscardCreate,
   onBack,
 }: ExtensionCipherInspectorProps) {
+  const { t } = useAppI18n()
   const {
     createCipher,
     updateCipher,
@@ -311,7 +313,7 @@ export function ExtensionCipherInspector({
                 variant="ghost"
                 size="s"
                 iconOnly
-                aria-label="Toggle Favorite"
+                aria-label={t("vault.favorite")}
                 onClick={() => void toggleCipherMeta(cipher.id, { favorite: !cipher.favorite })}
               >
                 {cipher.favorite ? <IconBookmarkFilled className="size-4 text-primary" /> : <IconBookmark className="size-4" />}
@@ -320,9 +322,9 @@ export function ExtensionCipherInspector({
                 <>
                   <Button type="button" variant="outline" size="s" onClick={async () => { await restoreCipher(cipher.id); onDeleted?.() }}>
                     <IconRestore className="size-3.5" />
-                    <span>Restore</span>
+                    <span>{t("vault.restore")}</span>
                   </Button>
-                  <Button type="button" variant="destructive" size="s" iconOnly aria-label="Delete permanently" onClick={async () => {
+                  <Button type="button" variant="destructive" size="s" iconOnly aria-label={t("vault.deletePermanent")} onClick={async () => {
                     if (window.confirm("Permanently delete this item?")) {
                       await deleteCipherPermanently(cipher.id)
                       onDeleted?.()
@@ -333,7 +335,7 @@ export function ExtensionCipherInspector({
                 </>
               ) : (
                 activeVault?.role !== "viewer" && (
-                  <Button type="button" variant="ghost" size="s" iconOnly aria-label="Move to Trash" onClick={async () => { await trashCipher(cipher.id); onDeleted?.() }}>
+                  <Button type="button" variant="ghost" size="s" iconOnly aria-label={t("vault.delete")} onClick={async () => { await trashCipher(cipher.id); onDeleted?.() }}>
                     <IconTrash className="size-3.5 text-destructive" />
                   </Button>
                 )

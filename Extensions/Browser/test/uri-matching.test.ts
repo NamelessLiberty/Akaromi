@@ -51,7 +51,7 @@ describe("uri-matching", () => {
     expect(getUriMatchRank("https://sub.example.com", "https://sub.example.com/page", "HOST")).toBe(URI_MATCH_RANK.HOST)
     expect(getUriMatchRank("https://sub.example.com", "https://other.example.com/page", "HOST")).toBe(URI_MATCH_RANK.NONE)
     expect(getUriMatchRank("https://example.com", "https://auth.example.com/login", "BASE_DOMAIN")).toBe(URI_MATCH_RANK.BASE_DOMAIN)
-    expect(getUriMatchRank("^https://.*\\.example\\.com/login$", "https://id.example.com/login", "REGULAR_EXPRESSION")).toBe(URI_MATCH_RANK.REGULAR_EXPRESSION)
+    expect(getUriMatchRank("^https://[a-z0-9-]+\\.example\\.com/login$", "https://id.example.com/login", "REGULAR_EXPRESSION")).toBe(URI_MATCH_RANK.REGULAR_EXPRESSION)
     expect(getUriMatchRank("https://example.com", "https://example.com", "NEVER")).toBe(URI_MATCH_RANK.NONE)
   })
 

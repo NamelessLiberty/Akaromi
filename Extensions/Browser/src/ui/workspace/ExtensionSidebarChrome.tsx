@@ -34,6 +34,7 @@ import {
   useTheme,
 } from "@NamelessLiberty/hephaestus"
 import { useEleuthia } from "@NamelessLiberty/eleuthia-lib/react"
+import { useAppI18n } from "@NamelessLiberty/akaromi-lib"
 import { resolveActiveAssetUrl } from "../../lib/server-url"
 import { useExtensionVault } from "../providers/ExtensionVaultProvider"
 
@@ -48,6 +49,7 @@ function ThemeIcon({ theme }: { theme: string }) {
  * Always shows the bundled Akaromi logo icon (`/icons/icon-96.png`).
  */
 export function ExtensionBrandHeader() {
+  const { t } = useAppI18n()
   const { state, isMobile } = useSidebar()
   const collapsed = state === "collapsed" && !isMobile
 
@@ -74,9 +76,9 @@ export function ExtensionBrandHeader() {
               WebkitTextFillColor: "transparent",
             }}
           >
-            Akaromi
+            {t("appName")}
           </span>
-          <span className="truncate text-[11px] text-muted-foreground">Password Manager</span>
+          <span className="truncate text-[11px] text-muted-foreground">{t("tagline")}</span>
         </div>
       )}
     </div>

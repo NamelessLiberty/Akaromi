@@ -39,6 +39,7 @@ import {
   generateTotpCode,
   getCipherSubtitle,
   getLoginCopyItems,
+  useAppI18n,
   type CipherFilter,
   type DecryptedCipher,
   type LoginCopyItem,
@@ -52,15 +53,15 @@ import { useExtensionVault } from "../providers/ExtensionVaultProvider"
 import { SaveCredentialWindow } from "../windows/SaveCredentialWindow"
 import { ExtensionCipherInspector } from "./ExtensionCipherInspector"
 
-const FILTER_CHIPS: ReadonlyArray<{ id: CipherFilter; label: string; icon: React.ReactNode }> = [
-  { id: "all", label: "All", icon: <IconVault className="size-3.5" /> },
-  { id: "favorites", label: "Favorites", icon: <IconBookmark className="size-3.5" /> },
-  { id: "login", label: "Logins", icon: <IconKey className="size-3.5" /> },
-  { id: "note", label: "Notes", icon: <IconNote className="size-3.5" /> },
-  { id: "card", label: "Cards", icon: <IconCreditCard className="size-3.5" /> },
-  { id: "key", label: "Keys", icon: <IconTerminal2 className="size-3.5" /> },
-  { id: "identity", label: "Identities", icon: <IconId className="size-3.5" /> },
-  { id: "trash", label: "Trash", icon: <IconTrash className="size-3.5" /> },
+const FILTER_CHIP_META: ReadonlyArray<{ id: CipherFilter; icon: React.ReactNode }> = [
+  { id: "all", icon: <IconVault className="size-3.5" /> },
+  { id: "favorites", icon: <IconBookmark className="size-3.5" /> },
+  { id: "login", icon: <IconKey className="size-3.5" /> },
+  { id: "note", icon: <IconNote className="size-3.5" /> },
+  { id: "card", icon: <IconCreditCard className="size-3.5" /> },
+  { id: "key", icon: <IconTerminal2 className="size-3.5" /> },
+  { id: "identity", icon: <IconId className="size-3.5" /> },
+  { id: "trash", icon: <IconTrash className="size-3.5" /> },
 ]
 
 function itemIcon(type: VaultCipherType) {
@@ -78,12 +79,12 @@ function itemIcon(type: VaultCipherType) {
   }
 }
 
-const SORT_OPTIONS: ReadonlyArray<{ id: VaultSortOption; label: string }> = [
-  { id: "title_asc", label: "Title (A → Z)" },
-  { id: "title_desc", label: "Title (Z → A)" },
-  { id: "updated_desc", label: "Recently updated" },
-  { id: "created_desc", label: "Recently created" },
-  { id: "recent_used", label: "Recently used" },
+const SORT_OPTION_IDS: readonly VaultSortOption[] = [
+  "title_asc",
+  "title_desc",
+  "updated_desc",
+  "created_desc",
+  "recent_used",
 ]
 
 export function ExtensionVaultWorkspace({
@@ -95,6 +96,7 @@ export function ExtensionVaultWorkspace({
   pendingCreateRequest?: { type: VaultCipherType; nonce: number } | null
   onConsumeCreateRequest?: () => void
 }) {
+  const { t } = useAppI18n()
   const searchParams = useSearchParams()
   const {
     vaults,
@@ -438,7 +440,25 @@ export function ExtensionVaultWorkspace({
     )
   }
 
-  const activeFilterChip = FILTER_CHIPS.find((c) => c.id === filter) ?? FILTER_CHIPS[0]!
+  const filterLabels: Record<CipherFilter, string> = {
+    all: t("nav.allItems"),
+    favorites: t("nav.favorites"),
+    login: t("nav.logins"),
+    note: t("nav.notes"),
+    card: t("nav.cards"),
+    key: t("nav.sshKeys"),
+    identity: t("nav.identities"),
+    trash: t("nav.trash"),
+  }
+  const sortLabels: Record<VaultSortOption, string> = {
+    title_asc: t("sort.titleAsc"),
+    title_desc: t("sort.titleDesc"),
+    updated_desc: t("sort.updatedDesc"),
+    created_desc: t("sort.createdDesc"),
+    recent_used: t("sort.recentUsed"),
+  }
+
+  const activeFilterChip = FILTER_CHIP_META.find((c) => c.id === filter) ?? FILTER_CHIP_META[0]!
 
   const toolbar = (
     <div className="flex w-full items-center gap-1.5 bg-background/85 px-2.5 py-2 backdrop-blur-xl">
@@ -447,8 +467,8 @@ export function ExtensionVaultWorkspace({
         <Input
           type="search"
           value={search}
-          placeholder="Search items…"
-          aria-label="Search vault items"
+          placeholder={t("vault.searchPlaceholder")}
+          aria-label={t("vault.searchPlaceholder")}
           onChange={(e) => setSearch(e.target.value)}
           className="h-8 ps-8 text-xs"
         />
@@ -457,18 +477,18 @@ export function ExtensionVaultWorkspace({
       <Dropdown>
         <Tooltip>
           <TooltipTrigger>
-            <DropdownTrigger variant="outline" size="s" iconOnly aria-label={`Category: ${activeFilterChip.label}`} className="h-8 w-8 shrink-0">
+            <DropdownTrigger variant="outline" size="s" iconOnly aria-label={filterLabels[activeFilterChip.id]} className="h-8 w-8 shrink-0">
               {filter === "all" ? <IconFilter className="size-3.5" /> : activeFilterChip.icon}
             </DropdownTrigger>
           </TooltipTrigger>
-          <TooltipContent>Category: {activeFilterChip.label}</TooltipContent>
+          <TooltipContent>{filterLabels[activeFilterChip.id]}</TooltipContent>
         </Tooltip>
         <DropdownContent align="end" className="min-w-44">
-          {FILTER_CHIPS.map((chip) => (
+          {FILTER_CHIP_META.map((chip) => (
             <DropdownItem key={chip.id} onClick={() => setFilter(chip.id)} className="justify-between text-xs">
               <span className="flex items-center gap-2">
                 {chip.icon}
-                <span>{chip.label}</span>
+                <span>{filterLabels[chip.id]}</span>
               </span>
               {filter === chip.id && <IconCheck className="size-3.5 text-primary" />}
             </DropdownItem>
@@ -479,17 +499,17 @@ export function ExtensionVaultWorkspace({
       <Dropdown>
         <Tooltip>
           <TooltipTrigger>
-            <DropdownTrigger variant="outline" size="s" iconOnly aria-label="Sort items" className="h-8 w-8 shrink-0">
+            <DropdownTrigger variant="outline" size="s" iconOnly aria-label={t("vault.sortBy")} className="h-8 w-8 shrink-0">
               <IconArrowsSort className="size-3.5" />
             </DropdownTrigger>
           </TooltipTrigger>
-          <TooltipContent>Sort items</TooltipContent>
+          <TooltipContent>{t("vault.sortBy")}</TooltipContent>
         </Tooltip>
         <DropdownContent align="end" className="min-w-44">
-          {SORT_OPTIONS.map((opt) => (
-            <DropdownItem key={opt.id} onClick={() => setSort(opt.id)} className="justify-between text-xs">
-              <span>{opt.label}</span>
-              {sort === opt.id && <IconCheck className="size-3.5 text-primary" />}
+          {SORT_OPTION_IDS.map((id) => (
+            <DropdownItem key={id} onClick={() => setSort(id)} className="justify-between text-xs">
+              <span>{sortLabels[id]}</span>
+              {sort === id && <IconCheck className="size-3.5 text-primary" />}
             </DropdownItem>
           ))}
         </DropdownContent>
@@ -502,14 +522,14 @@ export function ExtensionVaultWorkspace({
             <Switch size="s" checked={editMode} onCheckedChange={(c) => setEditMode(Boolean(c))} />
           </label>
         </TooltipTrigger>
-        <TooltipContent>Edit mode</TooltipContent>
+        <TooltipContent>{t("vault.edit")}</TooltipContent>
       </Tooltip>
 
       {filter === "trash" && filteredItems.length > 0 && activeVault?.role !== "viewer" && (
         <Button variant="destructive" size="s" className="h-8 shrink-0 text-[11px]" onClick={() => {
           if (window.confirm("Permanently empty Trash?")) void emptyTrash(activeVault?.id)
         }}>
-          Empty
+          {t("vault.emptyTrash")}
         </Button>
       )}
     </div>

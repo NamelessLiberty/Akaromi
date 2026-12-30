@@ -27,6 +27,7 @@ import {
   type SshAlgorithm,
 } from "../../crypto/generators"
 import type { DecryptedKeyData } from "../../types"
+import { useAppI18n } from "../../i18n"
 
 export interface SshKeyGeneratorProps {
   onSaveToVault?: (title: string, data: DecryptedKeyData) => Promise<void>
@@ -44,6 +45,7 @@ function downloadText(fileName: string, content: string) {
 }
 
 export function SshKeyGenerator({ onSaveToVault, onCopy }: SshKeyGeneratorProps) {
+  const { t } = useAppI18n()
   const [algorithm, setAlgorithm] = React.useState<SshAlgorithm>("ED25519")
   const [comment, setComment] = React.useState("akaromi@homelab")
   const [passphrase, setPassphrase] = React.useState("")
@@ -102,7 +104,7 @@ export function SshKeyGenerator({ onSaveToVault, onCopy }: SshKeyGeneratorProps)
       <div className="space-y-5 rounded-2xl p-5 border border-border bg-card xl:col-span-4">
         <div className="gap-2.5 flex items-center">
           <IconTerminal2 className="size-5 text-primary" aria-hidden="true" />
-          <h2 className="text-base font-semibold tracking-tight">SSH Key Generator</h2>
+          <h2 className="text-base font-semibold tracking-tight">{t("nav.ssh")}</h2>
         </div>
 
         <div className="space-y-1.5">

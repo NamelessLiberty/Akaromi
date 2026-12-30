@@ -17,7 +17,7 @@ import {
   Spinner,
 } from "@NamelessLiberty/hephaestus"
 import { PASSWORD_RULE_COUNT, evaluatePasswordStrength } from "@NamelessLiberty/eleuthia-lib"
-import type { KdfType } from "@NamelessLiberty/akaromi-lib"
+import { useAppI18n, type KdfType } from "@NamelessLiberty/akaromi-lib"
 import { useExtensionVault } from "../providers/ExtensionVaultProvider"
 
 export function ExtensionVaultGate({
@@ -29,6 +29,7 @@ export function ExtensionVaultGate({
   showLogout?: boolean
   onUnlocked?: () => void
 }) {
+  const { t } = useAppI18n()
   const {
     lifecycle,
     error,
@@ -65,7 +66,7 @@ export function ExtensionVaultGate({
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6">
         <Spinner size="l" />
-        <p className="text-xs text-muted-foreground">Loading vault…</p>
+        <p className="text-xs text-muted-foreground">{t("vault.loading")}</p>
       </div>
     )
   }
@@ -120,9 +121,9 @@ export function ExtensionVaultGate({
         <div className="flex items-center gap-3">
           <img src="/icons/icon-96.png" alt="Akaromi" className="size-10 shrink-0 object-contain" />
           <div className="min-w-0">
-            <h1 className="text-lg font-semibold tracking-tight">Akaromi</h1>
+            <h1 className="text-lg font-semibold tracking-tight">{t("appName")}</h1>
             <p className="truncate text-[11px] text-muted-foreground">
-              {isSetup ? "Create your Master Password" : `Unlock vault · ${serverConfig.serverUrl}`}
+              {isSetup ? t("unlock.setupTitle") : `${t("unlock.title")} · ${serverConfig.serverUrl}`}
             </p>
           </div>
         </div>
@@ -135,27 +136,27 @@ export function ExtensionVaultGate({
                 onClick={() => setUsePinMode(true)}
                 className={usePinMode ? "rounded-lg bg-background py-1.5 text-xs font-semibold shadow-xs" : "rounded-lg py-1.5 text-xs text-muted-foreground"}
               >
-                PIN
+                {t("unlock.pinTab")}
               </button>
               <button
                 type="button"
                 onClick={() => setUsePinMode(false)}
                 className={!usePinMode ? "rounded-lg bg-background py-1.5 text-xs font-semibold shadow-xs" : "rounded-lg py-1.5 text-xs text-muted-foreground"}
               >
-                Master Password
+                {t("unlock.passwordTab")}
               </button>
             </div>
           )}
 
           {usePinMode && !isSetup ? (
             <div className="space-y-1.5">
-              <Label htmlFor="gate-pin">PIN</Label>
+              <Label htmlFor="gate-pin">{t("unlock.pinLabel")}</Label>
               <PasswordInput id="gate-pin" autoFocus value={pin} placeholder="Enter PIN" onChange={(e) => setPin(e.target.value)} />
             </div>
           ) : (
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <Label htmlFor="gate-mp">Master Password</Label>
+                <Label htmlFor="gate-mp">{t("unlock.passwordLabel")}</Label>
                 <PasswordInput
                   id="gate-mp"
                   autoFocus
@@ -197,7 +198,7 @@ export function ExtensionVaultGate({
 
           <Button type="submit" disabled={isBusy} className="w-full">
             <IconLock className="size-4" />
-            <span>{isBusy ? (isSetup ? "Setting up…" : "Unlocking…") : isSetup ? "Create Vault" : usePinMode ? "Unlock with PIN" : "Unlock Vault"}</span>
+            <span>{isBusy ? t("unlock.unlocking") : isSetup ? t("unlock.initializeButton") : t("unlock.unlockButton")}</span>
           </Button>
         </form>
 

@@ -13,8 +13,14 @@ export interface TotpConfig {
 
 const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 
+function stripTrailingEquals(value: string): string {
+  let end = value.length
+  while (end > 0 && value.charCodeAt(end - 1) === 61) end--
+  return end === value.length ? value : value.slice(0, end)
+}
+
 export function base32Decode(input: string): Uint8Array {
-  const cleaned = input.toUpperCase().replace(/[\s-]/g, "").replace(/=+$/, "")
+  const cleaned = stripTrailingEquals(input.toUpperCase().replace(/[\s-]/g, ""))
   if (!cleaned) return new Uint8Array(0)
   let bits = 0
   let value = 0
@@ -37,7 +43,7 @@ export function parseOtpAuthUri(raw: string): TotpConfig | null {
   if (!trimmed) return null
 
   if (!trimmed.toLowerCase().startsWith("otpauth://")) {
-    const cleaned = trimmed.toUpperCase().replace(/[\s-]/g, "").replace(/=+$/, "")
+    const cleaned = stripTrailingEquals(trimmed.toUpperCase().replace(/[\s-]/g, ""))
     if (!/^[A-Z2-7]{8,}$/.test(cleaned)) return null
     return {
       secret: cleaned,
@@ -50,10 +56,9 @@ export function parseOtpAuthUri(raw: string): TotpConfig | null {
   try {
     const url = new URL(trimmed)
     if (url.protocol !== "otpauth:") return null
-    const secret = (url.searchParams.get("secret") ?? "")
-      .toUpperCase()
-      .replace(/[\s-]/g, "")
-      .replace(/=+$/, "")
+    const secret = stripTrailingEquals(
+      (url.searchParams.get("secret") ?? "").toUpperCase().replace(/[\s-]/g, ""),
+    )
     if (!secret) return null
     const algRaw = (url.searchParams.get("algorithm") ?? "SHA1").toUpperCase()
     const algorithm: TotpAlgorithm =

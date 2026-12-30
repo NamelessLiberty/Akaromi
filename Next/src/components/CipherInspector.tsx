@@ -56,6 +56,7 @@ import {
   TotpCodeDisplay,
   URI_MATCH_LABELS,
   useAkaromiVault,
+  useAppI18n,
   type CustomField,
   type DecryptedCipher,
   type DecryptedCipherData,
@@ -109,6 +110,7 @@ export function CipherInspector({
   onDiscardCreate,
   onCopy,
 }: CipherInspectorProps) {
+  const { t } = useAppI18n()
   const {
     createCipher,
     updateCipher,
@@ -276,8 +278,8 @@ export function CipherInspector({
             {canEdit ? (
               <Input
                 value={title}
-                placeholder="Item title…"
-                aria-label="Item title"
+                placeholder={t("fields.title")}
+                aria-label={t("fields.title")}
                 onChange={(e) => {
                   markDirty()
                   setTitle(e.target.value)
@@ -315,7 +317,7 @@ export function CipherInspector({
                     variant="ghost"
                     size="s"
                     iconOnly
-                    aria-label={cipher.favorite ? "Remove from favorites" : "Add to favorites"}
+                    aria-label={t("vault.favorite")}
                     onClick={() => void toggleCipherMeta(cipher.id, { favorite: !cipher.favorite })}
                   >
                     {cipher.favorite ? <IconBookmarkFilled className="size-4 text-primary" aria-hidden="true" /> : <IconBookmark className="size-4" aria-hidden="true" />}
@@ -333,7 +335,7 @@ export function CipherInspector({
                   <TooltipTrigger>
                     <Button type="button" variant="outline" size="s" onClick={() => void restoreCipher(cipher.id)}>
                       <IconRestore className="size-4" aria-hidden="true" />
-                      <span>Restore</span>
+                      <span>{t("vault.restore")}</span>
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>Restore item from Trash</TooltipContent>
@@ -342,7 +344,7 @@ export function CipherInspector({
                   <TooltipTrigger>
                     <Button type="button" variant="destructive" size="s" onClick={() => setDeleteConfirmOpen(true)}>
                       <IconTrash className="size-4" aria-hidden="true" />
-                      <span>Delete permanently</span>
+                      <span>{t("vault.deletePermanent")}</span>
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>Delete permanently (cannot be undone)</TooltipContent>
@@ -356,7 +358,7 @@ export function CipherInspector({
                     variant="ghost"
                     size="s"
                     iconOnly
-                    aria-label="Move to trash"
+                    aria-label={t("vault.delete")}
                     onClick={async () => {
                       await trashCipher(cipher.id)
                       onDeleted?.()
@@ -365,7 +367,7 @@ export function CipherInspector({
                     <IconTrash className="size-4 text-destructive" aria-hidden="true" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Move to trash</TooltipContent>
+                <TooltipContent>{t("vault.delete")}</TooltipContent>
               </Tooltip>
             )
           )}
@@ -445,7 +447,7 @@ export function CipherInspector({
               <div className="gap-3 grid grid-cols-1 md:grid-cols-2">
                 {(canEdit || data.username.trim()) && (
                   <FieldRow
-                    label="Username"
+                    label={t("fields.username")}
                     value={data.username}
                     editable={canEdit}
                     copied={copiedField === "username"}
@@ -455,7 +457,7 @@ export function CipherInspector({
                 )}
                 {(canEdit || (data.email ?? "").trim()) && (
                   <FieldRow
-                    label="Email (optional)"
+                    label={t("fields.email")}
                     value={data.email ?? ""}
                     editable={canEdit}
                     copied={copiedField === "email"}
@@ -470,7 +472,7 @@ export function CipherInspector({
             {(canEdit || data.password.length > 0) && (
               <div className="space-y-2 rounded-xl p-3.5 border border-border bg-surface/40">
                 <div className="flex items-center justify-between">
-                  <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">Password</Label>
+                  <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("fields.password")}</Label>
                   <div className="gap-1 flex items-center">
                     {canEdit && (
                       <Popover>
@@ -478,7 +480,7 @@ export function CipherInspector({
                           <TooltipTrigger>
                             <PopoverTrigger type="button" variant="ghost" size="s">
                               <IconDice className="size-3.5" aria-hidden="true" />
-                              <span>Generate</span>
+                              <span>{t("fields.generate")}</span>
                             </PopoverTrigger>
                           </TooltipTrigger>
                           <TooltipContent>Open password generator</TooltipContent>
@@ -547,7 +549,7 @@ export function CipherInspector({
                       }
                     >
                       <IconPlus className="size-3.5" aria-hidden="true" />
-                      <span>Add password</span>
+                      <span>{t("fields.addPassword")}</span>
                     </Button>
                   )}
                 </div>
@@ -665,7 +667,7 @@ export function CipherInspector({
               <div className="space-y-2.5 rounded-xl p-3.5 border border-border bg-surface/40">
                 <div className="gap-2 flex items-center">
                   <IconShieldClock className="size-4 text-primary" aria-hidden="true" />
-                  <Label className="text-xs font-semibold">Two-Factor Authentication (TOTP)</Label>
+                  <Label className="text-xs font-semibold">{t("fields.totp")}</Label>
                 </div>
                 {canEdit && (
                   <Input
@@ -702,7 +704,7 @@ export function CipherInspector({
             {(canEdit || data.uris.length > 0) && (
               <div className="space-y-2 rounded-xl p-3.5 border border-border bg-surface/40">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs font-semibold">Websites / URIs</Label>
+                  <Label className="text-xs font-semibold">{t("fields.uris")}</Label>
                   {canEdit && (
                     <Button
                       type="button"
@@ -716,7 +718,7 @@ export function CipherInspector({
                       }
                     >
                       <IconPlus className="size-3.5" aria-hidden="true" />
-                      <span>Add URI</span>
+                      <span>{t("fields.addUri")}</span>
                     </Button>
                   )}
                 </div>
@@ -814,7 +816,7 @@ export function CipherInspector({
                 <div className="gap-2 flex items-center justify-between">
                   <div className="gap-2 flex items-center">
                     <IconPasskey className="size-4 text-primary" aria-hidden="true" />
-                    <Label className="text-xs font-semibold">Saved Passkeys (FIDO2 / WebAuthn)</Label>
+                    <Label className="text-xs font-semibold">{t("fields.passkeys")}</Label>
                   </div>
                   <Badge variant="secondary">{data.passkeys?.length ?? 0}</Badge>
                 </div>
@@ -1065,7 +1067,7 @@ export function CipherInspector({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                {data.itemType === "note" ? "Secure Note" : "Notes"}
+                {data.itemType === "note" ? t("nav.notes") : t("fields.notes")}
               </Label>
               <Button type="button" variant="ghost" size="s" onClick={() => void doCopy("notes", data.notes ?? "")}>
                 {copiedField === "notes" ? <IconCheck className="size-3.5 text-primary" aria-hidden="true" /> : <IconCopy className="size-3.5" aria-hidden="true" />}
@@ -1091,7 +1093,7 @@ export function CipherInspector({
         {(canEdit || (data.customFields ?? []).length > 0) && (
           <div className="space-y-2 rounded-xl p-3.5 border border-border bg-surface/40">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold">Custom Fields</Label>
+              <Label className="text-xs font-semibold">{t("fields.customFields")}</Label>
               {canEdit && (
                 <Button
                   type="button"
@@ -1108,7 +1110,7 @@ export function CipherInspector({
                   }
                 >
                   <IconPlus className="size-3.5" aria-hidden="true" />
-                  <span>Add field</span>
+                  <span>{t("fields.addField")}</span>
                 </Button>
               )}
             </div>
@@ -1225,10 +1227,10 @@ export function CipherInspector({
           </div>
           <div className="gap-2 flex items-center">
             <Button type="button" variant="outline" size="s" onClick={handleDiscard} disabled={saving}>
-              {isCreate ? "Cancel" : "Discard"}
+              {t("vault.cancel")}
             </Button>
             <Button type="button" size="s" onClick={() => void handleSave()} disabled={saving || (!isCreate && !dirty)}>
-              {saving ? "Encrypting…" : isCreate ? "Create Item" : "Save Changes"}
+              {saving ? "Encrypting…" : t("vault.save")}
             </Button>
           </div>
         </div>

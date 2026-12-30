@@ -22,7 +22,7 @@
     "@types/bun": "latest"
   },
   "peerDependencies": {
-    "typescript": "^7"
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "@elysia/bearer": "^2.0.0-rc.0",
@@ -40,7 +40,7 @@
     "@opentelemetry/exporter-trace-otlp-proto": "^0.303.0",
     "@opentelemetry/sdk-trace-node": "^2.12.2",
     "@prisma/orm-mongo": "^8.0.1-ea.0",
-    "@simplewebauthn/server": "^13.3.0",
+    "@simplewebauthn/server": "^14.2.1",
     "elysia": "^2.0.0-rc.13",
     "elysia-nazli": "^2.0.0",
     "mongodb": "^8.0.0",

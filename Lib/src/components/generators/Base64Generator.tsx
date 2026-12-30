@@ -16,12 +16,14 @@ import {
   IconCopy,
 } from "@NamelessLiberty/hephaestus"
 import { decodeBase64, encodeBase64 } from "../../crypto/generators"
+import { useAppI18n } from "../../i18n"
 
 export interface Base64GeneratorProps {
   onCopy?: (value: string) => void
 }
 
 export function Base64Generator({ onCopy }: Base64GeneratorProps) {
+  const { t } = useAppI18n()
   const [plain, setPlain] = React.useState("")
   const [encoded, setEncoded] = React.useState("")
   const [urlSafe, setUrlSafe] = React.useState(false)
@@ -75,7 +77,7 @@ export function Base64Generator({ onCopy }: Base64GeneratorProps) {
       <div className="gap-4 rounded-2xl p-4 flex flex-wrap items-center justify-between border border-border bg-card">
         <div className="gap-2.5 flex items-center">
           <IconBinary className="size-5 text-primary" aria-hidden="true" />
-          <h2 className="text-base font-semibold tracking-tight">Base64 Encode / Decode</h2>
+          <h2 className="text-base font-semibold tracking-tight">{t("nav.base64")}</h2>
         </div>
         <div className="gap-4 flex flex-wrap items-center">
           <label className="gap-2 text-xs font-medium flex cursor-pointer items-center">

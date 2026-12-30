@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Button, IconCheck, IconCopy, ProgressRing, Tooltip, TooltipContent, TooltipTrigger } from "@NamelessLiberty/hephaestus"
 import { generateTotpCode, type TotpConfig } from "../../crypto/totp"
+import { useAppI18n } from "../../i18n"
 
 export interface TotpCodeDisplayProps {
   config: TotpConfig
@@ -17,6 +18,7 @@ function formatCode(code: string): string {
 }
 
 export function TotpCodeDisplay({ config, compact = false, onCopy }: TotpCodeDisplayProps) {
+  const { t } = useAppI18n()
   const period = config.period || 30
   const [code, setCode] = React.useState("------")
   const [nextCode, setNextCode] = React.useState("------")
@@ -84,7 +86,8 @@ export function TotpCodeDisplay({ config, compact = false, onCopy }: TotpCodeDis
           <button
             type="button"
             onClick={() => void handleCopy(code, "current")}
-            title="Click to copy current code"
+            title={t("fields.totpCurrent")}
+            aria-label={t("fields.totpCurrent")}
             className={`group flex w-fit cursor-pointer items-center gap-1.5 rounded-md px-1 -mx-1 py-0.5 text-start transition-colors hover:bg-accent/60 active:scale-[0.98] ${
               compact
                 ? "font-mono text-sm font-semibold tracking-wider tabular-nums"
@@ -101,7 +104,7 @@ export function TotpCodeDisplay({ config, compact = false, onCopy }: TotpCodeDis
             title="Click to copy next code"
             className="flex w-fit cursor-pointer items-center gap-1.5 rounded-md px-1 -mx-1 py-0.5 text-start text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground active:scale-[0.98]"
           >
-            <span className="text-[10px] font-medium uppercase tracking-wide">Next</span>
+            <span className="text-[10px] font-medium uppercase tracking-wide">{t("fields.totpNext")}</span>
             <span className="font-mono font-medium tracking-wider tabular-nums">{formattedNext}</span>
             {copiedTarget === "next" && <IconCheck className="size-3 text-primary" aria-hidden="true" />}
           </button>

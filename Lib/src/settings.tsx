@@ -51,6 +51,7 @@ import {
 import { PASSWORD_RULE_COUNT, evaluatePasswordStrength } from "@NamelessLiberty/eleuthia-lib"
 import { AppNotificationsSettings, type AppSettingsTab } from "@NamelessLiberty/eleuthia-lib/react"
 import { appMeta } from "./config"
+import { useAppI18n } from "./i18n"
 import { formatKeyFingerprint, type KdfType } from "./crypto"
 import { useAkaromiVault } from "./context/AkaromiVaultProvider"
 import { createAkaromiTreaty, extractTreatyErrorMessage } from "./treaty"
@@ -709,6 +710,7 @@ function VaultsSettings() {
 }
 
 function LockingAndPinSettings() {
+  const { t } = useAppI18n()
   const api = React.useMemo(() => createAkaromiTreaty(), [])
   const [settings, setSettings] = React.useState<AkaromiSettingsData>({
     autoLockMinutes: 15,
@@ -743,7 +745,7 @@ function LockingAndPinSettings() {
         lockOnHidden: Boolean(s.lockOnHidden),
         defaultVaultId: s.defaultVaultId ?? null,
       })
-      setStatusMsg("Saved")
+      setStatusMsg(t("settings.saved"))
       setTimeout(() => setStatusMsg(null), 1500)
     } catch (err) {
       setStatusMsg(err instanceof Error ? err.message : "Error saving settings")
@@ -760,7 +762,7 @@ function LockingAndPinSettings() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5 max-w-xs">
-            <Label>Auto-lock after inactivity</Label>
+            <Label>{t("settings.autoLockLabel")}</Label>
             <Select
               value={String(settings.autoLockMinutes)}
               onValueChange={(v) => void save({ autoLockMinutes: Number(v) })}
@@ -799,6 +801,7 @@ function LockingAndPinSettings() {
 }
 
 function PinSettingsCard() {
+  const { t } = useAppI18n()
   let vault: ReturnType<typeof useAkaromiVault> | null = null
   try {
     vault = useAkaromiVault()
@@ -813,8 +816,8 @@ function PinSettingsCard() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Local PIN</CardTitle>
-          <CardDescription>Unlock Akaromi to manage PIN.</CardDescription>
+          <CardTitle>{t("settings.pinTitle")}</CardTitle>
+          <CardDescription>{t("settings.pinDescription")}</CardDescription>
         </CardHeader>
       </Card>
     )
@@ -824,7 +827,7 @@ function PinSettingsCard() {
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle>Local PIN</CardTitle>
+          <CardTitle>{t("settings.pinTitle")}</CardTitle>
           <Badge variant={vault.pinEnabled ? "primary" : "secondary"}>
             {vault.pinEnabled ? "Enabled" : "Off"}
           </Badge>

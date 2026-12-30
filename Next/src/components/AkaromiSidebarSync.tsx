@@ -20,7 +20,7 @@ import {
   type AppSidebarConfig,
   type SidebarItemChild,
 } from "@NamelessLiberty/hephaestus"
-import { useAkaromiVault, type DecryptedFolder } from "@NamelessLiberty/akaromi-lib"
+import { useAkaromiVault, useAppI18n, type DecryptedFolder } from "@NamelessLiberty/akaromi-lib"
 
 function buildFolderTree(
   vaultId: string,
@@ -48,6 +48,7 @@ function buildFolderTree(
 
 export function AkaromiSidebarSync() {
   const { setSidebarConfig } = useAppSidebar()
+  const { t } = useAppI18n()
   const { vaults, folders, ciphers, incomingInvites, lifecycle } = useAkaromiVault()
 
   React.useEffect(() => {
@@ -87,11 +88,11 @@ export function AkaromiSidebarSync() {
         label: "Generators",
         icon: <IconDice className="size-4" />,
         children: [
-          { dataKey: "gen-password", label: "Password", href: "/tools/generators/password", icon: <IconDice className="size-3.5" /> },
-          { dataKey: "gen-passphrase", label: "Passphrase", href: "/tools/generators/passphrase", icon: <IconTypography className="size-3.5" /> },
-          { dataKey: "gen-base64", label: "Base64", href: "/tools/generators/base64", icon: <IconBinary className="size-3.5" /> },
-          { dataKey: "gen-rsa", label: "RSA Key", href: "/tools/generators/rsa", icon: <IconCertificate className="size-3.5" /> },
-          { dataKey: "gen-ssh", label: "SSH Key", href: "/tools/generators/ssh", icon: <IconTerminal2 className="size-3.5" /> },
+          { dataKey: "gen-password", label: t("nav.passwordGenerator"), href: "/tools/generators/password", icon: <IconDice className="size-3.5" /> },
+          { dataKey: "gen-passphrase", label: t("nav.passphraseGenerator"), href: "/tools/generators/passphrase", icon: <IconTypography className="size-3.5" /> },
+          { dataKey: "gen-base64", label: t("nav.base64"), href: "/tools/generators/base64", icon: <IconBinary className="size-3.5" /> },
+          { dataKey: "gen-rsa", label: t("nav.rsa"), href: "/tools/generators/rsa", icon: <IconCertificate className="size-3.5" /> },
+          { dataKey: "gen-ssh", label: t("nav.ssh"), href: "/tools/generators/ssh", icon: <IconTerminal2 className="size-3.5" /> },
         ],
       },
       {
@@ -112,14 +113,14 @@ export function AkaromiSidebarSync() {
     const config: AppSidebarConfig = [
       {
         dataKey: "vaults-section",
-        section: "Vaults",
+        section: t("nav.vault"),
         items:
           vaultItems.length > 0
             ? vaultItems
             : [
                 {
                   dataKey: "vault-locked",
-                  label: lifecycle === "uninitialized" ? "Setup Vault" : "Unlock Vault",
+                  label: lifecycle === "uninitialized" ? t("unlock.setupTitle") : t("unlock.unlockButton"),
                   href: "/vault",
                   icon: <IconLock className="size-4" />,
                   badge: incomingInvites.length > 0 ? incomingInvites.length : undefined,
@@ -128,13 +129,13 @@ export function AkaromiSidebarSync() {
       },
       {
         dataKey: "tools-section",
-        section: "Tools",
+        section: t("nav.tools"),
         items: toolsItems,
       },
     ]
 
     setSidebarConfig(config)
-  }, [ciphers, folders, incomingInvites.length, lifecycle, setSidebarConfig, vaults])
+  }, [ciphers, folders, incomingInvites.length, lifecycle, setSidebarConfig, t, vaults])
 
   return null
 }

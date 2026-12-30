@@ -22,6 +22,7 @@ import {
   generatePasswords,
   type PasswordGeneratorOptions,
 } from "../../crypto/generators"
+import { useAppI18n } from "../../i18n"
 
 export interface PasswordGeneratorProps {
   compact?: boolean
@@ -30,6 +31,7 @@ export interface PasswordGeneratorProps {
 }
 
 export function PasswordGenerator({ compact = false, onUsePassword, onCopy }: PasswordGeneratorProps) {
+  const { t } = useAppI18n()
   const [opts, setOpts] = React.useState<PasswordGeneratorOptions>(() => clampPasswordOptions(DEFAULT_PASSWORD_OPTIONS))
   const [result, setResult] = React.useState(() => generatePasswords(DEFAULT_PASSWORD_OPTIONS))
   const [copiedIdx, setCopiedIdx] = React.useState<number | null>(null)
@@ -100,15 +102,15 @@ export function PasswordGenerator({ compact = false, onUsePassword, onCopy }: Pa
       {/* Controls */}
       <div className={compact ? "space-y-4" : "space-y-5 rounded-2xl p-5 border border-border bg-card xl:col-span-7"}>
         <div className="gap-3 flex items-center justify-between">
-          <h2 className="text-base font-semibold tracking-tight">Password Generator</h2>
+          <h2 className="text-base font-semibold tracking-tight">{t("nav.passwordGenerator")}</h2>
           <Tooltip>
             <TooltipTrigger>
               <Button type="button" variant="outline" size="s" onClick={regenerate} className="active:scale-[0.97]">
                 <IconRefresh className="size-4" aria-hidden="true" />
-                <span>Regenerate</span>
+                <span>{t("generator.regenerate")}</span>
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Generate new passwords</TooltipContent>
+            <TooltipContent>{t("generator.regenerate")}</TooltipContent>
           </Tooltip>
         </div>
 

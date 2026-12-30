@@ -41,7 +41,7 @@ import {
   type SidebarItemChild,
 } from "@NamelessLiberty/hephaestus"
 import { AppProvider } from "@NamelessLiberty/eleuthia-lib/react"
-import type { DecryptedFolder, VaultCipherType } from "@NamelessLiberty/akaromi-lib"
+import { useAppI18n, type DecryptedFolder, type VaultCipherType } from "@NamelessLiberty/akaromi-lib"
 import { navigate, usePathname, useSearchParams } from "../shims/next-navigation"
 import { hydrateSharedPreferences } from "../shims/shared-cookie"
 import { ExtensionAuthShell } from "./auth/ExtensionAuthShell"
@@ -116,6 +116,7 @@ function ExtensionRouterContent({
   pendingCreateRequest: { type: VaultCipherType; nonce: number } | null
   onConsumeCreateRequest: () => void
 }) {
+  const { t } = useAppI18n()
   const pathname = usePathname()
 
   if (pathname === "/settings") {
@@ -169,6 +170,7 @@ function ExtensionMainShell({
     lockVault,
     syncNow,
   } = useExtensionVault()
+  const { t } = useAppI18n()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [pendingCreate, setPendingCreate] = React.useState<{ type: VaultCipherType; nonce: number } | null>(null)
@@ -232,11 +234,11 @@ function ExtensionMainShell({
         label: "Generators",
         icon: <IconDice className="size-4" />,
         children: [
-          { dataKey: "gen-password", label: "Password", href: "/tools/generators/password", icon: <IconDice className="size-3.5" /> },
-          { dataKey: "gen-passphrase", label: "Passphrase", href: "/tools/generators/passphrase", icon: <IconTypography className="size-3.5" /> },
-          { dataKey: "gen-base64", label: "Base64", href: "/tools/generators/base64", icon: <IconBinary className="size-3.5" /> },
-          { dataKey: "gen-rsa", label: "RSA Key", href: "/tools/generators/rsa", icon: <IconCertificate className="size-3.5" /> },
-          { dataKey: "gen-ssh", label: "SSH Key", href: "/tools/generators/ssh", icon: <IconTerminal2 className="size-3.5" /> },
+          { dataKey: "gen-password", label: t("nav.passwordGenerator"), href: "/tools/generators/password", icon: <IconDice className="size-3.5" /> },
+          { dataKey: "gen-passphrase", label: t("nav.passphraseGenerator"), href: "/tools/generators/passphrase", icon: <IconTypography className="size-3.5" /> },
+          { dataKey: "gen-base64", label: t("nav.base64"), href: "/tools/generators/base64", icon: <IconBinary className="size-3.5" /> },
+          { dataKey: "gen-rsa", label: t("nav.rsa"), href: "/tools/generators/rsa", icon: <IconCertificate className="size-3.5" /> },
+          { dataKey: "gen-ssh", label: t("nav.ssh"), href: "/tools/generators/ssh", icon: <IconTerminal2 className="size-3.5" /> },
         ],
       },
       {
@@ -257,14 +259,14 @@ function ExtensionMainShell({
     return [
       {
         dataKey: "vaults-section",
-        section: "Vaults",
+        section: t("nav.vault"),
         items:
           vaultItems.length > 0
             ? vaultItems
             : [
                 {
                   dataKey: "vault-locked",
-                  label: lifecycle === "uninitialized" ? "Setup Vault" : "Unlock Vault",
+                  label: lifecycle === "uninitialized" ? t("unlock.setupTitle") : t("unlock.unlockButton"),
                   href: "/vault",
                   icon: <IconLock className="size-4" />,
                   badge: incomingInvites.length > 0 ? incomingInvites.length : undefined,
@@ -273,11 +275,11 @@ function ExtensionMainShell({
       },
       {
         dataKey: "tools-section",
-        section: "Tools",
+        section: t("nav.tools"),
         items: toolsItems,
       },
     ]
-  }, [ciphers, folders, incomingInvites.length, lifecycle, vaults])
+  }, [ciphers, folders, incomingInvites.length, lifecycle, t, vaults])
 
   if (!hydrated) {
     return (
@@ -348,14 +350,14 @@ function ExtensionMainShell({
                           variant="ghost"
                           size="s"
                           iconOnly
-                          aria-label="Lock vault"
+                          aria-label={t("vault.lockVault")}
                           className="h-7 w-7"
                           onClick={() => void lockVault()}
                         >
                           <IconLock className="size-3.5" />
                         </Button>
                       </TooltipTrigger>
-                      <TooltipContent>Lock vault</TooltipContent>
+                      <TooltipContent>{t("vault.lockVault")}</TooltipContent>
                     </Tooltip>
                     {activeVault && activeVault.role !== "viewer" && (
                       <Dropdown>

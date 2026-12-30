@@ -100,18 +100,25 @@ export function analyzeVaultSecurity(ciphers: readonly DecryptedCipher[]): Vault
   const noPasskey: DecryptedCipher[] = []
   const emailSet = new Set<string>()
 
-  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  function isLikelyEmail(value: string): boolean {
+    if (!value || /\s/.test(value)) return false
+    const at = value.indexOf("@")
+    if (at <= 0 || at !== value.lastIndexOf("@")) return false
+    const domain = value.slice(at + 1)
+    const dot = domain.lastIndexOf(".")
+    return dot > 0 && dot < domain.length - 1
+  }
 
   for (const c of active) {
-    if (c.data.itemType === "identity" && emailRe.test(c.data.email.trim())) {
+    if (c.data.itemType === "identity" && isLikelyEmail(c.data.email.trim())) {
       emailSet.add(c.data.email.trim().toLowerCase())
     }
     if (c.data.itemType !== "login") continue
 
-    if (emailRe.test(c.data.username.trim())) {
+    if (isLikelyEmail(c.data.username.trim())) {
       emailSet.add(c.data.username.trim().toLowerCase())
     }
-    if (c.data.email && emailRe.test(c.data.email.trim())) {
+    if (c.data.email && isLikelyEmail(c.data.email.trim())) {
       emailSet.add(c.data.email.trim().toLowerCase())
     }
 

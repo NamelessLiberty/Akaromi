@@ -47,7 +47,6 @@
     },
     "unlock": {
       "title": "Vault Locked",
-      "description": "",
       "passwordTab": "Master password",
       "pinTab": "PIN unlock",
       "passwordLabel": "Account password",

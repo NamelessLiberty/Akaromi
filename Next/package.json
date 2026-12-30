@@ -18,13 +18,13 @@
     "@NamelessLiberty/akaromi-lib": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "babel-plugin-react-compiler": "1.0.0",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5",
-    "@tailwindcss/postcss": "4.2.2"
+    "tailwindcss": "4.3.5",
+    "typescript": "^7.1.2",
+    "@tailwindcss/postcss": "4.3.5"
   },
   "packageManager": "bun@1.4.6",
   "ignoreScripts": [
