@@ -23,15 +23,15 @@ export const APP_PERMISSIONS: PermissionDefinition[] = [
 
 export const APP_ROLES: RoleDefinition[] = [
     {
-        id: "viewer",
+        id: `${defaultsConfig.name}-user`,
         appId: defaultsConfig.id,
-        description: "Read-only access",
+        description: "Standard user access",
         permissions: [`${defaultsConfig.id}.items.read`],
     },
     {
-        id: "editor",
+        id: `${defaultsConfig.name}-admin`,
         appId: defaultsConfig.id,
-        description: "Can manage items",
+        description: "App administrator",
         permissions: [`${defaultsConfig.id}.items.*`],
     },
 ]
