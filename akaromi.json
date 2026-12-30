@@ -3,7 +3,7 @@
   "name": "Akaromi",
   "shortName": "akr",
   "version": "0.1.0",
-  "description": "Self hosted password manager",
+  "description": "Passwords & Secrets Universe",
   "gradient": "linear-gradient(135deg, #e11d48 0%, #c026d3 34%, #6366f1 72%, #4338ca 100%)",
   "infisical": {
     "env": "dev",

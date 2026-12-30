@@ -19,6 +19,16 @@
     "db:verify": "bun scripts/run.ts db:verify",
     "update": "bun ../scripts/update.ts --only Akaromi",
     "update:force": "bun ../scripts/update.ts --only Akaromi --force",
-    "git": "bun ../scripts/git.ts --only Akaromi"
+    "git": "bun ../scripts/git.ts --only Akaromi",
+    "ext:dev": "bun run --cwd Extensions/Browser dev",
+    "ext:dev:firefox": "bun run --cwd Extensions/Browser dev:firefox",
+    "ext:dev:safari": "bun run --cwd Extensions/Browser dev:safari",
+    "ext:build": "bun run --cwd Extensions/Browser build",
+    "ext:build:firefox": "bun run --cwd Extensions/Browser build:firefox",
+    "ext:build:safari": "bun run --cwd Extensions/Browser build:safari",
+    "ext:build:all": "bun run --cwd Extensions/Browser build:all",
+    "ext:zip:all": "bun run --cwd Extensions/Browser zip:all",
+    "ext:check-types": "bun run --cwd Extensions/Browser check-types",
+    "ext:test": "bun run --cwd Extensions/Browser test"
   }
 }

@@ -29,19 +29,25 @@ import {
   IconId,
   IconKey,
   IconLock,
+  IconMail,
   IconNote,
   IconPinFilled,
   IconPlus,
   IconSearch,
+  IconShieldClock,
   IconTerminal2,
   IconTrash,
+  IconUser,
   IconVault,
 } from "@NamelessLiberty/hephaestus"
 import {
+  generateTotpCode,
   getCipherSubtitle,
+  getLoginCopyItems,
   useAkaromiVault,
   type CipherFilter,
   type DecryptedCipher,
+  type LoginCopyItem,
   type VaultCipherType,
   type VaultSortOption,
 } from "@NamelessLiberty/akaromi-lib"
@@ -227,50 +233,127 @@ export function VaultWorkspace() {
     setTimeout(() => setCopiedId(null), 1300)
   }
 
+  const copyLoginMenuItem = async (cipher: DecryptedCipher, item: LoginCopyItem) => {
+    if (cipher.data.itemType !== "login") return
+    let value = item.value
+    if (item.kind === "totp") {
+      if (!cipher.data.totp) return
+      try {
+        const res = await generateTotpCode(cipher.data.totp)
+        value = res.code
+      } catch {
+        return
+      }
+    }
+    if (!value) return
+    await copySecret(value)
+    void toggleCipherMeta(cipher.id, { touchLastUsed: true })
+    setCopiedId(cipher.id)
+    setTimeout(() => setCopiedId(null), 1300)
+  }
+
+  const renderCopyMenuIcon = (kind: LoginCopyItem["kind"]) => {
+    switch (kind) {
+      case "username":
+        return <IconUser className="size-3.5 text-muted-foreground" />
+      case "email":
+        return <IconMail className="size-3.5 text-muted-foreground" />
+      case "totp":
+        return <IconShieldClock className="size-3.5 text-primary" />
+      case "password":
+        return <IconKey className="size-3.5 text-primary" />
+      default:
+        return <IconLock className="size-3.5 text-muted-foreground" />
+    }
+  }
+
   const renderRow = (c: DecryptedCipher) => {
     const active = !createType && selectedId === c.id
+    const loginCopyItems = c.data.itemType === "login" ? getLoginCopyItems(c.data) : null
+
     return (
       <li key={c.id}>
-        <button
-          type="button"
-          onClick={() => selectItem(c)}
-          className={`group gap-3 px-3 py-2.5 flex w-full cursor-pointer items-center rounded-xl text-start transition-colors active:scale-[0.99] ${
+        <div
+          className={`group gap-2 px-3 py-2.5 flex w-full items-center rounded-xl transition-colors ${
             active
               ? "bg-primary/12 border border-primary/35"
               : "border border-transparent hover:bg-accent/50"
           }`}
         >
-          <div className="size-9 rounded-xl flex shrink-0 items-center justify-center border border-border bg-surface/70">
-            {itemIcon(c.type)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="gap-1.5 flex items-center">
-              <span className="text-sm font-medium truncate">{c.title}</span>
-              {c.pinned && <IconPinFilled className="size-3 shrink-0 text-primary" />}
-              {c.favorite && <IconBookmarkFilled className="size-3 shrink-0 text-primary" />}
+          <button
+            type="button"
+            onClick={() => selectItem(c)}
+            className="gap-3 flex min-w-0 flex-1 cursor-pointer items-center text-start active:scale-[0.99]"
+          >
+            <div className="size-9 rounded-xl flex shrink-0 items-center justify-center border border-border bg-surface/70">
+              {itemIcon(c.type)}
             </div>
-            <div className="text-xs text-muted-foreground truncate">{getCipherSubtitle(c)}</div>
-          </div>
+            <div className="min-w-0 flex-1">
+              <div className="gap-1.5 flex items-center">
+                <span className="text-sm font-medium truncate">{c.title}</span>
+                {c.pinned && <IconPinFilled className="size-3 shrink-0 text-primary" />}
+                {c.favorite && <IconBookmarkFilled className="size-3 shrink-0 text-primary" />}
+              </div>
+              <div className="text-xs text-muted-foreground truncate">{getCipherSubtitle(c)}</div>
+            </div>
+          </button>
+
           <div className="gap-1 flex shrink-0 items-center opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-            <Tooltip>
-              <TooltipTrigger>
-                <span
-                  role="button"
-                  tabIndex={0}
-                  aria-label={copiedId === c.id ? `Copied ${c.title}` : `Quick copy ${c.title}`}
-                  onClick={(e) => void quickCopy(e, c)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") void quickCopy(e as unknown as React.MouseEvent, c)
-                  }}
-                  className="size-7 rounded-lg flex items-center justify-center hover:bg-background border border-border/60"
-                >
-                  {copiedId === c.id ? <IconCheck className="size-3.5 text-primary" aria-hidden="true" /> : <IconCopy className="size-3.5" aria-hidden="true" />}
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>{copiedId === c.id ? "Copied" : "Quick copy"}</TooltipContent>
-            </Tooltip>
+            {loginCopyItems ? (
+              <Dropdown>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <DropdownTrigger
+                      variant="ghost"
+                      size="s"
+                      iconOnly
+                      aria-label={copiedId === c.id ? `Copied ${c.title}` : `Copy from ${c.title}`}
+                      className="size-7 rounded-lg hover:bg-background border border-border/60"
+                    >
+                      {copiedId === c.id ? <IconCheck className="size-3.5 text-primary" aria-hidden="true" /> : <IconCopy className="size-3.5" aria-hidden="true" />}
+                    </DropdownTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent>{copiedId === c.id ? "Copied" : "Copy"}</TooltipContent>
+                </Tooltip>
+                <DropdownContent align="end" className="min-w-44">
+                  {loginCopyItems.length === 0 ? (
+                    <DropdownItem disabled className="text-xs text-muted-foreground">
+                      Nothing to copy
+                    </DropdownItem>
+                  ) : (
+                    loginCopyItems.map((entry) => (
+                      <DropdownItem
+                        key={entry.key}
+                        onClick={() => void copyLoginMenuItem(c, entry)}
+                        className="gap-2 text-xs"
+                      >
+                        {renderCopyMenuIcon(entry.kind)}
+                        <span className="truncate">{entry.label}</span>
+                      </DropdownItem>
+                    ))
+                  )}
+                </DropdownContent>
+              </Dropdown>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="s"
+                    iconOnly
+                    aria-label={copiedId === c.id ? `Copied ${c.title}` : `Quick copy ${c.title}`}
+                    onClick={(e) => void quickCopy(e, c)}
+                    className="size-7 rounded-lg hover:bg-background border border-border/60"
+                  >
+                    {copiedId === c.id ? <IconCheck className="size-3.5 text-primary" aria-hidden="true" /> : <IconCopy className="size-3.5" aria-hidden="true" />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{copiedId === c.id ? "Copied" : "Quick copy"}</TooltipContent>
+              </Tooltip>
+            )}
           </div>
-        </button>
+        </div>
       </li>
     )
   }

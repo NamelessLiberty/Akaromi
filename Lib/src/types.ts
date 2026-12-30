@@ -43,11 +43,18 @@ export interface CustomField {
   value: string
 }
 
+export interface AdditionalPassword {
+  id: string
+  name: string
+  value: string
+}
+
 export interface DecryptedLoginData {
   itemType: "login"
   username: string
   email?: string
   password: string
+  additionalPasswords?: AdditionalPassword[]
   uris: LoginUri[]
   totp?: TotpConfig
   passkeys?: StoredPasskeyRecord[]
@@ -297,4 +304,50 @@ export function createEmptyCipherData(type: VaultCipherType): DecryptedCipherDat
         customFields: [],
       }
   }
+}
+
+export interface LoginCopyItem {
+  key: string
+  kind: "username" | "email" | "totp" | "password" | "extra-password"
+  label: string
+  value: string
+}
+
+const PASSWORD_FIELD_NAME_RE = /pass(word)?|pwd|secret|pin/i
+
+export function getLoginCopyItems(data: DecryptedLoginData): LoginCopyItem[] {
+  const items: LoginCopyItem[] = []
+  if (data.username) {
+    items.push({ key: "username", kind: "username", label: "Username", value: data.username })
+  }
+  if (data.email) {
+    items.push({ key: "email", kind: "email", label: "Email", value: data.email })
+  }
+  if (data.totp?.secret) {
+    items.push({ key: "totp", kind: "totp", label: "Code", value: "" })
+  }
+  if (data.password) {
+    items.push({ key: "password", kind: "password", label: "Password", value: data.password })
+  }
+  for (const ap of data.additionalPasswords ?? []) {
+    if (!ap.value) continue
+    items.push({
+      key: `ap-${ap.id}`,
+      kind: "extra-password",
+      label: ap.name || "Additional password",
+      value: ap.value,
+    })
+  }
+  for (const cf of data.customFields ?? []) {
+    if (!cf.value) continue
+    if (cf.type === "hidden" || PASSWORD_FIELD_NAME_RE.test(cf.name)) {
+      items.push({
+        key: `cf-${cf.id}`,
+        kind: "extra-password",
+        label: cf.name || "Password",
+        value: cf.value,
+      })
+    }
+  }
+  return items
 }

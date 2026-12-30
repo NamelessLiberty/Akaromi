@@ -136,6 +136,7 @@ export function CipherInspector({
     customFields: [],
   })
   const [totpInput, setTotpInput] = React.useState("")
+  const [totpFocused, setTotpFocused] = React.useState(false)
   const [dirty, setDirty] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
   const [feedback, setFeedback] = React.useState<string | null>(null)
@@ -482,7 +483,7 @@ export function CipherInspector({
                           </TooltipTrigger>
                           <TooltipContent>Open password generator</TooltipContent>
                         </Tooltip>
-                        <PopoverContent className="w-[420px] max-w-[92vw] p-4" align="end">
+                        <PopoverContent className="max-h-[75vh] w-[420px] max-w-[92vw] overflow-y-auto p-4" align="end">
                           <PasswordGenerator
                             compact
                             onUsePassword={(pw) => updateData<typeof data>((p) => ({ ...p, password: pw }))}
@@ -525,6 +526,140 @@ export function CipherInspector({
               </div>
             )}
 
+            {/* Additional Passwords */}
+            {(canEdit || (data.additionalPasswords?.some((ap) => Boolean(ap.value)) ?? false)) && (
+              <div className="space-y-2.5 rounded-xl p-3.5 border border-border bg-surface/40">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-semibold">Additional Passwords</Label>
+                  {canEdit && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="s"
+                      onClick={() =>
+                        updateData<typeof data>((p) => ({
+                          ...p,
+                          additionalPasswords: [
+                            ...(p.additionalPasswords ?? []),
+                            { id: generateId("pw"), name: "", value: "" },
+                          ],
+                        }))
+                      }
+                    >
+                      <IconPlus className="size-3.5" aria-hidden="true" />
+                      <span>Add password</span>
+                    </Button>
+                  )}
+                </div>
+                {(data.additionalPasswords ?? []).length === 0 ? null : (
+                  <div className="space-y-2">
+                    {(data.additionalPasswords ?? []).map((ap, idx) => {
+                      if (!canEdit && !ap.value) return null
+                      return (
+                        <div key={ap.id} className="gap-2 flex flex-wrap items-center">
+                          {canEdit ? (
+                            <Input
+                              value={ap.name}
+                              placeholder="Label (e.g. Admin, Recovery)"
+                              className="w-40 text-xs"
+                              onChange={(e) =>
+                                updateData<typeof data>((p) => ({
+                                  ...p,
+                                  additionalPasswords: (p.additionalPasswords ?? []).map((x, i) =>
+                                    i === idx ? { ...x, name: e.target.value } : x,
+                                  ),
+                                }))
+                              }
+                            />
+                          ) : (
+                            <span className="w-36 truncate text-xs font-medium text-muted-foreground">
+                              {ap.name || "Additional password"}
+                            </span>
+                          )}
+                          <div className="min-w-44 flex-1">
+                            <PasswordInput
+                              readOnly={!canEdit}
+                              value={ap.value}
+                              placeholder="Password"
+                              className="font-mono text-xs"
+                              onChange={(e) =>
+                                updateData<typeof data>((p) => ({
+                                  ...p,
+                                  additionalPasswords: (p.additionalPasswords ?? []).map((x, i) =>
+                                    i === idx ? { ...x, value: e.target.value } : x,
+                                  ),
+                                }))
+                              }
+                            />
+                          </div>
+                          {canEdit && (
+                            <Popover>
+                              <PopoverTrigger variant="ghost" size="s" iconOnly aria-label="Generate password">
+                                <IconDice className="size-3.5" aria-hidden="true" />
+                              </PopoverTrigger>
+                              <PopoverContent className="max-h-[75vh] w-[420px] max-w-[92vw] overflow-y-auto p-4" align="end">
+                                <PasswordGenerator
+                                  compact
+                                  onUsePassword={(pw) =>
+                                    updateData<typeof data>((p) => ({
+                                      ...p,
+                                      additionalPasswords: (p.additionalPasswords ?? []).map((x, i) =>
+                                        i === idx ? { ...x, value: pw } : x,
+                                      ),
+                                    }))
+                                  }
+                                />
+                              </PopoverContent>
+                            </Popover>
+                          )}
+                          {ap.value && (
+                            <Tooltip>
+                              <TooltipTrigger>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="s"
+                                  iconOnly
+                                  aria-label={`Copy ${ap.name || "additional password"}`}
+                                  onClick={() => void doCopy(`ap-${ap.id}`, ap.value)}
+                                >
+                                  {copiedField === `ap-${ap.id}` ? (
+                                    <IconCheck className="size-4 text-primary" aria-hidden="true" />
+                                  ) : (
+                                    <IconCopy className="size-4" aria-hidden="true" />
+                                  )}
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                {copiedField === `ap-${ap.id}` ? "Copied" : `Copy ${ap.name || "password"}`}
+                              </TooltipContent>
+                            </Tooltip>
+                          )}
+                          {canEdit && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="s"
+                              iconOnly
+                              aria-label="Remove additional password"
+                              onClick={() =>
+                                updateData<typeof data>((p) => ({
+                                  ...p,
+                                  additionalPasswords: (p.additionalPasswords ?? []).filter((_, i) => i !== idx),
+                                }))
+                              }
+                            >
+                              <IconX className="size-3.5" aria-hidden="true" />
+                            </Button>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* TOTP 2FA */}
             {(canEdit || data.totp?.secret) && (
               <div className="space-y-2.5 rounded-xl p-3.5 border border-border bg-surface/40">
@@ -534,9 +669,13 @@ export function CipherInspector({
                 </div>
                 {canEdit && (
                   <Input
+                    type={totpFocused ? "text" : "password"}
+                    autoComplete="off"
                     value={totpInput}
                     placeholder="Paste Base32 secret or otpauth:// URI"
                     className="font-mono text-xs"
+                    onFocus={() => setTotpFocused(true)}
+                    onBlur={() => setTotpFocused(false)}
                     onChange={(e) => {
                       const val = e.target.value
                       setTotpInput(val)

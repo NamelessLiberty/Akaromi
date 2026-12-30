@@ -26,7 +26,13 @@ const nextVersion = bumpVersion(cfg.version ?? "0.1.0", kind)
 cfg.version = nextVersion
 writeFileSync(configPath, JSON.stringify(cfg, null, 2) + "\n", "utf-8")
 
-const pkgFiles = [resolve(rootDir, "package.json"), resolve(rootDir, "Next/package.json"), resolve(rootDir, "Elysia/package.json"), resolve(rootDir, "Lib/package.json")]
+const pkgFiles = [
+  resolve(rootDir, "package.json"),
+  resolve(rootDir, "Next/package.json"),
+  resolve(rootDir, "Elysia/package.json"),
+  resolve(rootDir, "Lib/package.json"),
+  resolve(rootDir, "Extensions/Browser/package.json"),
+]
 
 for (const pkgPath of pkgFiles) {
   if (!existsSync(pkgPath)) continue

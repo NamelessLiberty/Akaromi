@@ -1,0 +1,48 @@
+{
+  "name": "@namelessliberty/akaromi-browser-ext",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-knowledge end-to-end encrypted Akaromi browser extension for Chrome, Firefox, and Safari",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "dev:safari": "wxt -b safari",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox --mv3",
+    "build:safari": "wxt build -b safari --mv3",
+    "build:all": "wxt build && wxt build -b firefox --mv3 && wxt build -b safari --mv3",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox --mv3",
+    "zip:safari": "wxt zip -b safari --mv3",
+    "zip:all": "wxt zip && wxt zip -b firefox --mv3 && wxt zip -b safari --mv3",
+    "postinstall": "wxt prepare",
+    "icons:generate": "bun scripts/generate-icons.ts",
+    "safari:convert": "bun scripts/safari-convert.ts",
+    "check-types": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@NamelessLiberty/akaromi-lib": "workspace:*",
+    "@NamelessLiberty/eleuthia-lib": "workspace:*",
+    "@NamelessLiberty/hephaestus": "workspace:*",
+    "@elysia/eden": "^2.0.0-rc.2",
+    "next-intl": "^4.17.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tldts": "^7.0.14"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.2.2",
+    "@types/bun": "^1.5.0",
+    "@types/chrome": "^0.1.33",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@wxt-dev/module-react": "^1.2.2",
+    "happy-dom": "^20.0.11",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
+    "wxt": "^0.20.27"
+  }
+}
