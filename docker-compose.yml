@@ -16,4 +16,17 @@ services:
       # Bound to loopback; use a reverse proxy on the host or shared network for external access.
       - "127.0.0.1:10005:10005"
       - "127.0.0.1:11005:11005"
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r = await fetch('http://127.0.0.1:11005/ready'); if (!r.ok) process.exit(1);"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     restart: unless-stopped
+    networks:
+      - namelessliberty
+
+networks:
+  namelessliberty:
+    name: namelessliberty
+    driver: bridge
