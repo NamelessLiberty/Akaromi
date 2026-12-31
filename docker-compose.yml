@@ -1,6 +1,6 @@
 services:
   akaromi:
-    container_name: akaromi
+    container_name: ${COMPOSE_CONTAINER_PREFIX:-}akaromi
     build:
       context: .
       dockerfile: Dockerfile
