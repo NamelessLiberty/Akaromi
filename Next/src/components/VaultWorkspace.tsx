@@ -10,16 +10,19 @@ import {
   DropdownItem,
   DropdownTrigger,
   DualPaneLayout,
-  Input,
+  SearchBar,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SidebarTrigger,
   Switch,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  parseSearchBarQuery,
+  type SearchBarParam,
   IconBookmark,
   IconBookmarkFilled,
   IconCheck,
@@ -33,7 +36,6 @@ import {
   IconNote,
   IconPinFilled,
   IconPlus,
-  IconSearch,
   IconShieldClock,
   IconTerminal2,
   IconTrash,
@@ -55,15 +57,101 @@ import {
 import { CipherInspector } from "./CipherInspector"
 
 const FILTER_CHIP_META: ReadonlyArray<{ id: CipherFilter; icon: React.ReactNode }> = [
-  { id: "all", icon: <IconVault className="size-3.5" /> },
-  { id: "favorites", icon: <IconBookmark className="size-3.5" /> },
-  { id: "login", icon: <IconKey className="size-3.5" /> },
-  { id: "note", icon: <IconNote className="size-3.5" /> },
-  { id: "card", icon: <IconCreditCard className="size-3.5" /> },
-  { id: "key", icon: <IconTerminal2 className="size-3.5" /> },
-  { id: "identity", icon: <IconId className="size-3.5" /> },
-  { id: "trash", icon: <IconTrash className="size-3.5" /> },
+  { id: "all", icon: <IconVault className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { id: "favorites", icon: <IconBookmark className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { id: "login", icon: <IconKey className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { id: "note", icon: <IconNote className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { id: "card", icon: <IconCreditCard className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { id: "key", icon: <IconTerminal2 className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { id: "identity", icon: <IconId className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { id: "trash", icon: <IconTrash className="size-3.5 shrink-0" aria-hidden="true" /> },
 ]
+
+const AKAROMI_SEARCH_PARAMS: readonly SearchBarParam[] = [
+  { key: "url", label: "url", description: "Match login website URI", placeholder: "example.com" },
+  { key: "name", label: "name", description: "Match item title", placeholder: "GitHub" },
+  { key: "username", label: "username", description: "Match login username", placeholder: "alice" },
+  { key: "email", label: "email", description: "Match login or identity email", placeholder: "alice@domain" },
+  { key: "type", label: "type", description: "login, note, card, key, identity", placeholder: "login" },
+  { key: "notes", label: "notes", description: "Search encrypted notes", placeholder: "recovery" },
+  { key: "folder", label: "folder", description: "Match folder name", placeholder: "Work" },
+  { key: "has", label: "has", description: "totp, passkey, favorite, pinned", placeholder: "totp" },
+  { key: "after", label: "after", description: "Updated on or after date", placeholder: "YYYY-MM-DD", inputType: "date" },
+  { key: "before", label: "before", description: "Updated on or before date", placeholder: "YYYY-MM-DD", inputType: "date" },
+]
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+
+function matchesSearchToken(
+  cipher: DecryptedCipher,
+  key: string,
+  rawValue: string,
+  folderNameById: ReadonlyMap<string, string>,
+): boolean {
+  const val = rawValue.trim().toLowerCase()
+  if (!val) return true
+
+  switch (key.toLowerCase()) {
+    case "url": {
+      const uris = cipher.data.itemType === "login" ? cipher.data.uris.map((u) => u.uri.toLowerCase()) : []
+      const customUrls = (cipher.data.customFields ?? [])
+        .filter((f) => f.type === "url")
+        .map((f) => f.value.toLowerCase())
+      return uris.some((u) => u.includes(val)) || customUrls.some((u) => u.includes(val))
+    }
+    case "name":
+      return cipher.title.toLowerCase().includes(val)
+    case "username":
+      return cipher.data.itemType === "login" && cipher.data.username.toLowerCase().includes(val)
+    case "email": {
+      if (cipher.data.itemType === "login") {
+        return (
+          (cipher.data.email ?? "").toLowerCase().includes(val) ||
+          cipher.data.username.toLowerCase().includes(val)
+        )
+      }
+      if (cipher.data.itemType === "identity") {
+        return cipher.data.email.toLowerCase().includes(val)
+      }
+      return false
+    }
+    case "type": {
+      const t = cipher.type.toLowerCase()
+      if (t === val || t.startsWith(val)) return true
+      if (cipher.data.itemType === "key") {
+        return cipher.data.keySubtype.toLowerCase() === val
+      }
+      return false
+    }
+    case "notes":
+      return (cipher.data.notes ?? "").toLowerCase().includes(val)
+    case "folder": {
+      if (!cipher.folderId) return false
+      return (folderNameById.get(cipher.folderId) ?? "").toLowerCase().includes(val)
+    }
+    case "has": {
+      if (val === "totp" || val === "2fa" || val === "otp") {
+        return cipher.data.itemType === "login" && Boolean(cipher.data.totp?.secret)
+      }
+      if (val === "passkey" || val === "passkeys") {
+        return cipher.data.itemType === "login" && (cipher.data.passkeys?.length ?? 0) > 0
+      }
+      if (val === "favorite" || val === "fav" || val === "bookmark") {
+        return cipher.favorite
+      }
+      if (val === "pinned" || val === "pin") {
+        return cipher.pinned
+      }
+      return false
+    }
+    case "after":
+      return ISO_DATE_RE.test(val) ? cipher.updatedAt.slice(0, 10) >= val : true
+    case "before":
+      return ISO_DATE_RE.test(val) ? cipher.updatedAt.slice(0, 10) <= val : true
+    default:
+      return true
+  }
+}
 
 function itemIcon(type: VaultCipherType) {
   switch (type) {
@@ -118,6 +206,7 @@ export function VaultWorkspace() {
     [vaults],
   )
 
+  const workspaceRef = React.useRef<HTMLDivElement>(null)
   const [filter, setFilter] = React.useState<CipherFilter>("all")
   const [sort, setSort] = React.useState<VaultSortOption>("title_asc")
   const [search, setSearch] = React.useState("")
@@ -126,6 +215,15 @@ export function VaultWorkspace() {
   const [createType, setCreateType] = React.useState<VaultCipherType | null>(null)
   const [inspectorDirty, setInspectorDirty] = React.useState(false)
   const [copiedId, setCopiedId] = React.useState<string | null>(null)
+
+  React.useEffect(() => {
+    const root = workspaceRef.current
+    if (!root) return
+    const scrollEl =
+      root.querySelector<HTMLElement>('[data-slot="dual-pane-detail"] .overflow-y-auto') ??
+      root.querySelector<HTMLElement>('[data-slot="dual-pane-detail"]')
+    if (scrollEl) scrollEl.scrollTop = 0
+  }, [selectedId, createType])
 
   React.useEffect(() => {
     if (paramItemId) {
@@ -146,9 +244,19 @@ export function VaultWorkspace() {
     [folders, paramFolderId],
   )
 
+  const folderNameById = React.useMemo(() => {
+    const map = new Map<string, string>()
+    for (const f of folders) map.set(f.id, f.name)
+    return map
+  }, [folders])
+
   const filteredItems = React.useMemo(() => {
     if (!activeVault) return []
-    const q = search.trim().toLowerCase()
+    const { text, tokens } = parseSearchBarQuery(search, AKAROMI_SEARCH_PARAMS)
+    const freeTerms = text
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean)
 
     const list = ciphers.filter((c) => {
       if (c.vaultId !== activeVault.id) return false
@@ -164,13 +272,20 @@ export function VaultWorkspace() {
         if (filter === "key" && c.type !== "KEY") return false
         if (filter === "identity" && c.type !== "IDENTITY") return false
       }
-      if (!q) return true
+      for (const tok of tokens) {
+        if (!matchesSearchToken(c, tok.key, tok.value, folderNameById)) return false
+      }
+      if (freeTerms.length === 0) return true
       const sub = getCipherSubtitle(c).toLowerCase()
-      return (
-        c.title.toLowerCase().includes(q) ||
-        sub.includes(q) ||
-        (c.data.notes ?? "").toLowerCase().includes(q)
-      )
+      const uriText = c.data.itemType === "login" ? c.data.uris.map((u) => u.uri.toLowerCase()).join(" ") : ""
+      const emailText =
+        c.data.itemType === "login"
+          ? (c.data.email ?? "").toLowerCase()
+          : c.data.itemType === "identity"
+            ? c.data.email.toLowerCase()
+            : ""
+      const haystack = `${c.title.toLowerCase()} ${sub} ${uriText} ${emailText} ${(c.data.notes ?? "").toLowerCase()}`
+      return freeTerms.every((term) => haystack.includes(term))
     })
 
     list.sort((a, b) => {
@@ -188,7 +303,7 @@ export function VaultWorkspace() {
       }
     })
     return list
-  }, [activeVault, ciphers, filter, paramFolderId, search, sort])
+  }, [activeVault, ciphers, filter, folderNameById, paramFolderId, search, sort])
 
   const pinnedItems = React.useMemo(
     () => (filter === "trash" ? [] : filteredItems.filter((c) => c.pinned)),
@@ -276,7 +391,7 @@ export function VaultWorkspace() {
     return (
       <li key={c.id}>
         <div
-          className={`group gap-2 px-3 py-2.5 flex w-full items-center rounded-xl transition-colors ${
+          className={`group gap-2 px-3 py-3 md:py-2.5 min-h-12 md:min-h-0 flex w-full items-center rounded-xl transition-colors ${
             active
               ? "bg-primary/12 border border-primary/35"
               : "border border-transparent hover:bg-accent/50"
@@ -285,7 +400,7 @@ export function VaultWorkspace() {
           <button
             type="button"
             onClick={() => selectItem(c)}
-            className="gap-3 flex min-w-0 flex-1 cursor-pointer items-center text-start active:scale-[0.99]"
+            className="gap-3 flex min-w-0 flex-1 cursor-pointer items-center text-start active:scale-[0.99] touch-manipulation"
           >
             <div className="size-9 rounded-xl flex shrink-0 items-center justify-center border border-border bg-surface/70">
               {itemIcon(c.type)}
@@ -300,7 +415,7 @@ export function VaultWorkspace() {
             </div>
           </button>
 
-          <div className="gap-1 flex shrink-0 items-center opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+          <div className="gap-1 flex shrink-0 items-center opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-within:opacity-100 transition-opacity">
             {loginCopyItems ? (
               <Dropdown>
                 <Tooltip>
@@ -310,9 +425,9 @@ export function VaultWorkspace() {
                       size="s"
                       iconOnly
                       aria-label={copiedId === c.id ? `Copied ${c.title}` : `Copy from ${c.title}`}
-                      className="size-7 rounded-lg hover:bg-background border border-border/60"
+                      className="size-10 md:size-7 rounded-lg hover:bg-background border border-border/60 touch-manipulation"
                     >
-                      {copiedId === c.id ? <IconCheck className="size-3.5 text-primary" aria-hidden="true" /> : <IconCopy className="size-3.5" aria-hidden="true" />}
+                      {copiedId === c.id ? <IconCheck className="size-4 md:size-3.5 text-primary" aria-hidden="true" /> : <IconCopy className="size-4 md:size-3.5" aria-hidden="true" />}
                     </DropdownTrigger>
                   </TooltipTrigger>
                   <TooltipContent>{copiedId === c.id ? "Copied" : "Copy"}</TooltipContent>
@@ -327,7 +442,7 @@ export function VaultWorkspace() {
                       <DropdownItem
                         key={entry.key}
                         onClick={() => void copyLoginMenuItem(c, entry)}
-                        className="gap-2 text-xs"
+                        className="gap-2 text-xs min-h-10 md:min-h-0 touch-manipulation"
                       >
                         {renderCopyMenuIcon(entry.kind)}
                         <span className="truncate">{entry.label}</span>
@@ -346,9 +461,9 @@ export function VaultWorkspace() {
                     iconOnly
                     aria-label={copiedId === c.id ? `Copied ${c.title}` : `Quick copy ${c.title}`}
                     onClick={(e) => void quickCopy(e, c)}
-                    className="size-7 rounded-lg hover:bg-background border border-border/60"
+                    className="size-10 md:size-7 rounded-lg hover:bg-background border border-border/60 touch-manipulation"
                   >
-                    {copiedId === c.id ? <IconCheck className="size-3.5 text-primary" aria-hidden="true" /> : <IconCopy className="size-3.5" aria-hidden="true" />}
+                    {copiedId === c.id ? <IconCheck className="size-4 md:size-3.5 text-primary" aria-hidden="true" /> : <IconCopy className="size-4 md:size-3.5" aria-hidden="true" />}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>{copiedId === c.id ? "Copied" : "Quick copy"}</TooltipContent>
@@ -371,46 +486,33 @@ export function VaultWorkspace() {
     trash: t("nav.trash"),
   }
 
+  const activeFilterMeta = FILTER_CHIP_META.find((c) => c.id === filter) ?? FILTER_CHIP_META[0]!
+
   const toolbar = (
-    <div className="gap-2.5 px-4 py-2.5 flex w-full flex-col bg-background/85 backdrop-blur-xl">
-      {/* Top row: Vault name, search, Live Edit toggle, New Item, Manage, Lock */}
-      <div className="gap-2.5 flex flex-wrap items-center justify-between">
-        <div className="gap-2 flex min-w-0 items-center">
-          <IconVault className="size-4 shrink-0 text-primary" />
+    <div className="gap-2 px-3 py-2.5 sm:px-4 flex w-full flex-col bg-background/85 backdrop-blur-xl">
+      <div className="gap-2 flex flex-wrap lg:flex-nowrap items-center">
+        {/* Mobile SidebarTrigger + Vault name */}
+        <div className="gap-1.5 sm:gap-2 flex min-w-0 flex-1 lg:flex-initial items-center">
+          <SidebarTrigger className="size-10 shrink-0 md:hidden touch-manipulation" />
+          <IconVault className="size-4 shrink-0 text-primary" aria-hidden="true" />
           <h1 className="text-sm font-semibold tracking-tight truncate">
             {activeVault?.meta.name ?? t("nav.vault")}
           </h1>
           {activeFolder && (
             <>
-              <span className="text-muted-foreground text-xs">/</span>
-              <Badge variant="secondary">{activeFolder.name}</Badge>
+              <span className="text-muted-foreground text-xs shrink-0">/</span>
+              <Badge variant="secondary" className="truncate max-w-28">{activeFolder.name}</Badge>
             </>
-          )}
-          {activeVault && (
-            <Badge variant="secondary" className="hidden sm:inline-flex capitalize">
-              {activeVault.isPersonal ? "Personal" : activeVault.role}
-            </Badge>
           )}
         </div>
 
-        <div className="gap-2 flex flex-wrap flex-1 sm:flex-initial items-center justify-end">
-          <div className="relative min-w-44 flex-1 sm:w-64 sm:flex-initial">
-            <IconSearch className="size-3.5 text-muted-foreground pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
-            <Input
-              type="search"
-              value={search}
-              placeholder={t("vault.searchPlaceholder")}
-              aria-label={t("vault.searchPlaceholder")}
-              onChange={(e) => setSearch(e.target.value)}
-              className="h-8 ps-8 text-xs"
-            />
-          </div>
-
+        {/* Actions (Row 1 right on mobile/tablet, end of single row on lg+) */}
+        <div className="gap-1.5 sm:gap-2 flex shrink-0 items-center lg:order-last">
           <Tooltip>
             <TooltipTrigger>
-              <label className="gap-2 px-2.5 py-1 flex cursor-pointer items-center rounded-lg border border-border bg-surface/50 text-xs font-medium select-none">
-                <IconEdit className="size-3.5 text-primary" aria-hidden="true" />
-                <span className="hidden md:inline">{t("vault.edit")}</span>
+              <label className="gap-1.5 px-2 h-10 sm:h-9 flex cursor-pointer items-center rounded-xl border border-border bg-surface/50 text-xs font-medium select-none touch-manipulation">
+                <IconEdit className="size-4 sm:size-3.5 text-primary shrink-0" aria-hidden="true" />
+                <span className="hidden xl:inline">{t("vault.edit")}</span>
                 <Switch
                   checked={editMode}
                   onCheckedChange={(checked) => setEditMode(Boolean(checked))}
@@ -422,29 +524,33 @@ export function VaultWorkspace() {
 
           {activeVault && activeVault.role !== "viewer" && (
             <Dropdown>
-              <DropdownTrigger size="s">
-                <IconPlus className="size-3.5" />
-                <span>{t("vault.newItem")}</span>
+              <DropdownTrigger
+                size="s"
+                aria-label={t("vault.newItem")}
+                className="h-10 min-w-10 px-2.5 sm:h-9 sm:px-3 touch-manipulation"
+              >
+                <IconPlus className="size-4 sm:size-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">{t("vault.newItem")}</span>
               </DropdownTrigger>
               <DropdownContent align="end">
-                <DropdownItem onClick={() => startCreate("LOGIN")}>
-                  <IconKey className="size-4" />
+                <DropdownItem onClick={() => startCreate("LOGIN")} className="min-h-10 md:min-h-0 touch-manipulation">
+                  <IconKey className="size-4" aria-hidden="true" />
                   <span>Login</span>
                 </DropdownItem>
-                <DropdownItem onClick={() => startCreate("NOTE")}>
-                  <IconNote className="size-4" />
+                <DropdownItem onClick={() => startCreate("NOTE")} className="min-h-10 md:min-h-0 touch-manipulation">
+                  <IconNote className="size-4" aria-hidden="true" />
                   <span>Secure Note</span>
                 </DropdownItem>
-                <DropdownItem onClick={() => startCreate("CARD")}>
-                  <IconCreditCard className="size-4" />
+                <DropdownItem onClick={() => startCreate("CARD")} className="min-h-10 md:min-h-0 touch-manipulation">
+                  <IconCreditCard className="size-4" aria-hidden="true" />
                   <span>Credit Card</span>
                 </DropdownItem>
-                <DropdownItem onClick={() => startCreate("KEY")}>
-                  <IconTerminal2 className="size-4" />
+                <DropdownItem onClick={() => startCreate("KEY")} className="min-h-10 md:min-h-0 touch-manipulation">
+                  <IconTerminal2 className="size-4" aria-hidden="true" />
                   <span>Key (SSH / RSA)</span>
                 </DropdownItem>
-                <DropdownItem onClick={() => startCreate("IDENTITY")}>
-                  <IconId className="size-4" />
+                <DropdownItem onClick={() => startCreate("IDENTITY")} className="min-h-10 md:min-h-0 touch-manipulation">
+                  <IconId className="size-4" aria-hidden="true" />
                   <span>Identity</span>
                 </DropdownItem>
               </DropdownContent>
@@ -460,6 +566,7 @@ export function VaultWorkspace() {
                 iconOnly
                 aria-label={t("vault.lockVault")}
                 onClick={lockVault}
+                className="size-10 sm:size-9 touch-manipulation"
               >
                 <IconLock className="size-4" aria-hidden="true" />
               </Button>
@@ -467,48 +574,45 @@ export function VaultWorkspace() {
             <TooltipContent>{t("vault.lockVault")}</TooltipContent>
           </Tooltip>
         </div>
-      </div>
 
-      {/* Bottom row: Filter chips + sort */}
-      <div className="gap-2 flex flex-wrap items-center justify-between">
-        <div className="gap-1 flex flex-wrap items-center">
-          {FILTER_CHIP_META.map((chip) => {
-            const active = filter === chip.id
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={() => setFilter(chip.id)}
-                className={`gap-1.5 px-2.5 py-1 text-xs font-medium flex cursor-pointer items-center rounded-lg border transition-colors ${
-                  active
-                    ? "border-primary/40 bg-primary/15 text-primary"
-                    : "border-transparent text-muted-foreground hover:bg-accent/60 hover:text-foreground"
-                }`}
-              >
-                {chip.icon}
-                <span>{filterLabels[chip.id]}</span>
-              </button>
-            )
-          })}
+        {/* Structured SearchBar */}
+        <div className="min-w-0 basis-full lg:basis-auto lg:flex-1 lg:max-w-xl lg:order-2">
+          <SearchBar
+            value={search}
+            onChange={setSearch}
+            onSubmit={setSearch}
+            params={AKAROMI_SEARCH_PARAMS}
+            placeholder={t("vault.searchPlaceholder")}
+            ariaLabel={t("vault.searchPlaceholder")}
+            size="m"
+          />
         </div>
 
-        <div className="gap-2 flex items-center">
-          {filter === "trash" && filteredItems.length > 0 && activeVault?.role !== "viewer" && (
-            <Button
-              type="button"
-              variant="destructive"
-              size="s"
-              onClick={() => {
-                if (typeof window !== "undefined" && window.confirm("Permanently empty Trash for this vault?")) {
-                  void emptyTrash(activeVault?.id)
-                }
-              }}
-            >
-              {t("vault.emptyTrash")}
-            </Button>
-          )}
+        {/* Merged Category & Sort dropdowns */}
+        <div className="gap-2 grid basis-full grid-cols-2 sm:flex sm:w-auto sm:basis-auto sm:shrink-0 sm:items-center lg:order-3">
+          <Select value={filter} onValueChange={(v) => setFilter(v as CipherFilter)}>
+            <SelectTrigger className="h-10 w-full sm:h-9 sm:w-38 text-xs touch-manipulation" aria-label="Filter category">
+              <SelectValue>
+                <span className="flex min-w-0 items-center gap-1.5">
+                  {activeFilterMeta.icon}
+                  <span className="truncate">{filterLabels[filter]}</span>
+                </span>
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {FILTER_CHIP_META.map((chip) => (
+                <SelectItem key={chip.id} value={chip.id} textValue={filterLabels[chip.id]}>
+                  <span className="flex items-center gap-2">
+                    {chip.icon}
+                    <span>{filterLabels[chip.id]}</span>
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
           <Select value={sort} onValueChange={(v) => setSort(v as VaultSortOption)}>
-            <SelectTrigger className="h-7 w-36 text-xs" aria-label={t("vault.sortBy")}>
+            <SelectTrigger className="h-10 w-full sm:h-9 sm:w-36 text-xs touch-manipulation" aria-label={t("vault.sortBy")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -525,7 +629,7 @@ export function VaultWorkspace() {
   )
 
   const master = (
-    <div className="p-2.5 space-y-3 w-full">
+    <div className="p-2.5 space-y-3 w-full pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       {/* Incoming Invites Banner */}
       {incomingInvites.length > 0 && (
         <div className="space-y-2 rounded-xl p-3 border border-primary/35 bg-primary/5">
@@ -542,16 +646,38 @@ export function VaultWorkspace() {
                 <Badge variant="secondary">Waiting for owner to seal key…</Badge>
               ) : (
                 <div className="gap-1.5 flex">
-                  <Button type="button" size="s" onClick={() => void respondInvite(inv.vaultId, true)}>
+                  <Button type="button" size="s" className="min-h-9 sm:min-h-0 touch-manipulation" onClick={() => void respondInvite(inv.vaultId, true)}>
                     Accept
                   </Button>
-                  <Button type="button" variant="outline" size="s" onClick={() => void respondInvite(inv.vaultId, false)}>
+                  <Button type="button" variant="outline" size="s" className="min-h-9 sm:min-h-0 touch-manipulation" onClick={() => void respondInvite(inv.vaultId, false)}>
                     Decline
                   </Button>
                 </div>
               )}
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Contextual Trash Banner */}
+      {filter === "trash" && filteredItems.length > 0 && activeVault?.role !== "viewer" && (
+        <div className="gap-2 rounded-xl px-3 py-2 flex items-center justify-between border border-destructive/35 bg-destructive/10 text-xs">
+          <span className="text-destructive font-medium truncate">
+            {filteredItems.length} item{filteredItems.length === 1 ? "" : "s"} in Trash
+          </span>
+          <Button
+            type="button"
+            variant="destructive"
+            size="s"
+            className="shrink-0 min-h-9 sm:min-h-0 touch-manipulation"
+            onClick={() => {
+              if (typeof window !== "undefined" && window.confirm("Permanently empty Trash for this vault?")) {
+                void emptyTrash(activeVault?.id)
+              }
+            }}
+          >
+            {t("vault.emptyTrash")}
+          </Button>
         </div>
       )}
 
@@ -624,6 +750,11 @@ export function VaultWorkspace() {
         setCreateType(null)
         setInspectorDirty(false)
       }}
+      onBack={() => {
+        setSelectedId(null)
+        setCreateType(null)
+        setInspectorDirty(false)
+      }}
     />
   )
 
@@ -631,16 +762,19 @@ export function VaultWorkspace() {
   void inspectorDirty
 
   return (
-    <div className="h-[calc(100vh)] min-h-0 w-full flex flex-1 flex-col overflow-hidden">
+    <div ref={workspaceRef} className="h-full min-h-0 w-full flex flex-1 flex-col overflow-hidden">
       <DualPaneLayout
         toolbar={toolbar}
         master={master}
         detail={detail}
         hasSelection={hasSelection}
+        hideMobileHeader
         storageKey="akaromi-vault-split"
         masterDefaultSize={30}
         masterMinSize={22}
         masterMaxSize={48}
+        masterClassName="overscroll-contain"
+        detailClassName="overscroll-contain"
         onBack={() => {
           setSelectedId(null)
           setCreateType(null)

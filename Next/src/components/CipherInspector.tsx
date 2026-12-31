@@ -29,6 +29,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  IconArrowLeft,
   IconBookmark,
   IconBookmarkFilled,
   IconCheck,
@@ -79,6 +80,7 @@ export interface CipherInspectorProps {
   onSaved?: (saved: DecryptedCipher) => void
   onDeleted?: () => void
   onDiscardCreate?: () => void
+  onBack?: () => void
   onCopy?: (value: string) => void
 }
 
@@ -108,6 +110,7 @@ export function CipherInspector({
   onSaved,
   onDeleted,
   onDiscardCreate,
+  onBack,
   onCopy,
 }: CipherInspectorProps) {
   const { t } = useAppI18n()
@@ -269,9 +272,22 @@ export function CipherInspector({
   return (
     <div className="min-h-full flex w-full flex-col">
       {/* Sticky Translucent Header */}
-      <div className="sticky top-0 z-10 gap-3 px-5 py-3.5 flex flex-wrap items-center justify-between border-b border-border/80 bg-background/80 backdrop-blur-xl">
-        <div className="min-w-0 gap-2.5 flex flex-1 items-center">
-          <div className="size-9 rounded-xl flex shrink-0 items-center justify-center border border-border bg-surface/80">
+      <div className="sticky top-0 z-10 gap-2 sm:gap-3 px-3 py-2.5 sm:px-5 sm:py-3.5 flex items-center justify-between border-b border-border/80 bg-background/80 backdrop-blur-xl">
+        <div className="min-w-0 gap-2 sm:gap-2.5 flex flex-1 items-center">
+          {onBack && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="s"
+              iconOnly
+              aria-label={t("vault.backToList")}
+              onClick={onBack}
+              className="size-10 shrink-0 md:hidden touch-manipulation"
+            >
+              <IconArrowLeft className="size-5" aria-hidden="true" />
+            </Button>
+          )}
+          <div className="size-9 rounded-xl hidden sm:flex shrink-0 items-center justify-center border border-border bg-surface/80">
             <TypeIcon type={type} />
           </div>
           <div className="min-w-0 flex-1">
@@ -284,15 +300,15 @@ export function CipherInspector({
                   markDirty()
                   setTitle(e.target.value)
                 }}
-                className="h-9 text-base font-semibold tracking-tight"
+                className="h-10 sm:h-9 text-base font-semibold tracking-tight"
               />
             ) : (
-              <h2 className="text-lg font-semibold tracking-tight truncate">{title}</h2>
+              <h2 className="text-base sm:text-lg font-semibold tracking-tight truncate">{title}</h2>
             )}
           </div>
         </div>
 
-        <div className="gap-1.5 flex shrink-0 items-center">
+        <div className="gap-1 sm:gap-1.5 flex shrink-0 items-center">
           {!isCreate && cipher && !cipher.deletedAt && (
             <>
               <Tooltip>
@@ -303,6 +319,7 @@ export function CipherInspector({
                     size="s"
                     iconOnly
                     aria-label={cipher.pinned ? "Unpin item" : "Pin item on top"}
+                    className="size-10 sm:size-8 touch-manipulation"
                     onClick={() => void toggleCipherMeta(cipher.id, { pinned: !cipher.pinned })}
                   >
                     {cipher.pinned ? <IconPinFilled className="size-4 text-primary" aria-hidden="true" /> : <IconPin className="size-4" aria-hidden="true" />}
@@ -318,6 +335,7 @@ export function CipherInspector({
                     size="s"
                     iconOnly
                     aria-label={t("vault.favorite")}
+                    className="size-10 sm:size-8 touch-manipulation"
                     onClick={() => void toggleCipherMeta(cipher.id, { favorite: !cipher.favorite })}
                   >
                     {cipher.favorite ? <IconBookmarkFilled className="size-4 text-primary" aria-hidden="true" /> : <IconBookmark className="size-4" aria-hidden="true" />}
@@ -333,18 +351,18 @@ export function CipherInspector({
               <>
                 <Tooltip>
                   <TooltipTrigger>
-                    <Button type="button" variant="outline" size="s" onClick={() => void restoreCipher(cipher.id)}>
+                    <Button type="button" variant="outline" size="s" className="min-h-10 sm:min-h-0 touch-manipulation" onClick={() => void restoreCipher(cipher.id)}>
                       <IconRestore className="size-4" aria-hidden="true" />
-                      <span>{t("vault.restore")}</span>
+                      <span className="hidden sm:inline">{t("vault.restore")}</span>
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>Restore item from Trash</TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger>
-                    <Button type="button" variant="destructive" size="s" onClick={() => setDeleteConfirmOpen(true)}>
+                    <Button type="button" variant="destructive" size="s" className="min-h-10 sm:min-h-0 touch-manipulation" onClick={() => setDeleteConfirmOpen(true)}>
                       <IconTrash className="size-4" aria-hidden="true" />
-                      <span>{t("vault.deletePermanent")}</span>
+                      <span className="hidden sm:inline">{t("vault.deletePermanent")}</span>
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>Delete permanently (cannot be undone)</TooltipContent>
@@ -359,6 +377,7 @@ export function CipherInspector({
                     size="s"
                     iconOnly
                     aria-label={t("vault.delete")}
+                    className="size-10 sm:size-8 touch-manipulation"
                     onClick={async () => {
                       await trashCipher(cipher.id)
                       onDeleted?.()
@@ -375,7 +394,7 @@ export function CipherInspector({
       </div>
 
       {/* Main Editable / View Body */}
-      <div className="p-5 space-y-5 flex-1">
+      <div className="p-3 sm:p-5 space-y-4 sm:space-y-5 flex-1">
         {cipher?.deletedAt && (
           <div className="rounded-xl p-3 text-xs border border-destructive/40 bg-destructive/10 text-destructive">
             This item is in Trash (auto-purged 30 days after deletion).
@@ -1213,8 +1232,8 @@ export function CipherInspector({
 
       {/* Sticky Save / Discard Bar in Live Edit Mode or Create Mode */}
       {(canEdit && (dirty || isCreate || feedback)) && (
-        <div className="sticky bottom-0 z-10 gap-3 px-5 py-3 flex items-center justify-between border-t border-border bg-background/85 backdrop-blur-xl">
-          <div className="text-xs">
+        <div className="sticky bottom-0 z-10 gap-3 px-3 py-2.5 sm:px-5 sm:py-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between border-t border-border bg-background/85 backdrop-blur-xl">
+          <div className="text-xs min-w-0 truncate">
             {feedback ? (
               <span className={feedback === "Saved" ? "text-primary font-medium" : "text-destructive"}>
                 {feedback}
@@ -1225,11 +1244,11 @@ export function CipherInspector({
               </span>
             )}
           </div>
-          <div className="gap-2 flex items-center">
-            <Button type="button" variant="outline" size="s" onClick={handleDiscard} disabled={saving}>
+          <div className="gap-2 flex shrink-0 items-center">
+            <Button type="button" variant="outline" size="s" className="min-h-10 sm:min-h-0 touch-manipulation" onClick={handleDiscard} disabled={saving}>
               {t("vault.cancel")}
             </Button>
-            <Button type="button" size="s" onClick={() => void handleSave()} disabled={saving || (!isCreate && !dirty)}>
+            <Button type="button" size="s" className="min-h-10 sm:min-h-0 touch-manipulation" onClick={() => void handleSave()} disabled={saving || (!isCreate && !dirty)}>
               {saving ? "Encrypting…" : t("vault.save")}
             </Button>
           </div>
@@ -1290,8 +1309,8 @@ function FieldRow({
         <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</Label>
         <Tooltip>
           <TooltipTrigger>
-            <Button type="button" variant="ghost" size="s" iconOnly aria-label={copied ? `Copied ${label}` : `Copy ${label}`} className="size-6" onClick={onCopy}>
-              {copied ? <IconCheck className="size-3.5 text-primary" aria-hidden="true" /> : <IconCopy className="size-3.5" aria-hidden="true" />}
+            <Button type="button" variant="ghost" size="s" iconOnly aria-label={copied ? `Copied ${label}` : `Copy ${label}`} className="size-9 sm:size-6 touch-manipulation" onClick={onCopy}>
+              {copied ? <IconCheck className="size-4 sm:size-3.5 text-primary" aria-hidden="true" /> : <IconCopy className="size-4 sm:size-3.5" aria-hidden="true" />}
             </Button>
           </TooltipTrigger>
           <TooltipContent>{copied ? "Copied" : `Copy ${label}`}</TooltipContent>

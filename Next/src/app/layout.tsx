@@ -36,11 +36,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
       className="h-full font-sans antialiased"
     >
-      <body className="flex min-h-full w-full flex-col">
+      <body className="flex h-dvh w-full flex-col overflow-hidden">
         <ThemeProvider defaultTheme={publicAppConfig.ui.defaultTheme}>
           <LanguageProvider defaultLocale={publicAppConfig.ui.defaultLocale}>
             <AppProviders isDev={(process.env.BUN_ENV ?? process.env.NODE_ENV) === "development"}>
-              <AppSidebarProvider initialConfig={sidebarConfig}>
+              <AppSidebarProvider initialConfig={sidebarConfig} className="h-full min-h-0 overflow-hidden">
                 <AkaromiSidebarSync />
                 <Suspense>
                   <AppSidebar

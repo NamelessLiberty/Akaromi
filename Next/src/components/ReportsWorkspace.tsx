@@ -329,7 +329,7 @@ export function ReportsWorkspace({ initialTab = "overview" }: { initialTab?: Rep
   )
 
   return (
-    <div className="h-[calc(100vh)] min-h-0 w-full flex flex-1 flex-col overflow-hidden">
+    <div className="h-full min-h-0 w-full flex flex-1 flex-col overflow-hidden">
       <DualPaneLayout
         toolbar={toolbar}
         master={master}

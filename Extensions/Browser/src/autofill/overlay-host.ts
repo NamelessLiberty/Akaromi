@@ -815,8 +815,18 @@ export class SingleShadowOverlayHost {
     const padRight = parseFloat(cs.paddingRight || "0") || 0
     const padLeft = parseFloat(cs.paddingLeft || "0") || 0
     const fieldRtl = cs.direction === "rtl"
-    const obstacleWidth = measureTrailingObstacle(this.targetInput, rect, this.host, fieldRtl)
-    const iconPos = computeInlineIconRect(rect, padRight, padLeft, obstacleWidth, fieldRtl)
+    const isSegmentedOtp = Boolean(this.targetInput.closest('[data-slot="input-code"]'))
+    const obstacleWidth = isSegmentedOtp ? 0 : measureTrailingObstacle(this.targetInput, rect, this.host, fieldRtl)
+    const baseIconPos = computeInlineIconRect(rect, padRight, padLeft, obstacleWidth, fieldRtl)
+    // Place the icon just outside segmented OTP slot groups so it never covers the final digit box
+    const iconPos = isSegmentedOtp
+      ? {
+          ...baseIconPos,
+          left: fieldRtl
+            ? Math.round(Math.max(4, rect.left - baseIconPos.size - 8))
+            : Math.round(Math.min(window.innerWidth - baseIconPos.size - 4, rect.right + 8)),
+        }
+      : baseIconPos
 
     const finalTop = Math.round(iconPos.top - originY)
     const finalLeft = Math.round(iconPos.left - originX)
