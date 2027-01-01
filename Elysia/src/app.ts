@@ -132,6 +132,9 @@ export const app = new Elysia({
     .use(
         openapi({
             provider: "scalar",
+            documentation: {
+                servers: [{ url: "/elysia" }],
+            },
             scalar: {
                 darkMode: true,
             },

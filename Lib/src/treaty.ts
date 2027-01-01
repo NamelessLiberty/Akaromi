@@ -1,4 +1,5 @@
 import { treaty, type Treaty } from "@elysia/eden"
+import { createAuthFetch } from "@NamelessLiberty/eleuthia-lib/auth-fetch"
 import type { App as AkaromiApp } from "../../Elysia/src/app"
 
 /** Discovery proxy header that routes `/elysia/*` requests to the Akaromi backend. */
@@ -8,6 +9,7 @@ export const AKAROMI_APP_ID = "akaromi"
 export interface CreateAkaromiTreatyOptions {
   headers?: Record<string, string>
   fetcher?: typeof globalThis.fetch
+  autoRefresh?: boolean
 }
 
 function resolveTreatyBaseUrl(baseUrl: string): string {
@@ -28,12 +30,18 @@ export function createAkaromiTreaty(
   baseUrl = "/elysia",
   options: CreateAkaromiTreatyOptions = {},
 ): AkaromiTreatyClient {
-  return treaty<AkaromiApp>(resolveTreatyBaseUrl(baseUrl), {
+  const resolvedBaseUrl = resolveTreatyBaseUrl(baseUrl)
+  const fetcher = createAuthFetch({
+    baseUrl: resolvedBaseUrl,
+    fetcher: options.fetcher,
+    autoRefresh: options.autoRefresh,
+  })
+  return treaty<AkaromiApp>(resolvedBaseUrl, {
     headers: {
       [AKAROMI_TARGET_APP_HEADER]: AKAROMI_APP_ID,
       ...options.headers,
     },
-    ...(options.fetcher ? { fetcher: options.fetcher } : {}),
+    fetcher,
     fetch: {
       credentials: "include",
     },
