@@ -26,6 +26,8 @@ function readAppMeta(): PublicAppMeta {
   if (!raw) return fallbackMeta
   try {
     const parsed = JSON.parse(raw) as Partial<PublicAppMeta>
+    // Never let a host app's NEXT_PUBLIC_APP_CONFIG overwrite this sibling library's identity
+    if (parsed.id && parsed.id !== fallbackMeta.id) return fallbackMeta
     return {
       id: parsed.id ?? fallbackMeta.id,
       name: parsed.name ?? fallbackMeta.name,
